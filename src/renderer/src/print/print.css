@@ -1,0 +1,162 @@
+/* ---- Print dialog (extends .settings-dialog) ---------------------------------------- */
+.print-dialog {
+  width: min(760px, calc(100vw - 32px));
+}
+.print-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 220px;
+  gap: 20px;
+}
+.print-fields {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px 12px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.print-fields > label,
+.print-label {
+  color: var(--muted);
+  white-space: nowrap;
+}
+.print-label {
+  align-self: start;
+  padding-top: 4px;
+}
+.print-dialog select,
+.print-dialog input[type='number'],
+.print-dialog input[type='text'] {
+  height: 30px;
+  min-width: 0;
+  padding: 0 6px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font: inherit;
+  color: var(--text);
+  background: var(--panel);
+}
+.print-dialog select {
+  width: 100%;
+}
+.print-dialog input[type='number'] {
+  width: 72px;
+}
+.print-dialog input[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+.print-dialog select:focus-visible,
+.print-dialog input:focus-visible,
+.print-dialog .btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.print-inline {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.print-inline select {
+  flex: 1;
+}
+.print-pct {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.print-radios {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.print-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.print-custom input[type='text'] {
+  flex: 1;
+  margin-left: 4px;
+}
+.print-error {
+  color: var(--danger);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.print-error-banner {
+  margin-top: 12px;
+}
+.print-hint {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.print-side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.print-preview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.print-preview-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 210px;
+  height: 210px;
+  border-radius: 6px;
+  background: var(--bg);
+}
+.print-preview-sheet {
+  box-shadow: var(--shadow);
+  background: #fff;
+}
+.print-meta {
+  color: var(--muted);
+  font-size: 12px;
+  text-align: center;
+}
+.print-progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+.print-progress progress {
+  flex: 1;
+}
+.print-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+.print-spacer {
+  flex: 1;
+}
+.print-dialog .btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.print-dialog .btn-primary {
+  border-color: var(--accent);
+  color: #fff;
+  background: var(--accent);
+}
+.print-dialog .btn-primary:hover:not(:disabled) {
+  background: #1d4ed8;
+}
+@media (max-width: 640px) {
+  .print-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
