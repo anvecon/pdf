@@ -11,10 +11,15 @@
  *     many office MFPs.
  *  2. Foreground = pixels that differ from the local lid level (darker or
  *     brighter) by more than a noise-scaled threshold. Dark strips along a
- *     whole border (the scanner's frame) are removed to their typical depth.
- *  3. Specks (< 2 mm) are dropped, the mask is closed (1.5 mm) and its holes
- *     filled; the largest region plus regions within 6 mm of it form the
- *     object.
+ *     whole border (the scanner's frame) are removed to their typical depth;
+ *     in the 6 mm border zone anything thinner than 2 mm is opened away
+ *     (partial strips, a reference edge over part of one side).
+ *  3. Specks (< 2 mm) and regions lying entirely in the border zone (frame
+ *     artefacts: no item fits there) are dropped, the mask is closed
+ *     (1.5 mm) and its holes filled; the largest region plus regions within
+ *     6 mm of it form the object. Without a plausible outline, a region with
+ *     less ink than MIN_CONTENT_INK_MM2 (a hair, a fibre, faint smudges) is
+ *     not an item: the glass counts as empty.
  *  4. Minimum-area rectangle of the convex hull (rotating calipers): centre,
  *     width, height, angle over the full range.
  *  5. Confidence from how well the region fills the rectangle and how much
@@ -93,6 +98,8 @@ export interface ObjectDetection {
   touchesEdge: boolean
   /** Nothing was found on the glass. */
   empty: boolean
+  /** Ink of the object region: its foreground weighted by contrast to the lid, as mm² of solid black. */
+  inkMm2: number
   /** Lid level and noise the detection used. */
   lid: number
   noise: number
@@ -109,6 +116,8 @@ const SPECK_MM = 2
 const CLOSE_MM = 1.5
 const GROUP_MM = 6
 const EDGE_STRIP_MAX_MM = 6
+/** Half the thickness of the thickest partial frame line removed in the border zone (mm). */
+const FRAME_LINE_MM = 1
 /** A border is a frame strip when this share of it is foreground. */
 const EDGE_STRIP_SHARE = 0.6
 /** Margin around content when the outline is not found (mm). */
@@ -116,6 +125,14 @@ export const CONTENT_MARGIN_MM = 3
 /** Smallest plausible object side (mm). */
 const MIN_SIDE_MM = 15
 export const MIN_RELIABLE_CONFIDENCE = 0.75
+/**
+ * Without a plausible outline, content with less ink than this (mm² of solid
+ * black: a 3 × 3 mm blot, about one short printed word) is lid dirt, a hair
+ * or a fibre, and the glass counts as empty. A printed line of text is
+ * several times more; a blank item with no outline and no print was never
+ * found reliably anyway.
+ */
+export const MIN_CONTENT_INK_MM2 = 9
 
 const clamp01 = (v: number): number => (v < 0 ? 0 : v > 1 ? 1 : v)
 
@@ -354,6 +371,32 @@ function regions(mask: Uint8Array, w: number, h: number): { list: Region[]; labe
   return { list, labels }
 }
 
+/**
+ * Per label: 1 when none of the region's pixels lies `depth` pixels or more
+ * from the nearest border of the raster (the frame zone, EDGE_STRIP_MAX_MM).
+ * Such a region cannot be an item on the glass: an item is at least
+ * MIN_SIDE_MM wide in every direction, so part of it always lies deeper.
+ * It is what the scanner's frame or reference edge leaves along the border
+ * when it does not cover most of a side (the whole-side strips are removed
+ * before): a dark strip over part of one side, an L in a corner, a short
+ * line at the top, dust in the frame zone. An item touching the border keeps
+ * its region (its inner part is deep), so it is still found and flagged as
+ * touching the edge; a strip that touches an item is part of its region and
+ * stays, as before. Limit: a real object thinner than the frame zone lying
+ * along the border (a 5 mm strip of paper) is dropped too.
+ */
+function borderOnly(labels: Int32Array, count: number, w: number, h: number, depth: number): Uint8Array {
+  const deep = new Uint8Array(count + 1)
+  for (let y = depth; y < h - depth; y++)
+    for (let x = depth; x < w - depth; x++) {
+      const l = labels[y * w + x]!
+      if (l) deep[l] = 1
+    }
+  const out = new Uint8Array(count + 1)
+  for (let l = 1; l <= count; l++) out[l] = deep[l] ? 0 : 1
+  return out
+}
+
 // ---- Geometry --------------------------------------------------------------------------------
 
 type Pt = [number, number]
@@ -576,12 +619,23 @@ export function detectObject(input: GrayImage, dpi: number, maxSide = OBJECT_ANA
   strip(w, (i, d) => (h - 1 - d) * w + i)
   strip(h, (i, d) => i * w + d)
   strip(h, (i, d) => i * w + (w - 1 - d))
+  // Partial frame strips (part of one side, often fading out): in the border zone, anything thinner
+  // than 2 × FRAME_LINE_MM is removed by an opening. An item reaching into the zone is far thicker
+  // and keeps its pixels there, so it still touches the edge; a strip it touches no longer becomes
+  // part of its outline.
+  const rl = Math.max(1, Math.round(FRAME_LINE_MM * pxPerMm))
+  const opened = morph(morph(fg, w, h, rl, false), w, h, rl, true)
+  for (let y = 0; y < h; y++) {
+    const dy = Math.min(y, h - 1 - y)
+    for (let x = 0; x < w; x++) if (Math.min(dy, x, w - 1 - x) < maxDepth) fg[y * w + x] = opened[y * w + x]!
+  }
 
-  // Specks out.
+  // Specks out, and frame artefacts: regions lying entirely in the border zone (see borderOnly).
   const speck = SPECK_MM * pxPerMm
   const raw = regions(fg, w, h)
   const keepLabel = new Uint8Array(raw.list.length + 1)
-  for (const r of raw.list) if (Math.max(r.x1 - r.x0, r.y1 - r.y0) >= speck) keepLabel[r.label] = 1
+  const inBorder = borderOnly(raw.labels, raw.list.length, w, h, maxDepth)
+  for (const r of raw.list) if (Math.max(r.x1 - r.x0, r.y1 - r.y0) >= speck && !inBorder[r.label]) keepLabel[r.label] = 1
   const clean = new Uint8Array(w * h)
   for (let i = 0; i < w * h; i++) clean[i] = keepLabel[raw.labels[i]!]!
 
@@ -599,6 +653,7 @@ export function detectObject(input: GrayImage, dpi: number, maxSide = OBJECT_ANA
       sideContrast: [0, 0, 0, 0],
       touchesEdge: false,
       empty: true,
+      inkMm2: 0,
       lid: model.lid,
       noise: model.noise
     }
@@ -634,12 +689,16 @@ export function detectObject(input: GrayImage, dpi: number, maxSide = OBJECT_ANA
   // Hull points: the outer pixel corners of each row of the group.
   const pts: Pt[] = []
   let area = 0
+  /** Contrast-weighted ink of the group's own foreground (before closing), in black-equivalent pixels. */
+  let ink = 0
   for (let y = gy0; y < gy1; y++) {
     let left = -1
     let right = -1
     for (let x = gx0; x < gx1; x++) {
-      if (inGroup[labels[y * w + x]!]) {
+      const i = y * w + x
+      if (inGroup[labels[i]!]) {
         area++
+        if (clean[i]) ink += Math.abs(data[i]! - model.level[i]!) / 255
         if (left < 0) left = x
         right = x
       }
@@ -721,6 +780,9 @@ export function detectObject(input: GrayImage, dpi: number, maxSide = OBJECT_ANA
   let rect = found
   let method: DetectionMethod = 'outline'
   if (!reliable && !outlinePlausible) method = 'content'
+  const inkMm2 = ink / (pxPerMm * pxPerMm)
+  // No outline and hardly any ink: a hair, a fibre or faint smudges on the lid, not an item.
+  if (method === 'content' && inkMm2 < MIN_CONTENT_INK_MM2) return fallbackFrame()
   // Not backed by a filled region (content or an L of shadow lines only): keep a margin so nothing of the item is cut off.
   if (!reliable && (method === 'content' || fill < 0.6)) {
     const m = CONTENT_MARGIN_MM * pxPerMm
@@ -741,6 +803,7 @@ export function detectObject(input: GrayImage, dpi: number, maxSide = OBJECT_ANA
     sideContrast,
     touchesEdge,
     empty: false,
+    inkMm2: Math.round(inkMm2 * 10) / 10,
     lid: model.lid,
     noise: model.noise
   }

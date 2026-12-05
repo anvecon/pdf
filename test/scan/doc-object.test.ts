@@ -184,3 +184,67 @@ test('upright extraction: size at the scan resolution, the card fills the copy',
     for (const y of [inset, out.height - 1 - inset]) if (out.data[y * out.width + x]! > 160) lid++;
   assert.equal(lid, 0, 'no lid inside the crop');
 });
+
+// ---- Empty glass with scanner artefacts (modelled on a real empty-glass preview; synthetic only) ----
+
+/** Empty glass as an office MFP returns it: a dark reference strip along the top fifth of the left border, a speck, a hair, faint smudges. */
+function dirtyGlass(dpi: number, lid = 255): Glass {
+  const g = new Glass(dpi, lid);
+  g.leftStrip(0, 125, 0.7, 15);
+  g.specks(1, 3, 40);
+  g.hair(135, 95, 148, 128, 0.15, 150);
+  g.smudge(150, 112, 6, 4);
+  g.smudge(40, 262, 5, 10);
+  g.smudge(180, 40, 4, 3);
+  return g;
+}
+
+for (const dpi of [75, 100]) {
+  test(`empty glass with a frame strip, a speck, a hair and faint smudges: nothing found (${dpi} dpi)`, (t) => {
+    const d = detectObject(dirtyGlass(dpi).toGray(0.7), dpi);
+    t.diagnostic(`${d.method}, empty ${d.empty}, ink ${d.inkMm2} mm², size ${d.mm.width.toFixed(1)} × ${d.mm.height.toFixed(1)} mm`);
+    assert.equal(d.empty, true);
+    assert.equal(d.method, 'none');
+  });
+
+  test(`frame artefacts next to a card do not change its outline (${dpi} dpi)`, (t) => {
+    const cases: [string, ObjectSpec][] = [
+      ['card in the middle', { cxMm: 125, cyMm: 200, widthMm: 94, heightMm: 67, angle: -20, level: 120, shadowMm: 0.4, shadowLevel: 170 }],
+      // 2 mm clear of the strip (and of the border): the strip must not be grouped with it.
+      ['card beside the strip', { cxMm: 2.7 + 85.6 / 2 + 2, cyMm: 60, widthMm: 85.6, heightMm: 54, angle: 0, level: 110, cornerMm: 1 }],
+    ];
+    for (const [name, spec] of cases) {
+      const clean = new Glass(dpi);
+      clean.object(spec);
+      const dirty = dirtyGlass(dpi);
+      dirty.object(spec);
+      const a = detectObject(clean.toGray(0.7), dpi);
+      const b = detectObject(dirty.toGray(0.7), dpi);
+      const dw = Math.abs(a.mm.width - b.mm.width);
+      const dh = Math.abs(a.mm.height - b.mm.height);
+      t.diagnostic(`${name}: clean ${a.mm.width.toFixed(2)} × ${a.mm.height.toFixed(2)}, with artefacts ${b.mm.width.toFixed(2)} × ${b.mm.height.toFixed(2)} mm, reliable ${b.reliable}, edge ${b.touchesEdge}`);
+      assert.equal(b.method, 'outline', name);
+      assert.equal(b.reliable, a.reliable, name);
+      assert.equal(b.touchesEdge, false, name);
+      assert.ok(dw < 0.3 && dh < 0.3 && Math.hypot(a.mm.cx - b.mm.cx, a.mm.cy - b.mm.cy) < 0.3, name);
+      assert.ok(errors(b, spec).sizeErr < 1.5, name);
+    }
+  });
+
+  test(`a card in the same corner, touching the strip and the border, is still found and flagged (${dpi} dpi)`, (t) => {
+    const spec = { cxMm: 85.6 / 2 - 1, cyMm: 54 / 2 + 15, widthMm: 85.6, heightMm: 54, angle: 0, level: 110 };
+    const g = dirtyGlass(dpi);
+    g.object(spec);
+    const d = detectObject(g.toGray(0.7), dpi);
+    const plain = new Glass(dpi);
+    plain.object(spec);
+    const p = detectObject(plain.toGray(0.7), dpi);
+    t.diagnostic(`corner card: ${d.method}, edge ${d.touchesEdge}, reliable ${d.reliable}, ${d.mm.width.toFixed(1)} × ${d.mm.height.toFixed(1)} mm; same card on clean glass ${p.mm.width.toFixed(1)} × ${p.mm.height.toFixed(1)} mm (visible part)`);
+    assert.equal(d.empty, false);
+    assert.equal(d.touchesEdge, true);
+    assert.equal(d.reliable, false);
+    // The strip it touches does not become part of its outline: the same rectangle as on clean glass.
+    assert.ok(Math.abs(d.mm.width - p.mm.width) < 0.3 && Math.abs(d.mm.height - p.mm.height) < 0.3 && Math.hypot(d.mm.cx - p.mm.cx, d.mm.cy - p.mm.cy) < 0.3);
+    assert.ok(d.mm.height > 50 && d.mm.height < 58 && d.mm.width > 75, 'the card, not the strip');
+  });
+}

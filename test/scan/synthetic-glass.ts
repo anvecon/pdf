@@ -105,6 +105,45 @@ export class Glass {
           if ((x / this.px) % 4 < 3) this.v[y * this.w + x] = level;
   }
 
+  /** Dark strip hugging the left border from `fromMm` to `toMm` down the glass, `widthMm` wide, fading out over its last third (a scanner reference edge). */
+  leftStrip(fromMm: number, toMm: number, widthMm: number, level = 20): void {
+    const fade = (toMm - fromMm) / 3;
+    for (let y = Math.floor(fromMm * this.px); y < Math.min(this.h, Math.ceil(toMm * this.px)); y++) {
+      const mm = y / this.px;
+      const k = mm > toMm - fade ? (toMm - mm) / fade : 1;
+      const v = 255 - (255 - level) * k;
+      for (let x = 0; x < Math.min(this.w, Math.round(widthMm * this.px)); x++) this.v[y * this.w + x] = Math.min(this.v[y * this.w + x]!, v);
+    }
+  }
+
+  /** A hair or fibre: a thin wavy line from (x0, y0) to (x1, y1) mm, `widthMm` wide. */
+  hair(x0: number, y0: number, x1: number, y1: number, widthMm = 0.15, level = 120): void {
+    const len = Math.hypot(x1 - x0, y1 - y0);
+    const steps = Math.ceil(len * this.px * 4);
+    const r = Math.max(0.5, (widthMm * this.px) / 2);
+    for (let s = 0; s <= steps; s++) {
+      const t = s / steps;
+      const wave = 1.5 * Math.sin(t * Math.PI * 3);
+      const cx = (x0 + (x1 - x0) * t - ((y1 - y0) / len) * wave) * this.px;
+      const cy = (y0 + (y1 - y0) * t + ((x1 - x0) / len) * wave) * this.px;
+      for (let y = Math.floor(cy - r); y <= Math.ceil(cy + r); y++)
+        for (let x = Math.floor(cx - r); x <= Math.ceil(cx + r); x++)
+          if (x >= 0 && y >= 0 && x < this.w && y < this.h && Math.hypot(x + 0.5 - cx, y + 0.5 - cy) <= r) this.v[y * this.w + x] = Math.min(this.v[y * this.w + x]!, level);
+    }
+  }
+
+  /** A faint round smudge on the lid (soft edge), `depth` grey levels darker at its centre. */
+  smudge(cxMm: number, cyMm: number, rMm: number, depth = 6): void {
+    const r = rMm * this.px;
+    const cx = cxMm * this.px;
+    const cy = cyMm * this.px;
+    for (let y = Math.max(0, Math.floor(cy - r)); y < Math.min(this.h, Math.ceil(cy + r)); y++)
+      for (let x = Math.max(0, Math.floor(cx - r)); x < Math.min(this.w, Math.ceil(cx + r)); x++) {
+        const d = Math.hypot(x + 0.5 - cx, y + 0.5 - cy) / r;
+        if (d < 1) this.v[y * this.w + x] = this.v[y * this.w + x]! - depth * (1 - d * d);
+      }
+  }
+
   specks(count: number, seed = 5, level = 60): void {
     const r = rng(seed);
     for (let n = 0; n < count; n++) {
