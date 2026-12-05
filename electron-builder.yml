@@ -9,8 +9,30 @@ files:
   - package.json
   - resources/icons/**
   - "!**/*.map"
+  # No node_modules in the package: the renderer and its worker are bundled by Vite (pdf.js,
+  # pdf-lib, React; pdf.js runtime assets are copied into out/renderer/pdfjs), and the main
+  # and preload bundles require only Electron and Node built-ins. This drops pdfjs-dist's
+  # optional Node dependency @napi-rs/canvas (~37 MB native binary in app.asar.unpacked) and
+  # pdfjs-dist's legacy/, types and sources. If main ever imports a package at run time,
+  # check out/main/index.js for require("<package>") and allow just that package here.
+  - "!node_modules/**"
 # resources/ is electron-vite's main publicDir: src/main/index.ts resolves the window icon to
 # resources/icons/app-256.png next to out/ and reads it from app.asar.unpacked (?asset&asarUnpack).
+# Chromium's own UI strings (locales/*.pak, ~49 MB for 55 languages): keep the app's languages
+# that Chromium has (az, kk and uz have no pak and fall back to en-US). The app's UI uses its own
+# i18n; these only cover Chromium-provided text such as the built-in PDF viewer.
+electronLanguages:
+  - en-US
+  - tr
+  - ru
+  - uk
+  - de
+  - es
+  - fr
+  - it
+  - ja
+  - pt-BR
+  - zh-CN
 asarUnpack:
   - resources/icons/**
 win:
