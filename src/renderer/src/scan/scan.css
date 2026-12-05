@@ -261,3 +261,49 @@
 .scan-blank-page .scan-check {
   font-size: 12px;
 }
+.scan-doc-review {
+  display: grid;
+  gap: 8px;
+}
+.scan-doc-pages {
+  display: flex;
+  gap: 10px;
+  margin: 0;
+  padding: 0 0 4px;
+  list-style: none;
+  overflow-x: auto;
+}
+.scan-doc-pages li {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+.scan-doc-pages img,
+.scan-doc-page-img {
+  display: block;
+  width: 106px;
+  height: 150px;
+  object-fit: contain;
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--border);
+}
+.scan-doc-items {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.scan-doc-items li {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.scan-doc-item-name {
+  min-width: 9em;
+}
+.scan-doc-warning {
+  font-size: 12px;
+}

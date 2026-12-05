@@ -180,7 +180,7 @@ test('last-used cleanup options survive the settings round trip; starting profil
   const prefs = sanitizeScanPrefs(JSON.parse(JSON.stringify({ ...DEFAULT_SCAN_PREFS, skipBlank: 'low', deskew: true, cropToContent: true })));
   assert.deepEqual(cleanupOf(prefs), { skipBlank: 'low', deskew: true, cropToContent: true });
   let n = 0;
-  for (const b of builtinProfiles({ colorPdf: 'a', grayPdf: 'b', photoJpeg: 'c' }, () => `b${n++}`)) {
+  for (const b of builtinProfiles({ colorPdf: 'a', grayPdf: 'b', photoJpeg: 'c', idCardPdf: 'd', passportPdf: 'e' }, () => `b${n++}`)) {
     assert.deepEqual(cleanupOf(b), { skipBlank: 'off', deskew: false, cropToContent: false });
   }
 });

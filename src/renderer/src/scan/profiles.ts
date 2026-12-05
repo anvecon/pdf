@@ -10,10 +10,13 @@ import {
   DEFAULT_SCAN_FILE_NAME,
   DEFAULT_SCAN_PREFS,
   MAX_SCAN_PROFILES,
+  SCAN_PROFILE_SEED_VERSION,
   cleanProfileName,
   type ScanCleanup,
   type ScanDestination,
+  type ScanLayoutOptions,
   type ScanOptionValues,
+  type ScanPrefs,
   type ScanProfile,
   type ScanProfileDevice
 } from '../../../shared/scan'
@@ -24,7 +27,15 @@ import { reconcileChoice, resolveTarget, type ScanChoice } from './options'
  * What the dialog shows: options, destination and image cleanup. Cleanup
  * fields that are missing count as off (the dialog may not carry them).
  */
-export type ScanState = ScanOptionValues & ScanDestination & Partial<ScanCleanup>
+export type ScanState = ScanOptionValues & ScanDestination & Partial<ScanCleanup> & Partial<ScanLayoutOptions>
+
+/** Document type and passport layout of a state, missing fields filled with the defaults (standard). */
+export function layoutOf(src: Partial<ScanLayoutOptions>): ScanLayoutOptions {
+  return { docType: src.docType ?? DEFAULT_SCAN_PREFS.docType, passportLayout: src.passportLayout ?? DEFAULT_SCAN_PREFS.passportLayout }
+}
+
+/** ID card and passport scans: always the whole glass, no cleanup. */
+export const isDocMode = (src: Partial<ScanLayoutOptions>): boolean => layoutOf(src).docType !== 'standard'
 
 /** The cleanup settings of a state, missing fields filled with the defaults (off). */
 export function cleanupOf(src: Partial<ScanCleanup>): ScanCleanup {
@@ -38,7 +49,7 @@ export function cleanupOf(src: Partial<ScanCleanup>): ScanCleanup {
 const sameCleanup = (a: ScanCleanup, b: ScanCleanup): boolean =>
   a.skipBlank === b.skipBlank && a.deskew === b.deskew && a.cropToContent === b.cropToContent
 
-export function stateOf(src: ScanState): ScanState & ScanCleanup {
+export function stateOf(src: ScanState): ScanState & ScanCleanup & ScanLayoutOptions {
   return {
     source: src.source,
     colorMode: src.colorMode,
@@ -51,7 +62,8 @@ export function stateOf(src: ScanState): ScanState & ScanCleanup {
     folder: src.folder,
     fileName: src.fileName,
     openAfter: src.openAfter,
-    ...cleanupOf(src)
+    ...cleanupOf(src),
+    ...layoutOf(src)
   }
 }
 
@@ -71,7 +83,7 @@ export function choiceOf(src: ScanOptionValues): ScanChoice {
  * capabilities (unchanged when not connected), the target made valid for
  * whether a document is open.
  */
-export function applyProfile(profile: ScanProfile, caps: ScannerCapabilities | null, hasDocument: boolean): ScanState & ScanCleanup {
+export function applyProfile(profile: ScanProfile, caps: ScannerCapabilities | null, hasDocument: boolean): ScanState & ScanCleanup & ScanLayoutOptions {
   const state = stateOf(profile)
   const choice = caps ? (reconcileChoice(caps, choiceOf(state)) ?? choiceOf(state)) : choiceOf(state)
   return { ...state, ...choice, target: resolveTarget(state.target, hasDocument) }
@@ -92,8 +104,19 @@ const sameChoice = (a: ScanChoice, b: ScanChoice): boolean =>
  */
 export function isProfileModified(profile: ScanProfile, state: ScanState, caps: ScannerCapabilities | null, hasDocument: boolean): boolean {
   const want = applyProfile(profile, caps, hasDocument)
-  if (!sameChoice(choiceOf(want), choiceOf(state)) || want.target !== state.target) return true
-  if (!sameCleanup(cleanupOf(want), cleanupOf(state))) return true
+  const wl = layoutOf(want)
+  const sl = layoutOf(state)
+  if (wl.docType !== sl.docType || (wl.docType === 'passport' && wl.passportLayout !== sl.passportLayout)) return true
+  if (wl.docType !== 'standard') {
+    // ID card / passport: source, page size and cleanup are not used (the whole glass, no cleanup).
+    const a = choiceOf(want)
+    const b = choiceOf(state)
+    if (a.colorMode !== b.colorMode || a.resolution !== b.resolution || a.contentType !== b.contentType || a.intent !== b.intent) return true
+    if (want.target !== state.target) return true
+  } else {
+    if (!sameChoice(choiceOf(want), choiceOf(state)) || want.target !== state.target) return true
+    if (!sameCleanup(cleanupOf(want), cleanupOf(state))) return true
+  }
   if (want.target !== 'folder') return false
   if (want.format !== state.format || want.folder !== state.folder) return true
   if (effectiveTemplate(want.fileName) !== effectiveTemplate(state.fileName)) return true
@@ -123,27 +146,61 @@ export interface BuiltinNames {
   colorPdf: string
   grayPdf: string
   photoJpeg: string
+  idCardPdf: string
+  passportPdf: string
 }
 
 /**
  * Starting profiles created on first use (names localized then; afterwards
  * they are ordinary profiles). Documents from the feeder (falls back to the
- * glass on devices without one), photos from the glass; all save to the
- * default folder with the plain "Scan" name.
+ * glass on devices without one), photos, ID cards and passports from the
+ * glass; all save to the default folder with the plain "Scan" name.
+ * `since`: only the profiles added after that seed version (0 = all).
  */
-export function builtinProfiles(names: BuiltinNames, makeId: () => string): ScanProfile[] {
+export function builtinProfiles(names: BuiltinNames, makeId: () => string, since = 0): ScanProfile[] {
   const dest: ScanDestination = { target: 'folder', format: 'pdf', folder: '', fileName: DEFAULT_SCAN_FILE_NAME, openAfter: false }
   const doc = { pageSize: 'A4', contentType: '', intent: 'Document' } as const
-  return [
-    makeProfile(makeId(), names.colorPdf, { source: 'adfSimplex', colorMode: 'RGB24', resolution: 300, ...doc, ...dest }, null),
-    makeProfile(makeId(), names.grayPdf, { source: 'adfSimplex', colorMode: 'Grayscale8', resolution: 200, ...doc, ...dest }, null),
-    makeProfile(
-      makeId(),
-      names.photoJpeg,
-      { source: 'platen', colorMode: 'RGB24', resolution: 600, pageSize: 'full', contentType: 'Photo', intent: 'Photo', ...dest, format: 'jpeg' },
-      null
-    )
+  const glass = { source: 'platen', colorMode: 'RGB24', resolution: 300, pageSize: 'full', contentType: '', intent: '' } as const
+  const list: { version: number; make: () => ScanProfile }[] = [
+    { version: 1, make: () => makeProfile(makeId(), names.colorPdf, { source: 'adfSimplex', colorMode: 'RGB24', resolution: 300, ...doc, ...dest }, null) },
+    { version: 1, make: () => makeProfile(makeId(), names.grayPdf, { source: 'adfSimplex', colorMode: 'Grayscale8', resolution: 200, ...doc, ...dest }, null) },
+    {
+      version: 1,
+      make: () =>
+        makeProfile(
+          makeId(),
+          names.photoJpeg,
+          { source: 'platen', colorMode: 'RGB24', resolution: 600, pageSize: 'full', contentType: 'Photo', intent: 'Photo', ...dest, format: 'jpeg' },
+          null
+        )
+    },
+    { version: 2, make: () => makeProfile(makeId(), names.idCardPdf, { ...glass, ...dest, docType: 'idCard', passportLayout: 'two' }, null) },
+    { version: 2, make: () => makeProfile(makeId(), names.passportPdf, { ...glass, ...dest, docType: 'passport', passportLayout: 'two' }, null) }
   ]
+  return list.filter((b) => b.version > since).map((b) => b.make())
+}
+
+/**
+ * The built-in profiles still due for these prefs, as a prefs patch, or null
+ * when there is nothing to do. A fresh install gets all of them; an install
+ * seeded by an older version gets only the ones added since, once. Profiles
+ * the user deleted are never brought back; the list limit is respected.
+ */
+export function seedProfiles(
+  prefs: Pick<ScanPrefs, 'profiles' | 'profilesSeeded' | 'profilesSeedVersion'>,
+  names: BuiltinNames,
+  newId: (used: readonly { id: string }[]) => string = (used) => newProfileId(used)
+): Pick<ScanPrefs, 'profiles' | 'profilesSeeded' | 'profilesSeedVersion'> | null {
+  if (prefs.profilesSeeded && prefs.profilesSeedVersion >= SCAN_PROFILE_SEED_VERSION) return null
+  const since = prefs.profilesSeeded ? Math.max(1, prefs.profilesSeedVersion) : 0
+  const used: { id: string }[] = [...prefs.profiles]
+  const added = builtinProfiles(names, () => {
+    const id = newId(used)
+    used.push({ id })
+    return id
+  }, since)
+  const room = Math.max(0, MAX_SCAN_PROFILES - prefs.profiles.length)
+  return { profiles: [...prefs.profiles, ...added.slice(0, room)], profilesSeeded: true, profilesSeedVersion: SCAN_PROFILE_SEED_VERSION }
 }
 
 /** Is the pinned device the one connected? (identity when both have one, else the address) */

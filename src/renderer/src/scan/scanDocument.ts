@@ -37,8 +37,9 @@ export async function scannedPagesToPdf(pages: readonly ScannedPageData[]): Prom
     if (kind === null) throw new ScanError('scan.unsupported', `page format ${page.contentType}`)
     const last = chunks[chunks.length - 1]
     if (kind === 'jpeg') {
-      if (last?.kind === 'jpeg') last.images.push({ jpeg: page.bytes, dpi: page.dpi })
-      else chunks.push({ kind: 'jpeg', images: [{ jpeg: page.bytes, dpi: page.dpi }] })
+      const image: ScannedImage = { jpeg: page.bytes, dpi: page.dpi, ...(page.dpiY ? { dpiY: page.dpiY } : {}) }
+      if (last?.kind === 'jpeg') last.images.push(image)
+      else chunks.push({ kind: 'jpeg', images: [image] })
     } else {
       chunks.push({ kind: 'pdf', bytes: page.bytes })
     }

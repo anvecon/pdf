@@ -59,6 +59,8 @@ export interface ScannedPageData {
   contentType: string
   /** Scan resolution (dpi). */
   dpi: number
+  /** Vertical resolution when it differs from `dpi` (pages composed in the app, sized to exactly A4). */
+  dpiY?: number
 }
 
 export interface ScanJobResult {
@@ -325,6 +327,24 @@ export interface ScanCleanup {
   cropToContent: boolean
 }
 
+/**
+ * What is on the glass: an ordinary document ('standard', the options above
+ * apply), an ID-size card (front and back on one A4 page) or a passport /
+ * booklet (each scan is one item, placed on A4 two per page or one per page).
+ * The two document modes always scan the whole glass, without cleanup.
+ */
+export const SCAN_DOC_TYPES = ['standard', 'idCard', 'passport'] as const
+export type ScanDocType = (typeof SCAN_DOC_TYPES)[number]
+/** Passport / booklet: two items per A4 page, or one. */
+export const SCAN_PASSPORT_LAYOUTS = ['two', 'one'] as const
+export type ScanPassportLayout = (typeof SCAN_PASSPORT_LAYOUTS)[number]
+
+/** Document type and its layout choice. */
+export interface ScanLayoutOptions {
+  docType: ScanDocType
+  passportLayout: ScanPassportLayout
+}
+
 /** A scanner a profile is pinned to. */
 export interface ScanProfileDevice {
   url: string
@@ -334,7 +354,7 @@ export interface ScanProfileDevice {
 }
 
 /** A named preset of the scan dialog. */
-export interface ScanProfile extends ScanOptionValues, ScanDestination, ScanCleanup {
+export interface ScanProfile extends ScanOptionValues, ScanDestination, ScanCleanup, ScanLayoutOptions {
   /** Stable id, see {@link isScanProfileId}. */
   id: string
   name: string
@@ -343,7 +363,7 @@ export interface ScanProfile extends ScanOptionValues, ScanDestination, ScanClea
 }
 
 /** Scan dialog options remembered between sessions. */
-export interface ScanPrefs extends ScanOptionValues, ScanDestination, ScanCleanup {
+export interface ScanPrefs extends ScanOptionValues, ScanDestination, ScanCleanup, ScanLayoutOptions {
   /** Last device address ('' = none yet). */
   deviceUrl: string
   /**
@@ -361,7 +381,16 @@ export interface ScanPrefs extends ScanOptionValues, ScanDestination, ScanCleanu
   profileId: string
   /** The built-in starting profiles were created once (deleting them all does not bring them back). */
   profilesSeeded: boolean
+  /**
+   * Which set of built-in profiles was offered last (see SCAN_PROFILE_SEED_VERSION).
+   * 0 = an older version (or none yet): with `profilesSeeded` true only the
+   * built-ins added since are created, once.
+   */
+  profilesSeedVersion: number
 }
+
+/** Current set of built-in profiles: 1 = documents / photo, 2 = + ID card and passport. */
+export const SCAN_PROFILE_SEED_VERSION = 2
 
 export const MAX_SCAN_PROFILES = 50
 export const MAX_SCAN_PROFILE_NAME_LENGTH = 60
@@ -389,9 +418,12 @@ export const DEFAULT_SCAN_PREFS: Readonly<ScanPrefs> = Object.freeze({
   skipBlank: 'off',
   deskew: false,
   cropToContent: false,
+  docType: 'standard',
+  passportLayout: 'two',
   profiles: Object.freeze([]) as unknown as ScanProfile[],
   profileId: '',
-  profilesSeeded: false
+  profilesSeeded: false,
+  profilesSeedVersion: 0
 })
 
 const PROFILE_ID_RE = /^[A-Za-z0-9_-]{1,40}$/
@@ -420,8 +452,8 @@ export function cleanScanTemplate(input: unknown): string | null {
 }
 
 /** Valid scan option fields of `src` (shared by prefs and profiles). */
-function sanitizeOptionFields(src: Record<string, unknown>): Partial<ScanOptionValues & ScanDestination & ScanCleanup> {
-  const out: Partial<ScanOptionValues & ScanDestination & ScanCleanup> = {}
+function sanitizeOptionFields(src: Record<string, unknown>): Partial<ScanOptionValues & ScanDestination & ScanCleanup & ScanLayoutOptions> {
+  const out: Partial<ScanOptionValues & ScanDestination & ScanCleanup & ScanLayoutOptions> = {}
   if (oneOf(SCAN_SOURCES, src.source)) out.source = src.source
   if (typeof src.colorMode === 'string' && TOKEN_RE.test(src.colorMode)) out.colorMode = src.colorMode
   if (Number.isInteger(src.resolution) && (src.resolution as number) >= 1 && (src.resolution as number) <= 19200) out.resolution = src.resolution as number
@@ -440,6 +472,8 @@ function sanitizeOptionFields(src: Record<string, unknown>): Partial<ScanOptionV
   if (oneOf(SCAN_BLANK_SKIP_LEVELS, src.skipBlank)) out.skipBlank = src.skipBlank
   if (typeof src.deskew === 'boolean') out.deskew = src.deskew
   if (typeof src.cropToContent === 'boolean') out.cropToContent = src.cropToContent
+  if (oneOf(SCAN_DOC_TYPES, src.docType)) out.docType = src.docType
+  if (oneOf(SCAN_PASSPORT_LAYOUTS, src.passportLayout)) out.passportLayout = src.passportLayout
   return out
 }
 
@@ -480,6 +514,8 @@ export function sanitizeScanProfile(input: unknown): ScanProfile | null {
     skipBlank: d.skipBlank,
     deskew: d.deskew,
     cropToContent: d.cropToContent,
+    docType: d.docType,
+    passportLayout: d.passportLayout,
     ...sanitizeOptionFields(src),
     device: sanitizeProfileDevice(src.device)
   }
@@ -516,6 +552,9 @@ export function sanitizeScanPrefs(input: unknown): Partial<ScanPrefs> {
   if (Array.isArray(src.profiles)) out.profiles = sanitizeScanProfiles(src.profiles)
   if (src.profileId === '' || isScanProfileId(src.profileId)) out.profileId = src.profileId as string
   if (typeof src.profilesSeeded === 'boolean') out.profilesSeeded = src.profilesSeeded
+  if (Number.isInteger(src.profilesSeedVersion) && (src.profilesSeedVersion as number) >= 0 && (src.profilesSeedVersion as number) <= 1000) {
+    out.profilesSeedVersion = src.profilesSeedVersion as number
+  }
   return out
 }
 

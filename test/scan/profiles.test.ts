@@ -82,12 +82,15 @@ test('sanitizeScanProfiles: duplicates dropped, list capped', () => {
 
 test('builtin profiles: localized names, folder target, plain "Scan" name, distinct ids', () => {
   let n = 0;
-  const list = builtinProfiles({ colorPdf: 'Renkli PDF', grayPdf: 'Gri PDF', photoJpeg: 'Fotoğraf' }, () => `b${++n}`);
+  const list = builtinProfiles({ colorPdf: 'Renkli PDF', grayPdf: 'Gri PDF', photoJpeg: 'Fotoğraf', idCardPdf: 'Kimlik', passportPdf: 'Pasaport' }, () => `b${++n}`);
   assert.deepEqual(list.map((p) => [p.id, p.name, p.format, p.resolution, p.colorMode, p.source]), [
     ['b1', 'Renkli PDF', 'pdf', 300, 'RGB24', 'adfSimplex'],
     ['b2', 'Gri PDF', 'pdf', 200, 'Grayscale8', 'adfSimplex'],
     ['b3', 'Fotoğraf', 'jpeg', 600, 'RGB24', 'platen'],
+    ['b4', 'Kimlik', 'pdf', 300, 'RGB24', 'platen'],
+    ['b5', 'Pasaport', 'pdf', 300, 'RGB24', 'platen'],
   ]);
+  assert.deepEqual(list.map((p) => p.docType), ['standard', 'standard', 'standard', 'idCard', 'passport']);
   for (const p of list) {
     assert.equal(p.target, 'folder');
     assert.equal(p.fileName, 'Scan');

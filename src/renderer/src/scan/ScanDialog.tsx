@@ -5,9 +5,10 @@ import type { InputSourceKey, ScannerCapabilities, ScannerStatus } from '@core/s
 import {
   MAX_SCAN_PROFILE_NAME_LENGTH,
   MAX_SCAN_TEMPLATE_LENGTH,
-  MAX_SCAN_PROFILES,
   SCAN_BLANK_SKIP_LEVELS,
+  SCAN_DOC_TYPES,
   SCAN_FILE_FORMATS,
+  SCAN_PASSPORT_LAYOUTS,
   isScanIpcErrorCode,
   normalizeDeviceUrl,
   type ScanApi,
@@ -21,6 +22,9 @@ import {
   type ScanPrefs,
   type ScanBlankSkip,
   type ScanCleanup,
+  type ScanDocType,
+  type ScanLayoutOptions,
+  type ScanPassportLayout,
   type ScanProfileDevice,
   type ScanTarget
 } from '../../../shared/scan'
@@ -31,7 +35,11 @@ import { MANUAL_DEVICE, autoPick, deviceOptions, findRemembered, rememberedDevic
 import { SCAN_FILE_NAME_PRESETS, effectiveTemplate, expandScanTemplate, plannedScanNames, presetIndex } from './fileName'
 import { jpegToPng } from './imageConvert'
 import { availableSources, availableTargets, canScanFrom, reconcileChoice, resolveTarget, sourceOptions, toScanSettings, type ScanChoice } from './options'
-import { applyProfile, builtinProfiles, canAddProfile, choiceOf, cleanupOf, isProfileModified, makeProfile, newProfileId, sameDevice, type ScanState } from './profiles'
+import { applyProfile, canAddProfile, choiceOf, cleanupOf, isProfileModified, layoutOf, makeProfile, newProfileId, sameDevice, seedProfiles, type ScanState } from './profiles'
+import { composeDocPage, extractDocItem, releaseDocItems, type DocItem } from './scanDocCanvas'
+import { docLayout, docPrompt, docResolution, docResolutions, docScanChoice, reducedPages, reviewAfterScan, turn } from './scanDocFlow'
+import { DocReview } from './DocReview'
+import { layoutModeOf } from './scanLayout'
 import { cleanupEnabled, type CleanupResult } from './scanCleanup'
 import { cleanScannedPages } from './scanCleanupCanvas'
 import { cleanScanPages, cleanupNotes, needsBlankReview, pagesToDeliver, summarizeCleanup, toggleKeep, type CleanupNote } from './scanCleanupFlow'
@@ -71,6 +79,10 @@ type Phase =
   | { kind: 'cleaning'; done: number; total: number }
   /** Pages judged blank are shown before they are left out; `keep` = removed pages the user keeps. */
   | { kind: 'review'; list: ScannedPageData[]; result: CleanupResult; keep: ReadonlySet<number> }
+  /** ID card / passport: finding the item on the glass. */
+  | { kind: 'analysing' }
+  /** ID card / passport: the composed pages are shown before they are delivered. */
+  | { kind: 'layout' }
   | { kind: 'finishing' }
 
 const SKIP_BLANK_KEYS = {
@@ -99,6 +111,17 @@ const ERROR_KEYS = {
   'scan.folderNotAllowed': 'scanErrFolderNotAllowed',
   'scan.writeFailed': 'scanErrWriteFailed'
 } as const satisfies Record<ScanIpcErrorCode, MessageKey>
+
+const DOC_TYPE_KEYS = {
+  standard: 'scanDocTypeStandard',
+  idCard: 'scanDocTypeIdCard',
+  passport: 'scanDocTypePassport'
+} as const satisfies Record<ScanDocType, MessageKey>
+
+const PASSPORT_LAYOUT_KEYS = {
+  two: 'scanPassportTwo',
+  one: 'scanPassportOne'
+} as const satisfies Record<ScanPassportLayout, MessageKey>
 
 const SOURCE_KEYS = {
   platen: 'scanSourcePlaten',
@@ -189,7 +212,9 @@ export function ScanDialog(props: ScanDialogProps) {
     nameChoice: useId(),
     nameTemplate: useId(),
     skipBlank: useId(),
-    cleanup: useId()
+    cleanup: useId(),
+    docType: useId(),
+    passportLayout: useId()
   }
 
   /** Address of the selected device (picked or typed). */
@@ -210,6 +235,12 @@ export function ScanDialog(props: ScanDialogProps) {
   const [target, setTarget] = useState<ScanTarget>(() => resolveTarget(prefs.target, hasDocument))
   const [folderOpts, setFolderOpts] = useState<FolderOptions>(() => folderOptionsOf(prefs))
   const [cleanup, setCleanup] = useState<ScanCleanup>(() => cleanupOf(prefs))
+  /** Document type (standard / ID card / passport) and the passport layout. */
+  const [layout, setLayout] = useState<ScanLayoutOptions>(() => layoutOf(prefs))
+  /** ID card / passport: items extracted so far, in scan order. */
+  const [docItems, setDocItems] = useState<DocItem[]>([])
+  const docItemsRef = useRef(docItems)
+  docItemsRef.current = docItems
   /** Selected profile id ('' = none). */
   const [profileId, setProfileId] = useState(() => (prefs.profiles.some((p) => p.id === prefs.profileId) ? prefs.profileId : ''))
   const [profileEdit, setProfileEdit] = useState<ProfileEdit>(null)
@@ -246,7 +277,9 @@ export function ScanDialog(props: ScanDialogProps) {
   const busy = phase.kind !== 'idle'
   const scanning = phase.kind === 'scanning'
   /** The device cannot change while pages are being received or delivered. */
-  const locked = scanning || phase.kind === 'finishing' || phase.kind === 'cleaning' || phase.kind === 'review'
+  const locked = scanning || phase.kind === 'finishing' || phase.kind === 'cleaning' || phase.kind === 'review' || phase.kind === 'analysing' || phase.kind === 'layout'
+  const docMode = layout.docType !== 'standard'
+  const docType = layout.docType === 'standard' ? null : layout.docType
 
   const errorText = (code: unknown): string => t(isScanIpcErrorCode(code) ? ERROR_KEYS[code] : 'scanErrBuild')
 
@@ -268,6 +301,9 @@ export function ScanDialog(props: ScanDialogProps) {
     }
   }, [api])
 
+  // Extracted item images are released when the dialog goes away.
+  useEffect(() => () => releaseDocItems(docItemsRef.current), [])
+
   useEffect(
     () =>
       api.onScanProgress((p) =>
@@ -279,19 +315,15 @@ export function ScanDialog(props: ScanDialogProps) {
   // First use: create the starting profiles (names in the current language; afterwards ordinary profiles).
   // The default folder is shown when none is chosen.
   useEffect(() => {
-    if (!prefsRef.current.profilesSeeded) {
-      const used: { id: string }[] = [...prefsRef.current.profiles]
-      const builtins = builtinProfiles(
-        { colorPdf: t('scanProfileColorPdf'), grayPdf: t('scanProfileGrayPdf'), photoJpeg: t('scanProfilePhotoJpeg') },
-        () => {
-          const id = newProfileId(used)
-          used.push({ id })
-          return id
-        }
-      )
-      const room = Math.max(0, MAX_SCAN_PROFILES - prefsRef.current.profiles.length)
-      persist({ profiles: [...prefsRef.current.profiles, ...builtins.slice(0, room)], profilesSeeded: true })
-    }
+    // Older installs receive the built-ins added since, once (deleted ones are not brought back).
+    const seeded = seedProfiles(prefsRef.current, {
+      colorPdf: t('scanProfileColorPdf'),
+      grayPdf: t('scanProfileGrayPdf'),
+      photoJpeg: t('scanProfilePhotoJpeg'),
+      idCardPdf: t('scanProfileIdCardPdf'),
+      passportPdf: t('scanProfilePassportPdf')
+    })
+    if (seeded) persist(seeded)
     void api.getDefaultScanFolder().then(
       (f) => mounted.current && setDefaultFolder(f),
       () => undefined
@@ -320,7 +352,7 @@ export function ScanDialog(props: ScanDialogProps) {
    */
   async function connect(address: string, device: DeviceRef): Promise<void> {
     const kind = phaseRef.current.kind
-    if (kind === 'scanning' || kind === 'finishing' || kind === 'cleaning' || kind === 'review') return
+    if (kind === 'scanning' || kind === 'finishing' || kind === 'cleaning' || kind === 'review' || kind === 'analysing' || kind === 'layout') return
     const gen = ++connectGen.current
     setError(null)
     setNotice(null)
@@ -449,23 +481,40 @@ export function ScanDialog(props: ScanDialogProps) {
   const manual = selected === MANUAL_DEVICE
 
   const sources = useMemo(() => (caps ? availableSources(caps) : []), [caps])
-  const opts = useMemo(() => (caps ? sourceOptions(caps, choice.source) : null), [caps, choice.source])
+  /** The source the scan uses: the glass in the document modes. */
+  const scanSource: InputSourceKey = docMode ? 'platen' : choice.source
+  const opts = useMemo(() => (caps ? sourceOptions(caps, scanSource) : null), [caps, scanSource])
   const connected = !!caps && connectedUrl !== null && normalizeDeviceUrl(url) === connectedUrl
-  const formatOk = !!caps && canScanFrom(caps, choice.source)
+  const formatOk = !!caps && canScanFrom(caps, scanSource)
   const canScan = connected && !!opts && formatOk && !busy
+  const resolutions = opts ? (docMode ? docResolutions(opts.resolutions) : opts.resolutions) : []
 
   /** Changes one option; a new source re-validates every other choice. */
   function update(patch: Partial<ScanChoice>): void {
     setChoice((c) => {
       const next = { ...c, ...patch }
+      // Document modes scan from the glass; the standard source stays as it is until Standard is chosen again.
+      if (docMode) return next
       return caps ? (reconcileChoice(caps, next) ?? next) : next
     })
+  }
+
+  /** Switches the document type; entering ID card / passport picks a sensible resolution, leaving it re-validates the options. */
+  function changeLayout(next: ScanLayoutOptions): void {
+    setLayout(next)
+    setSaved(null)
+    if (next.docType !== 'standard' && layout.docType === 'standard' && caps) {
+      const glass = sourceOptions(caps, 'platen')
+      if (glass) setChoice((c) => ({ ...c, resolution: docResolution(glass.resolutions, c.resolution) }))
+    } else if (next.docType === 'standard' && caps) {
+      setChoice((c) => reconcileChoice(caps, c) ?? c)
+    }
   }
 
   // ---- Profiles ------------------------------------------------------------------
   const profiles = prefs.profiles
   const profile = profiles.find((p) => p.id === profileId) ?? null
-  const state: ScanState = { ...choice, target, ...folderOpts, ...cleanup }
+  const state: ScanState = { ...choice, target, ...folderOpts, ...cleanup, ...layout }
   const modified = !!profile && isProfileModified(profile, state, connected ? caps : null, hasDocument)
   /** The scanner a profile would be pinned to: the connected one. */
   const currentDevice: ScanProfileDevice | null = connected && connectedUrl ? { url: connectedUrl, id: connectedDevice?.id ?? '', label: connectedDevice?.label ?? caps?.makeAndModel ?? '' } : null
@@ -478,6 +527,7 @@ export function ScanDialog(props: ScanDialogProps) {
     const fo = folderOptionsOf(next)
     setFolderOpts(fo)
     setCleanup(cleanupOf(next))
+    setLayout(layoutOf(next))
     setCustomName(presetIndex(fo.fileName) < 0)
     setSaved(null)
   }
@@ -609,26 +659,31 @@ export function ScanDialog(props: ScanDialogProps) {
 
   const statusHint = useMemo(() => {
     if (!status) return null
-    const code = statusErrorCode(status, choice.source !== 'platen')
+    const code = statusErrorCode(status, scanSource !== 'platen')
     return code ? t(ERROR_KEYS[code]) : null
-  }, [status, choice.source, t])
+  }, [status, scanSource, t])
 
   async function scan(): Promise<void> {
-    if (!caps || !connectedUrl || !canScan) return
+    if (!caps || !connectedUrl || !canScanNow()) return
     setError(null)
     setNotice(null)
     setStatus(null)
-    const used = choice
     setSaved(null)
     persist({
-      ...used,
+      ...choice,
       ...folderOpts,
       ...cleanup,
+      ...layout,
       deviceUrl: connectedUrl,
       deviceId: connectedDevice?.id ?? '',
       deviceLabel: connectedDevice?.label ?? '',
       target
     })
+    if (docType) {
+      await scanDocItem(docType)
+      return
+    }
+    const used = choice
     setPhase({ kind: 'scanning', received: 0, cancelling: false })
     let collected = pages
     try {
@@ -650,6 +705,97 @@ export function ScanDialog(props: ScanDialogProps) {
     // The glass gives one page per scan: let the user add more. A feeder job is complete.
     if (used.source === 'platen') setPhase({ kind: 'idle' })
     else await finish(collected)
+  }
+
+  /** May a scan start now (also from the layout review: "scan another card")? */
+  function canScanNow(): boolean {
+    return connected && !!opts && formatOk && (phaseRef.current.kind === 'idle' || phaseRef.current.kind === 'layout')
+  }
+
+  /** ID card / passport: one glass scan of the whole area, the item cut out, then the next prompt or the review. */
+  async function scanDocItem(type: Exclude<ScanDocType, 'standard'>): Promise<void> {
+    if (!caps || !connectedUrl) return
+    const used = reconcileChoice(caps, docScanChoice(choice)) ?? docScanChoice(choice)
+    setPhase({ kind: 'scanning', received: 0, cancelling: false })
+    let received: ScannedPageData[]
+    try {
+      const res = await api.startScan(connectedUrl, toScanSettings(caps, { ...used, source: 'platen', pageSize: 'full' }))
+      if (!res.ok) {
+        if (res.error === 'scan.cancelled') setNotice(t('scanErrCancelled'))
+        else setError(errorText(res.error))
+        setPhase({ kind: 'idle' })
+        return
+      }
+      received = res.value.pages
+    } catch {
+      setError(t('scanErrProtocol'))
+      setPhase({ kind: 'idle' })
+      return
+    }
+    if (!mounted.current) return
+    setPhase({ kind: 'analysing' })
+    const added: DocItem[] = []
+    try {
+      for (const page of received) added.push(await extractDocItem(page))
+    } catch (err) {
+      const code = (err as { code?: unknown } | null)?.code
+      setError(errorText(isScanErrorCode(code) ? code : undefined))
+    }
+    if (!mounted.current) {
+      releaseDocItems(added)
+      return
+    }
+    const list = [...docItemsRef.current, ...added]
+    docItemsRef.current = list
+    setDocItems(list)
+    setPhase(added.length && reviewAfterScan(type, list.length) ? { kind: 'layout' } : { kind: 'idle' })
+  }
+
+  /** ID card / passport: composes the A4 pages and delivers them like scanned pages. */
+  async function finishDoc(): Promise<void> {
+    const mode = layoutModeOf(layout.docType, layout.passportLayout)
+    const items = docItemsRef.current
+    if (!mode || !items.length) return
+    setError(null)
+    setPhase({ kind: 'finishing' })
+    const pagesLayout = docLayout(items, mode)
+    const composed: ScannedPageData[] = []
+    try {
+      for (const page of pagesLayout) composed.push(await composeDocPage(page, items))
+    } catch (err) {
+      console.error('scan layout failed', err)
+      if (mounted.current) {
+        setError(t('scanErrBuild'))
+        setPhase({ kind: 'layout' })
+      }
+      return
+    }
+    if (!mounted.current) return
+    const reduced = reducedPages(pagesLayout)
+    const note = reduced.length ? { text: t('scanNoteReduced', { pages: reduced.join(', ') }), important: false } : null
+    await deliver(composed, null, new Set(), false, note)
+  }
+
+  /** Drops every extracted item (after a successful save, or when the user removes them). */
+  function clearDocItems(): void {
+    releaseDocItems(docItemsRef.current)
+    docItemsRef.current = []
+    setDocItems([])
+  }
+
+  function turnDocItem(id: number, direction: 1 | -1): void {
+    const list = docItemsRef.current.map((it) => (it.id === id ? { ...it, rotation: turn(it.rotation, direction) } : it))
+    docItemsRef.current = list
+    setDocItems(list)
+  }
+
+  function removeDocItem(id: number): void {
+    const gone = docItemsRef.current.filter((it) => it.id === id)
+    const list = docItemsRef.current.filter((it) => it.id !== id)
+    releaseDocItems(gone)
+    docItemsRef.current = list
+    setDocItems(list)
+    if (!list.length) setPhase({ kind: 'idle' })
   }
 
   /** The note for the result, or null when cleanup has nothing to tell. */
@@ -697,7 +843,7 @@ export function ScanDialog(props: ScanDialogProps) {
   }
 
   /** Puts the pages into the document or the folder; `keep` = pages judged blank that the user keeps. */
-  async function deliver(list: ScannedPageData[], result: CleanupResult | null, keep: ReadonlySet<number>, failed = false): Promise<void> {
+  async function deliver(list: ScannedPageData[], result: CleanupResult | null, keep: ReadonlySet<number>, failed = false, extra: ScanResultNote | null = null): Promise<void> {
     setPhase({ kind: 'finishing' })
     let final = list
     if (result) {
@@ -708,7 +854,8 @@ export function ScanDialog(props: ScanDialogProps) {
         failed = true
       }
     }
-    const note = noteText(cleanupNotes(summarizeCleanup(failed ? null : result, keep, failed)))
+    const cleanupNote = noteText(cleanupNotes(summarizeCleanup(failed ? null : result, keep, failed)))
+    const note = cleanupNote && extra ? { text: `${cleanupNote.text} · ${extra.text}`, important: cleanupNote.important || extra.important } : (cleanupNote ?? extra)
     if (target === 'folder') {
       await saveToFolder(final, note)
       return
@@ -716,6 +863,11 @@ export function ScanDialog(props: ScanDialogProps) {
     try {
       if (await props.onScanned(final, target, note ?? undefined)) {
         dialogRef.current?.close()
+        return
+      }
+      if (docMode && mounted.current) {
+        // The user backed out (e.g. unsaved changes): back to the review, items kept.
+        setPhase({ kind: 'layout' })
         return
       }
     } catch (err) {
@@ -736,6 +888,7 @@ export function ScanDialog(props: ScanDialogProps) {
         setError(errorText(res.error))
       } else {
         setPages([])
+        if (docMode) clearDocItems()
         const first = res.value.paths[0]
         const openable = opts.format === 'pdf' && opts.openAfter && props.onOpenSaved && first ? first : null
         setSaved({ count: res.value.paths.length, folder: res.value.folder, note, open: note ? openable : null })
@@ -768,11 +921,25 @@ export function ScanDialog(props: ScanDialogProps) {
     const key = map[value]
     return key ? t(key) : value
   }
-  const pending = pages.length > 0
-  const platen = choice.source === 'platen'
+  const pending = pages.length > 0 || docItems.length > 0
+  const platen = scanSource === 'platen'
   const review = phase.kind === 'review' ? phase : null
+  const layoutReview = phase.kind === 'layout' && docType ? docType : null
+  const prompt = docType ? docPrompt(docType, docItems.length) : null
+  const scanLabel =
+    prompt === 'idSide2'
+      ? t('scanIdSide2Button')
+      : prompt === 'idMore'
+        ? t('scanIdAnotherCard')
+        : prompt === 'passportMore'
+          ? t('scanAnother')
+          : pending && platen
+            ? t('scanAnother')
+            : t('scanButton')
   const progressText =
-    phase.kind === 'cleaning'
+    phase.kind === 'analysing'
+      ? t('scanAnalysing')
+      : phase.kind === 'cleaning'
       ? t('scanCleaning', { done: Math.min(phase.done + 1, phase.total), total: phase.total })
       : phase.kind === 'finishing'
         ? toFolder
@@ -869,7 +1036,7 @@ export function ScanDialog(props: ScanDialogProps) {
             </div>
           ) : (
             <div className="scan-inline">
-              <select id={ids.profile} value={profileId} disabled={busy} onChange={(e) => selectProfile(e.target.value)}>
+              <select id={ids.profile} value={profileId} disabled={busy || docItems.length > 0} onChange={(e) => selectProfile(e.target.value)}>
                 <option value="">{t('scanProfileNone')}</option>
                 {profiles.map((p) => (
                   <option key={p.id} value={p.id}>
@@ -987,14 +1154,52 @@ export function ScanDialog(props: ScanDialogProps) {
 
         {connected && opts && (
           <fieldset className="scan-fields" disabled={busy}>
-            <label htmlFor={ids.source}>{t('scanSource')}</label>
-            <select id={ids.source} value={choice.source} onChange={(e) => update({ source: e.target.value as InputSourceKey })}>
-              {sources.map((s) => (
-                <option key={s} value={s}>
-                  {t(SOURCE_KEYS[s])}
-                </option>
-              ))}
-            </select>
+            <label htmlFor={ids.docType}>{t('scanDocType')}</label>
+            <div className="scan-name">
+              <select
+                id={ids.docType}
+                value={layout.docType}
+                disabled={pending}
+                onChange={(e) => changeLayout({ ...layout, docType: e.target.value as ScanDocType })}
+              >
+                {SCAN_DOC_TYPES.map((d) => (
+                  <option key={d} value={d}>
+                    {t(DOC_TYPE_KEYS[d])}
+                  </option>
+                ))}
+              </select>
+              {docMode && <div className="scan-hint">{caps?.sources.platen ? t('scanDocHint') : t('scanDocNoGlass')}</div>}
+            </div>
+
+            {layout.docType === 'passport' && (
+              <>
+                <label htmlFor={ids.passportLayout}>{t('scanPassportLayout')}</label>
+                <select
+                  id={ids.passportLayout}
+                  value={layout.passportLayout}
+                  onChange={(e) => changeLayout({ ...layout, passportLayout: e.target.value as ScanPassportLayout })}
+                >
+                  {SCAN_PASSPORT_LAYOUTS.map((l) => (
+                    <option key={l} value={l}>
+                      {t(PASSPORT_LAYOUT_KEYS[l])}
+                    </option>
+                  ))}
+                </select>
+              </>
+            )}
+
+            {!docMode && (
+              <>
+                <label htmlFor={ids.source}>{t('scanSource')}</label>
+                <select id={ids.source} value={choice.source} onChange={(e) => update({ source: e.target.value as InputSourceKey })}>
+                  {sources.map((s) => (
+                    <option key={s} value={s}>
+                      {t(SOURCE_KEYS[s])}
+                    </option>
+                  ))}
+                </select>
+              </>
+            )}
 
             {opts.colorModes.length > 0 && (
               <>
@@ -1011,21 +1216,25 @@ export function ScanDialog(props: ScanDialogProps) {
 
             <label htmlFor={ids.res}>{t('scanResolution')}</label>
             <select id={ids.res} value={choice.resolution} onChange={(e) => update({ resolution: Number(e.target.value) })}>
-              {opts.resolutions.map((r) => (
+              {resolutions.map((r) => (
                 <option key={r} value={r}>
                   {t('scanResolutionDpi', { dpi: r })}
                 </option>
               ))}
             </select>
 
-            <label htmlFor={ids.size}>{t('scanPageSize')}</label>
-            <select id={ids.size} value={choice.pageSize} onChange={(e) => update({ pageSize: e.target.value as ScanPageSizeChoice })}>
-              {opts.pageSizes.map((s) => (
-                <option key={s} value={s}>
-                  {s === 'full' ? t('scanPageSizeFull') : s}
-                </option>
-              ))}
-            </select>
+            {!docMode && (
+              <>
+                <label htmlFor={ids.size}>{t('scanPageSize')}</label>
+                <select id={ids.size} value={choice.pageSize} onChange={(e) => update({ pageSize: e.target.value as ScanPageSizeChoice })}>
+                  {opts.pageSizes.map((s) => (
+                    <option key={s} value={s}>
+                      {s === 'full' ? t('scanPageSizeFull') : s}
+                    </option>
+                  ))}
+                </select>
+              </>
+            )}
 
             {opts.contentTypes.length > 0 && (
               <>
@@ -1055,6 +1264,8 @@ export function ScanDialog(props: ScanDialogProps) {
               </>
             )}
 
+            {!docMode && (
+              <>
             <label htmlFor={ids.skipBlank}>{t('scanSkipBlank')}</label>
             <div className="scan-name">
               <select
@@ -1091,6 +1302,8 @@ export function ScanDialog(props: ScanDialogProps) {
               </div>
               <div className="scan-hint">{t('scanCropHint')}</div>
             </div>
+              </>
+            )}
 
             <label htmlFor={ids.target}>{t('scanTarget')}</label>
             <select
@@ -1200,7 +1413,17 @@ export function ScanDialog(props: ScanDialogProps) {
 
         {pending && !busy && (
           <div className="scan-review" role="status">
-            {platen ? t('scanPlatenNext', { count: pages.length }) : toFolder ? t('scanPagesReadyFolder', { count: pages.length }) : t('scanPagesReady', { count: pages.length })}
+            {prompt === 'idSide2'
+              ? t('scanIdTurn')
+              : prompt === 'idMore'
+                ? t('scanIdCards', { count: docItems.length / 2 })
+                : prompt === 'passportMore'
+                  ? t('scanPlatenNext', { count: docItems.length })
+                  : platen
+                    ? t('scanPlatenNext', { count: pages.length })
+                    : toFolder
+                      ? t('scanPagesReadyFolder', { count: pages.length })
+                      : t('scanPagesReady', { count: pages.length })}
           </div>
         )}
 
@@ -1232,6 +1455,15 @@ export function ScanDialog(props: ScanDialogProps) {
         )}
 
         {review && <BlankReview review={review} onToggle={(i) => setPhase({ ...review, keep: toggleKeep(review.keep, i) })} />}
+        {layoutReview && (
+          <DocReview
+            docType={layoutReview}
+            items={docItems}
+            mode={layoutModeOf(layout.docType, layout.passportLayout) ?? 'passportTwo'}
+            onTurn={turnDocItem}
+            onRemove={removeDocItem}
+          />
+        )}
 
         {notice && <div className="scan-hint scan-status">{notice}</div>}
         {error && (
@@ -1250,7 +1482,19 @@ export function ScanDialog(props: ScanDialogProps) {
         </div>
 
         <footer className="scan-buttons">
-          {review ? (
+          {layoutReview ? (
+            <>
+              <button type="button" className="btn" onClick={() => setPhase({ kind: 'idle' })}>
+                {t('scanBack')}
+              </button>
+              <button type="button" className="btn" disabled={!connected || !formatOk} onClick={() => void scan()}>
+                {layoutReview === 'idCard' ? t('scanIdAnotherCard') : t('scanAnother')}
+              </button>
+              <button type="button" className="btn primary" autoFocus disabled={!docItems.length} onClick={() => void finishDoc()}>
+                {t('scanBlankContinue')}
+              </button>
+            </>
+          ) : review ? (
             <>
               <button type="button" className="btn" onClick={() => setPhase({ kind: 'idle' })}>
                 {t('scanBack')}
@@ -1271,14 +1515,14 @@ export function ScanDialog(props: ScanDialogProps) {
               {saved ? t('close') : t('cancel')}
             </button>
           )}
-          {pending && !review && (
-            <button type="button" className="btn primary" disabled={busy} onClick={() => void finish()}>
+          {pending && !review && !layoutReview && (
+            <button type="button" className={prompt === 'idSide2' ? 'btn' : 'btn primary'} disabled={busy} onClick={() => (docMode ? setPhase({ kind: 'layout' }) : void finish())}>
               {t('scanFinish')}
             </button>
           )}
-          {!review && (
-            <button type="submit" className={pending ? 'btn' : 'btn primary'} disabled={!canScan}>
-              {pending && platen ? t('scanAnother') : t('scanButton')}
+          {!review && !layoutReview && (
+            <button type="submit" className={pending && prompt !== 'idSide2' ? 'btn' : 'btn primary'} disabled={!canScan}>
+              {scanLabel}
             </button>
           )}
         </footer>
