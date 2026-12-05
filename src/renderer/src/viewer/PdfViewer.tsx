@@ -1,8 +1,9 @@
-import { forwardRef, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { forwardRef, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type MouseEvent, type PointerEvent } from 'react'
 import type { PDFDocumentProxy, PageSize } from './pdfjs'
-import { PageView } from './PageView'
-import { computeLayout, pageIndexAt, rotatedSize, VIEW_PADDING } from './layout'
+import { PageView, type PageMark } from './PageView'
+import { computeLayout, fitScale, rowIndexAt, VIEW_PADDING, type LayoutOptions, type RowBox, type ViewLayout } from './layout'
 import type { FindMatch } from './find'
+import type { ClickModifiers, PageSelection } from '../state/selection'
 
 export interface PdfViewerHandle {
   scrollToPage(pageNumber: number): void
@@ -15,57 +16,82 @@ interface Props {
   pageSizes: PageSize[]
   scale: number
   rotation: number
+  layoutOptions: LayoutOptions
   fitWidth: boolean
   onFitScale(scale: number): void
   onCurrentPageChange(pageNumber: number): void
   findQuery: string
   findMatch: FindMatch | null
+  /** Shared page selection; selected pages get a frame. */
+  selection: PageSelection
+  /** 1-based page that gets a faint frame while nothing is selected. */
+  currentPage: number
+  /** Click on a page (0-based index) without dragging, with the selection modifiers held. */
+  onPageClick(index: number, modifiers: ClickModifiers): void
 }
 
-/** Continuous vertical scroll view with lazy page rendering. */
+/** Pointer movement (px) above which a press counts as a drag (text selection), not a click. */
+const CLICK_SLOP = 4
+
+/** Row of the given 1-based page, if it exists. */
+function rowOfPage(layout: ViewLayout, pageNumber: number): RowBox | undefined {
+  const box = layout.boxes[pageNumber - 1]
+  return box ? layout.rows[box.row] : undefined
+}
+
+/** Continuous scroll view (one or more pages per row) with lazy page rendering. */
 export const PdfViewer = forwardRef<PdfViewerHandle, Props>(function PdfViewer(
-  { doc, pageSizes, scale, rotation, fitWidth, onFitScale, onCurrentPageChange, findQuery, findMatch },
+  { doc, pageSizes, scale, rotation, layoutOptions, fitWidth, onFitScale, onCurrentPageChange, findQuery, findMatch, selection, currentPage, onPageClick },
   ref
 ) {
   const scrollRef = useRef<HTMLDivElement>(null)
+  /** Inclusive range of page indices near the viewport. */
   const [range, setRange] = useState<[number, number]>([0, 2])
-  /** Scroll anchor: page index and fraction of that page at the top of the viewport. */
+  /** Scroll anchor: a page and the fraction of its row above the top of the viewport. */
   const anchorRef = useRef({ index: 0, fraction: 0 })
   const currentRef = useRef(1)
 
-  const layout = useMemo(() => computeLayout(pageSizes, scale, rotation), [pageSizes, scale, rotation])
+  const layout = useMemo(() => computeLayout(pageSizes, scale, rotation, layoutOptions), [pageSizes, scale, rotation, layoutOptions])
   const layoutRef = useRef(layout)
   layoutRef.current = layout
+
+  const setCurrent = useCallback(
+    (pageNumber: number) => {
+      if (pageNumber === currentRef.current) return
+      currentRef.current = pageNumber
+      onCurrentPageChange(pageNumber)
+    },
+    [onCurrentPageChange]
+  )
 
   const update = useCallback(() => {
     const el = scrollRef.current
     if (!el) return
-    const { boxes } = layoutRef.current
-    if (boxes.length === 0) return
+    const { rows } = layoutRef.current
+    if (rows.length === 0) return
     const top = el.scrollTop
     const h = el.clientHeight
-    const first = pageIndexAt(boxes, top - h)
-    const last = pageIndexAt(boxes, top + 2 * h)
+    const first = rows[rowIndexAt(rows, top - h)]!.first
+    const last = rows[rowIndexAt(rows, top + 2 * h)]!.last
     setRange((r) => (r[0] === first && r[1] === last ? r : [first, last]))
 
-    const idx = pageIndexAt(boxes, top)
-    const box = boxes[idx]
-    anchorRef.current = { index: idx, fraction: box.height ? (top - box.top) / box.height : 0 }
+    const anchorRow = rows[rowIndexAt(rows, top)]!
+    anchorRef.current = { index: anchorRow.first, fraction: anchorRow.height ? (top - anchorRow.top) / anchorRow.height : 0 }
 
-    const current = pageIndexAt(boxes, top + h / 3) + 1
-    if (current !== currentRef.current) {
-      currentRef.current = current
-      onCurrentPageChange(current)
-    }
-  }, [onCurrentPageChange])
+    // The current page is in the row a third down the viewport; a page already
+    // current in that row stays current (e.g. after jumping to a right-hand page).
+    const row = rows[rowIndexAt(rows, top + h / 3)]!
+    const current = currentRef.current - 1
+    if (current < row.first || current > row.last) setCurrent(row.first + 1)
+  }, [setCurrent])
 
-  // Keep the same document position when scale / rotation / page sizes change.
+  // Keep the same document position when scale / rotation / layout / page sizes change.
   useLayoutEffect(() => {
     const el = scrollRef.current
     if (!el) return
     const { index, fraction } = anchorRef.current
-    const box = layout.boxes[Math.min(index, layout.boxes.length - 1)]
-    if (box) el.scrollTop = index === 0 && fraction <= 0 ? 0 : box.top + fraction * box.height
+    const row = rowOfPage(layout, Math.min(index, layout.boxes.length - 1) + 1)
+    if (row) el.scrollTop = index === 0 && fraction <= 0 ? 0 : row.top + fraction * row.height
     update()
   }, [layout, update])
 
@@ -88,53 +114,84 @@ export const PdfViewer = forwardRef<PdfViewerHandle, Props>(function PdfViewer(
     }
   }, [update])
 
-  // Fit-width: recompute on container resize.
+  // Fit-width: the widest row fills the width (four-page mode: two rows also fit in height).
   useEffect(() => {
     const el = scrollRef.current
     if (!el || !fitWidth || pageSizes.length === 0) return
     const compute = (): void => {
-      const maxBase = Math.max(...pageSizes.map((s) => rotatedSize(s, rotation).width))
-      const available = el.clientWidth - VIEW_PADDING * 2
-      if (maxBase > 0 && available > 50) onFitScale(Math.round((available / maxBase) * 1000) / 1000)
+      const width = el.clientWidth - VIEW_PADDING * 2
+      const height = el.clientHeight - VIEW_PADDING * 2
+      const s = width > 50 ? fitScale(pageSizes, rotation, layoutOptions, width, height) : null
+      if (s) onFitScale(Math.floor(s * 1000) / 1000)
     }
     compute()
     const ro = new ResizeObserver(compute)
     ro.observe(el)
     return () => ro.disconnect()
-  }, [fitWidth, pageSizes, rotation, onFitScale])
+  }, [fitWidth, pageSizes, rotation, layoutOptions, onFitScale])
 
   useImperativeHandle(
     ref,
     () => ({
       scrollToPage(pageNumber: number) {
         const el = scrollRef.current
-        const box = layoutRef.current.boxes[pageNumber - 1]
-        if (el && box) el.scrollTop = box.top - VIEW_PADDING / 2
+        const row = rowOfPage(layoutRef.current, pageNumber)
+        if (!el || !row) return
+        setCurrent(pageNumber)
+        el.scrollTop = row.top - VIEW_PADDING / 2
       },
       element: () => scrollRef.current
     }),
-    []
+    [setCurrent]
   )
 
-  // Bring the page of the current find match into range; PageView scrolls to the exact hit.
+  // Page selection by clicking a page. Only a click without pointer movement and
+  // without a text selection counts, so selecting text inside a page still works.
+  const selected = useMemo(() => new Set(selection.pages), [selection])
+  const pressRef = useRef<{ x: number; y: number } | null>(null)
+  const onPointerDown = (e: PointerEvent<HTMLDivElement>): void => {
+    pressRef.current = e.button === 0 ? { x: e.clientX, y: e.clientY } : null
+  }
+  const onClick = (e: MouseEvent<HTMLDivElement>): void => {
+    const press = pressRef.current
+    pressRef.current = null
+    if (!press || Math.hypot(e.clientX - press.x, e.clientY - press.y) > CLICK_SLOP) return
+    if (e.detail > 1) return // double/triple click selects words and lines
+    const textSelection = window.getSelection()
+    if (textSelection && !textSelection.isCollapsed) return
+    const page = (e.target as HTMLElement).closest<HTMLElement>('[data-page]')
+    if (!page) return
+    onPageClick(Number(page.dataset.page) - 1, { toggle: e.ctrlKey || e.metaKey, range: e.shiftKey })
+  }
+
+  // Bring the row of the current find match into view; PageView scrolls to the exact hit.
   useEffect(() => {
     if (!findMatch) return
     const el = scrollRef.current
-    const box = layoutRef.current.boxes[findMatch.page - 1]
-    if (!el || !box) return
-    if (box.top + box.height < el.scrollTop || box.top > el.scrollTop + el.clientHeight) {
-      el.scrollTop = box.top - VIEW_PADDING / 2
+    const row = rowOfPage(layoutRef.current, findMatch.page)
+    if (!el || !row) return
+    setCurrent(findMatch.page)
+    if (row.top + row.height < el.scrollTop || row.top > el.scrollTop + el.clientHeight) {
+      el.scrollTop = row.top - VIEW_PADDING / 2
     }
-  }, [findMatch])
+  }, [findMatch, setCurrent])
 
   return (
     <div ref={scrollRef} className="viewer-scroll" tabIndex={-1}>
-      <div className="viewer-content" style={{ height: layout.totalHeight, minWidth: layout.maxWidth + VIEW_PADDING * 2 }}>
+      <div
+        className="viewer-content"
+        style={{ height: layout.totalHeight, minWidth: layout.maxWidth + VIEW_PADDING * 2 }}
+        onPointerDown={onPointerDown}
+        onClick={onClick}
+      >
         {layout.boxes.map((box, i) => {
           if (i < range[0] - 2 || i > range[1] + 2) return null // keep the DOM small for long documents
           const pageNumber = i + 1
+          const rowWidth = layout.rows[box.row]!.width
+          const mark: PageMark = selected.has(i) ? 'selected' : selected.size === 0 && pageNumber === currentPage ? 'current' : null
+          // Rows are centred as a whole; pages keep their key (and canvas) across layout changes.
           return (
-            <div key={pageNumber} className="page-slot" style={{ top: box.top, height: box.height }}>
+            <div key={pageNumber} className="page-slot" style={{ top: box.top, left: `calc(50% - ${rowWidth / 2}px + ${box.left}px)` }}>
               <PageView
                 doc={doc}
                 pageNumber={pageNumber}
@@ -145,6 +202,7 @@ export const PdfViewer = forwardRef<PdfViewerHandle, Props>(function PdfViewer(
                 active={i >= range[0] && i <= range[1]}
                 findQuery={findQuery}
                 findCurrent={findMatch && findMatch.page === pageNumber ? findMatch.indexInPage : -1}
+                mark={mark}
               />
             </div>
           )

@@ -1,7 +1,13 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+// The module itself, not the core index: the index also pulls in fontkit (~1 MB) for addText.
+import { rotatePages } from '@core/pdf-edit/pages'
 import { useI18n, getI18n, errorText } from './i18n'
-import { documentStore, useDocumentState, fileNameOf } from './state/documentStore'
+import { documentStore, useDocumentState, fileNameOf, StaleEditError } from './state/documentStore'
+import { selectionStore, useSelection } from './state/selectionStore'
+import { targetPages, type ClickModifiers } from './state/selection'
+import { settingsStore, useSettings } from './state/settingsStore'
 import { Toolbar } from './components/Toolbar'
+import { UnsavedChangesDialog, type UnsavedChoice } from './components/UnsavedChangesDialog'
 import { Icon } from './components/Icons'
 import { PdfViewer, type PdfViewerHandle } from './viewer/PdfViewer'
 import { ThumbnailPanel } from './viewer/ThumbnailPanel'
@@ -9,17 +15,29 @@ import { FindBar } from './viewer/FindBar'
 import { SettingsDialog } from './components/SettingsDialog'
 import { usePdfDocument } from './viewer/usePdfDocument'
 import { findInDocument, type FindMatch } from './viewer/find'
-import { clampScale, nextZoom } from './viewer/layout'
+import { clampScale, nextZoom, type LayoutOptions, type PageLayoutMode } from './viewer/layout'
 
 const APP_NAME = 'ANVECON PDF'
 const UNSAVED_MARK = '•'
 
 type Toast = { kind: 'info' | 'error'; text: string } | null
 
+/** Is the event target a text field (where Ctrl+Z, Esc etc. belong to the field)? */
+function isTextField(target: EventTarget | null): boolean {
+  const el = target as HTMLElement | null
+  return !!el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable)
+}
+
 export default function App() {
   const { t } = useI18n()
   const docState = useDocumentState()
   const { doc, pageSizes, loading, error } = usePdfDocument(docState.bytes, docState.revision)
+  const selection = useSelection()
+  const settings = useSettings()
+  const layoutOptions = useMemo<LayoutOptions>(
+    () => ({ mode: settings.pageLayout, coverAlone: settings.coverPage }),
+    [settings.pageLayout, settings.coverPage]
+  )
 
   const [scale, setScale] = useState(1)
   const [fitWidth, setFitWidth] = useState(true)
@@ -29,6 +47,8 @@ export default function App() {
   const [dragOver, setDragOver] = useState(false)
   const [toast, setToast] = useState<Toast>(null)
   const [settingsOpen, setSettingsOpen] = useState(false)
+  /** Resolves the open "unsaved changes" question; null when no question is shown. */
+  const [unsavedPrompt, setUnsavedPrompt] = useState<{ answer(choice: UnsavedChoice): void } | null>(null)
 
   const [findOpen, setFindOpen] = useState(false)
   const [findFocus, setFindFocus] = useState(0)
@@ -72,39 +92,92 @@ export default function App() {
   }, [docState.openId])
 
   // ---- File operations ----------------------------------------------------------
+  /** Saves under a new name; resolves true when written. */
+  const saveAs = useCallback(async (): Promise<boolean> => {
+    const { bytes, name } = documentStore.getState()
+    if (!bytes) return false
+    const res = await window.api.saveAsDialog(name || t('untitled'), bytes, t('saveAsDialogTitle'))
+    if (res.ok && res.path) {
+      documentStore.markSaved(res.path, bytes)
+      showToast('info', t('saved', { name: fileNameOf(res.path) }))
+      return true
+    }
+    if (res.error) showToast('error', t('errorDetail', { message: t('errorSave'), detail: errorText(t, res.error) }))
+    return false
+  }, [showToast, t])
+
+  /** Saves to the current path (or asks for one); resolves true when written. */
+  const save = useCallback(async (): Promise<boolean> => {
+    const { bytes, path } = documentStore.getState()
+    if (!bytes) return false
+    if (!path) return saveAs()
+    const res = await window.api.saveFile(path, bytes)
+    if (res.ok) {
+      documentStore.markSaved(path, bytes)
+      showToast('info', t('saved', { name: fileNameOf(path) }))
+      return true
+    }
+    showToast('error', res.error ? t('errorDetail', { message: t('errorSave'), detail: errorText(t, res.error) }) : t('errorSave'))
+    return false
+  }, [saveAs, showToast, t])
+
+  /**
+   * Resolves true when the current document may be replaced or closed: it has
+   * no unsaved changes, or the user chose "Save" (and it saved) or "Don't save".
+   * Concurrent callers (e.g. a close request while asking) share one question.
+   */
+  const pendingConfirm = useRef<Promise<boolean> | null>(null)
+  const confirmDiscard = useCallback((): Promise<boolean> => {
+    if (!documentStore.getState().dirty) return Promise.resolve(true)
+    if (pendingConfirm.current) return pendingConfirm.current
+    const ask = new Promise<UnsavedChoice>((resolve) =>
+      setUnsavedPrompt({
+        answer: (choice) => {
+          setUnsavedPrompt(null)
+          resolve(choice)
+        }
+      })
+    )
+    const result = ask
+      .then((choice) => (choice === 'save' ? save() : choice === 'discard'))
+      .finally(() => {
+        pendingConfirm.current = null
+      })
+    pendingConfirm.current = result
+    return result
+  }, [save])
+  // Event subscriptions below read the latest version through this ref.
+  const confirmRef = useRef(confirmDiscard)
+  confirmRef.current = confirmDiscard
+
+  /** Opens a file after resolving unsaved changes of the current one. */
+  const openDocument = useCallback(async (bytes: Uint8Array, path: string | null, name?: string): Promise<void> => {
+    if (await confirmRef.current()) documentStore.open(bytes, path, name)
+  }, [])
+
   const openFile = useCallback(async () => {
+    if (!(await confirmDiscard())) return
     try {
       const file = await window.api.openFileDialog(t('openDialogTitle'))
       if (file) documentStore.open(file.bytes, file.path)
     } catch (err) {
       showToast('error', t('errorDetail', { message: t('errorOpen'), detail: errorText(t, err) }))
     }
-  }, [showToast, t])
+  }, [confirmDiscard, showToast, t])
 
-  const saveAs = useCallback(async () => {
-    const { bytes, name } = documentStore.getState()
-    if (!bytes) return
-    const res = await window.api.saveAsDialog(name || t('untitled'), bytes, t('saveAsDialogTitle'))
-    if (res.ok && res.path) {
-      documentStore.markSaved(res.path)
-      showToast('info', t('saved', { name: fileNameOf(res.path) }))
-    } else if (res.error) {
-      showToast('error', t('errorDetail', { message: t('errorSave'), detail: errorText(t, res.error) }))
-    }
-  }, [showToast, t])
-
-  const save = useCallback(async () => {
-    const { bytes, path } = documentStore.getState()
-    if (!bytes) return
-    if (!path) return saveAs()
-    const res = await window.api.saveFile(path, bytes)
-    if (res.ok) {
-      documentStore.markSaved(path)
-      showToast('info', t('saved', { name: fileNameOf(path) }))
-    } else {
-      showToast('error', res.error ? t('errorDetail', { message: t('errorSave'), detail: errorText(t, res.error) }) : t('errorSave'))
-    }
-  }, [saveAs, showToast, t])
+  // Closing the window: the main process asks us while the document is dirty.
+  useEffect(() => {
+    window.api.setDocumentDirty(docState.dirty)
+  }, [docState.dirty])
+  useEffect(
+    () =>
+      window.api.onCloseRequest(() => {
+        void confirmRef.current().then((ok) => {
+          if (ok) window.api.closeWindow()
+        })
+      }),
+    []
+  )
 
   // Files from argv (first launch) and from later "Open with" / second instance.
   useEffect(() => {
@@ -124,14 +197,14 @@ export default function App() {
         if (!disposed) openError(err instanceof Error ? err.message : String(err))
       })
     const off = window.api.onOpenFile(
-      (file) => documentStore.open(file.bytes, file.path),
+      (file) => void openDocument(file.bytes, file.path),
       (failure) => openError(failure.error, failure.name)
     )
     return () => {
       disposed = true
       off()
     }
-  }, [showToast])
+  }, [openDocument, showToast])
 
   // ---- Drag & drop -------------------------------------------------------------
   useEffect(() => {
@@ -165,7 +238,7 @@ export default function App() {
       try {
         const path = window.api.getPathForFile(file)
         const bytes = path ? await window.api.readFile(path) : new Uint8Array(await file.arrayBuffer())
-        documentStore.open(bytes, path || null, file.name)
+        await openDocument(bytes, path || null, file.name)
       } catch (err) {
         showToast('error', t('errorDetail', { message: t('errorOpenNamed', { name: file.name }), detail: errorText(t, err) }))
       }
@@ -180,7 +253,7 @@ export default function App() {
       window.removeEventListener('dragleave', onLeave)
       window.removeEventListener('drop', onDrop)
     }
-  }, [showToast, t])
+  }, [openDocument, showToast, t])
 
   // ---- View controls ---------------------------------------------------------------
   const zoom = useCallback((dir: 1 | -1) => {
@@ -200,6 +273,40 @@ export default function App() {
     setFindFocus((x) => x + 1)
   }, [])
 
+  const setLayoutMode = useCallback((mode: PageLayoutMode) => {
+    settingsStore.update({ pageLayout: mode })
+    setFitWidth(true)
+  }, [])
+  const setCoverPage = useCallback((coverPage: boolean) => settingsStore.update({ coverPage }), [])
+
+  // ---- Page selection and editing -----------------------------------------------------
+  useEffect(() => {
+    if (doc) selectionStore.clamp(doc.numPages)
+  }, [doc])
+
+  const onThumbClick = useCallback(
+    (index: number, modifiers: ClickModifiers) => {
+      selectionStore.click(index, modifiers)
+      if (!modifiers.toggle && !modifiers.range) goToPage(index + 1)
+    },
+    [goToPage]
+  )
+  const selectAllPages = useCallback(() => selectionStore.selectAll(pageCount), [pageCount])
+
+  /** Rotates the selected pages (or the current page) in the document itself. */
+  const rotateSelectedPages = useCallback(
+    (delta: 90 | -90) => {
+      if (!doc) return
+      const indices = targetPages(selectionStore.getState(), currentPage - 1)
+      documentStore.edit((bytes) => rotatePages(bytes, indices, delta)).catch((err: unknown) => {
+        if (err instanceof StaleEditError) return
+        console.error('Döndürme uygulanamadı', err)
+        showToast('error', t('errorDetail', { message: t('errorEdit'), detail: errorText(t, err) }))
+      })
+    },
+    [doc, currentPage, showToast, t]
+  )
+
   // Ctrl + mouse wheel zoom
   useEffect(() => {
     const el = viewerRef.current?.element()
@@ -216,10 +323,16 @@ export default function App() {
   // ---- Keyboard shortcuts ------------------------------------------------------------
   useEffect(() => {
     const onKey = (e: KeyboardEvent): void => {
+      if (document.querySelector('dialog[open]')) return // modal dialogs handle their own keys
       const ctrl = e.ctrlKey || e.metaKey
       if (ctrl) {
         const k = e.key.toLowerCase()
-        if (k === 'o') {
+        if ((k === 'z' || k === 'y') && !e.altKey) {
+          if (isTextField(e.target)) return // native text undo in inputs
+          e.preventDefault()
+          if (k === 'y' || e.shiftKey) documentStore.redo()
+          else documentStore.undo()
+        } else if (k === 'o') {
           e.preventDefault()
           void openFile()
         } else if (k === 's') {
@@ -241,11 +354,12 @@ export default function App() {
         }
         return
       }
-      const target = e.target as HTMLElement | null
-      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT')) return
+      if (isTextField(e.target)) return
       if (!doc) return
-      if (e.key === 'Escape' && findOpen) setFindOpen(false)
-      else if (e.key === 'Home') {
+      if (e.key === 'Escape') {
+        if (findOpen) setFindOpen(false)
+        else selectionStore.clear()
+      } else if (e.key === 'Home') {
         e.preventDefault()
         goToPage(1)
       } else if (e.key === 'End') {
@@ -300,6 +414,11 @@ export default function App() {
         scale={scale}
         fitWidth={fitWidth}
         thumbnailsOpen={thumbsOpen}
+        canUndo={docState.canUndo}
+        canRedo={docState.canRedo}
+        layoutMode={layoutOptions.mode}
+        coverAlone={layoutOptions.coverAlone}
+        viewRotation={rotation}
         onOpen={openFile}
         onSave={save}
         onSaveAs={saveAs}
@@ -307,7 +426,12 @@ export default function App() {
         onZoomIn={() => zoom(1)}
         onZoomOut={() => zoom(-1)}
         onFitWidth={() => setFitWidth(true)}
-        onRotate={() => setRotation((r) => (r + 90) % 360)}
+        onUndo={documentStore.undo}
+        onRedo={documentStore.redo}
+        onRotatePages={rotateSelectedPages}
+        onLayoutModeChange={setLayoutMode}
+        onCoverChange={setCoverPage}
+        onRotateView={() => setRotation((r) => (r + 90) % 360)}
         onToggleThumbnails={() => setThumbsOpen((v) => !v)}
         onFind={openFind}
         onSettings={() => setSettingsOpen(true)}
@@ -316,7 +440,15 @@ export default function App() {
       <div className="workspace">
         {doc && thumbsOpen && (
           <aside className="sidebar" aria-label={t('thumbnails')}>
-            <ThumbnailPanel doc={doc} pageSizes={pageSizes} rotation={rotation} currentPage={currentPage} onSelect={goToPage} />
+            <ThumbnailPanel
+              doc={doc}
+              pageSizes={pageSizes}
+              rotation={rotation}
+              currentPage={currentPage}
+              selection={selection}
+              onPageClick={onThumbClick}
+              onSelectAll={selectAllPages}
+            />
           </aside>
         )}
 
@@ -343,11 +475,15 @@ export default function App() {
               pageSizes={pageSizes}
               scale={scale}
               rotation={rotation}
+              layoutOptions={layoutOptions}
               fitWidth={fitWidth}
               onFitScale={onFitScale}
               onCurrentPageChange={setCurrentPage}
               findQuery={findOpen ? findQuery : ''}
               findMatch={currentMatch}
+              selection={selection}
+              currentPage={currentPage}
+              onPageClick={selectionStore.click}
             />
           ) : (
             <div className="empty">
@@ -365,6 +501,21 @@ export default function App() {
         </main>
       </div>
 
+      {doc && (
+        <footer className="statusbar" role="status">
+          {selection.pages.length > 0 && (
+            <>
+              <span className="status-selection">{t('selectionCount', { count: selection.pages.length })}</span>
+              <button className="status-link" onClick={() => selectionStore.clear()}>
+                {t('clearSelection')}
+              </button>
+            </>
+          )}
+          <span className="status-spacer" />
+          <span>{t('pageCount', { count: pageCount })}</span>
+        </footer>
+      )}
+
       {dragOver && (
         <div className="drop-overlay">
           <div className="drop-box">{t('dropHere')}</div>
@@ -376,6 +527,7 @@ export default function App() {
         </div>
       )}
       {settingsOpen && <SettingsDialog onClose={() => setSettingsOpen(false)} />}
+      {unsavedPrompt && <UnsavedChangesDialog name={docState.name || t('untitled')} onChoose={unsavedPrompt.answer} />}
     </div>
   )
 }

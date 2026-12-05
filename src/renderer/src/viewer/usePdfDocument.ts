@@ -1,11 +1,19 @@
 import { useEffect, useRef, useState } from 'react'
-import { loadPdf, isPasswordError, type PDFDocumentProxy, type PageSize } from './pdfjs'
+import { loadPdf, isPasswordError, type PDFDocumentProxy, type PDFPageProxy, type PageSize } from './pdfjs'
 
 export interface PdfDocumentState {
   doc: PDFDocumentProxy | null
   pageSizes: PageSize[]
   loading: boolean
   error: 'password' | 'invalid' | null
+}
+
+/** Time spent reading exact page sizes before the document is first shown. */
+const SIZE_BUDGET_MS = 150
+
+function pageSize(page: PDFPageProxy): PageSize {
+  const { width, height } = page.getViewport({ scale: 1 })
+  return { width, height }
 }
 
 const EMPTY: PdfDocumentState = { doc: null, pageSizes: [], loading: false, error: null }
@@ -38,26 +46,32 @@ export function usePdfDocument(bytes: Uint8Array | null, revision: number): PdfD
       .then(async (doc) => {
         loaded = doc
         if (cancelled) return
-        const first = (await doc.getPage(1)).getViewport({ scale: 1 })
-        // Show immediately with the first page's size, then refine.
-        let sizes: PageSize[] = Array.from({ length: doc.numPages }, () => ({ width: first.width, height: first.height }))
-        if (cancelled) return
+        // Read real page sizes for up to SIZE_BUDGET_MS before the first paint, so
+        // re-renders after an edit keep their layout; the rest is refined afterwards
+        // (long documents) starting from a guess: the first page's size.
+        const started = performance.now()
+        const sizes: PageSize[] = []
+        let next = 1
+        for (; next <= doc.numPages; next++) {
+          if (next > 1 && performance.now() - started > SIZE_BUDGET_MS) break
+          sizes.push(pageSize(await doc.getPage(next)))
+          if (cancelled) return
+        }
+        const guess = sizes[0] as PageSize
+        while (sizes.length < doc.numPages) sizes.push(guess)
         setState({ doc, pageSizes: sizes, loading: false, error: null })
         retire()
 
-        if (doc.numPages > 1) {
+        if (next <= doc.numPages) {
           const refined = sizes.slice()
           let differs = false
-          for (let i = 2; i <= doc.numPages; i++) {
-            const vp = (await doc.getPage(i)).getViewport({ scale: 1 })
+          for (; next <= doc.numPages; next++) {
+            const size = pageSize(await doc.getPage(next))
             if (cancelled) return
-            if (vp.width !== first.width || vp.height !== first.height) differs = true
-            refined[i - 1] = { width: vp.width, height: vp.height }
+            if (size.width !== guess.width || size.height !== guess.height) differs = true
+            refined[next - 1] = size
           }
-          if (differs && !cancelled) {
-            sizes = refined
-            setState((s) => (s.doc === doc ? { ...s, pageSizes: sizes } : s))
-          }
+          if (differs && !cancelled) setState((s) => (s.doc === doc ? { ...s, pageSizes: refined } : s))
         }
       })
       .catch((err: unknown) => {

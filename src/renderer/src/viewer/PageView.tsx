@@ -19,9 +19,13 @@ interface Props {
   findQuery: string
   /** Index of the current find match within this page, or -1. */
   findCurrent: number
+  /** Frame state: 'selected' (strong frame), 'current' (faint frame) or none. */
+  mark: PageMark
 }
 
-function PageViewImpl({ doc, pageNumber, scale, rotation, width, height, active, findQuery, findCurrent }: Props) {
+export type PageMark = 'selected' | 'current' | null
+
+function PageViewImpl({ doc, pageNumber, scale, rotation, width, height, active, findQuery, findCurrent, mark }: Props) {
   const canvasHostRef = useRef<HTMLDivElement>(null)
   const textLayerRef = useRef<HTMLDivElement>(null)
   const pageRef = useRef<HTMLDivElement>(null)
@@ -112,8 +116,9 @@ function PageViewImpl({ doc, pageNumber, scale, rotation, width, height, active,
   return (
     <div
       ref={pageRef}
-      className="page"
+      className={mark ? `page ${mark}` : 'page'}
       data-page={pageNumber}
+      aria-selected={mark === 'selected'}
       style={{ width, height }}
     >
       <div ref={canvasHostRef} className="page-canvas-host" />

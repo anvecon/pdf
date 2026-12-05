@@ -66,6 +66,65 @@ export const Icon = {
       <path d="M20 4v7h-7" />
     </Svg>
   ),
+  rotateLeft: () => (
+    <Svg>
+      <path d="M4 11a8 8 0 1 1 2.3 5.7" />
+      <path d="M4 4v7h7" />
+    </Svg>
+  ),
+  rotateRight: () => (
+    <Svg>
+      <path d="M20 11a8 8 0 1 0-2.3 5.7" />
+      <path d="M20 4v7h-7" />
+    </Svg>
+  ),
+  undo: () => (
+    <Svg>
+      <path d="M9 14 4 9l5-5" />
+      <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
+    </Svg>
+  ),
+  redo: () => (
+    <Svg>
+      <path d="m15 14 5-5-5-5" />
+      <path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13" />
+    </Svg>
+  ),
+  layoutSingle: () => (
+    <Svg>
+      <rect x="7" y="3" width="10" height="18" rx="1.5" />
+    </Svg>
+  ),
+  layoutTwo: () => (
+    <Svg>
+      <rect x="2.5" y="4" width="8.5" height="16" rx="1.5" />
+      <rect x="13" y="4" width="8.5" height="16" rx="1.5" />
+    </Svg>
+  ),
+  layoutFour: () => (
+    <Svg>
+      <rect x="3" y="3" width="8" height="8" rx="1.5" />
+      <rect x="13" y="3" width="8" height="8" rx="1.5" />
+      <rect x="3" y="13" width="8" height="8" rx="1.5" />
+      <rect x="13" y="13" width="8" height="8" rx="1.5" />
+    </Svg>
+  ),
+  cover: () => (
+    <Svg>
+      <rect x="2.5" y="4" width="8.5" height="16" rx="1.5" />
+      <path d="M13 4h7a1.5 1.5 0 0 1 1.5 1.5v13A1.5 1.5 0 0 1 20 20h-7" strokeDasharray="2 2.5" />
+    </Svg>
+  ),
+  chevronDown: () => (
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="m6 9 6 6 6-6" />
+    </svg>
+  ),
+  check: () => (
+    <Svg>
+      <path d="m5 12 5 5 9-10" />
+    </Svg>
+  ),
   search: () => (
     <Svg>
       <circle cx="11" cy="11" r="7" />

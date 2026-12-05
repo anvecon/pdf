@@ -1,8 +1,9 @@
-import { memo, useEffect, useRef, type RefObject } from 'react'
+import { memo, useEffect, useMemo, useRef, type KeyboardEvent, type MouseEvent, type RefObject } from 'react'
 import type { PDFDocumentProxy, PageSize } from './pdfjs'
 import { isCancelError } from './pdfjs'
 import { rotatedSize } from './layout'
 import { useI18n } from '../i18n'
+import type { ClickModifiers, PageSelection } from '../state/selection'
 
 const THUMB_WIDTH = 120
 
@@ -11,11 +12,19 @@ interface Props {
   pageSizes: PageSize[]
   rotation: number
   currentPage: number
-  onSelect(pageNumber: number): void
+  selection: PageSelection
+  /** Click on a thumbnail (0-based page index) with the selection modifiers held. */
+  onPageClick(index: number, modifiers: ClickModifiers): void
+  onSelectAll(): void
 }
 
-export function ThumbnailPanel({ doc, pageSizes, rotation, currentPage, onSelect }: Props) {
+/**
+ * Page thumbnails. Click selects a page, Ctrl+click toggles, Shift+click
+ * selects a range, Ctrl+A selects all (Esc, handled by the app, clears).
+ */
+export function ThumbnailPanel({ doc, pageSizes, rotation, currentPage, selection, onPageClick, onSelectAll }: Props) {
   const panelRef = useRef<HTMLDivElement>(null)
+  const selected = useMemo(() => new Set(selection.pages), [selection])
 
   // Keep the current page's thumbnail in view.
   useEffect(() => {
@@ -23,17 +32,25 @@ export function ThumbnailPanel({ doc, pageSizes, rotation, currentPage, onSelect
     el?.scrollIntoView({ block: 'nearest' })
   }, [currentPage])
 
+  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>): void => {
+    if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'a') {
+      e.preventDefault()
+      onSelectAll()
+    }
+  }
+
   return (
-    <div ref={panelRef} className="thumb-panel">
+    <div ref={panelRef} className="thumb-panel" role="group" onKeyDown={onKeyDown}>
       {pageSizes.map((size, i) => (
         <Thumbnail
           key={i}
           doc={doc}
-          pageNumber={i + 1}
+          index={i}
           size={size}
           rotation={rotation}
-          selected={currentPage === i + 1}
-          onSelect={onSelect}
+          current={currentPage === i + 1}
+          selected={selected.has(i)}
+          onClick={onPageClick}
           rootRef={panelRef}
         />
       ))}
@@ -43,24 +60,25 @@ export function ThumbnailPanel({ doc, pageSizes, rotation, currentPage, onSelect
 
 interface ThumbProps {
   doc: PDFDocumentProxy
-  pageNumber: number
+  index: number
   size: PageSize
   rotation: number
+  current: boolean
   selected: boolean
-  onSelect(pageNumber: number): void
+  onClick(index: number, modifiers: ClickModifiers): void
   rootRef: RefObject<HTMLDivElement | null>
 }
 
-const Thumbnail = memo(function Thumbnail({ doc, pageNumber, size, rotation, selected, onSelect, rootRef }: ThumbProps) {
+const Thumbnail = memo(function Thumbnail({ doc, index, size, rotation, current, selected, onClick, rootRef }: ThumbProps) {
   const { t } = useI18n()
   const hostRef = useRef<HTMLDivElement>(null)
+  const pageNumber = index + 1
   const r = rotatedSize(size, rotation)
   const height = Math.round((r.height * THUMB_WIDTH) / r.width)
 
   useEffect(() => {
     const host = hostRef.current
     if (!host) return
-    host.replaceChildren()
     let cancelled = false
     let task: { cancel(): void } | null = null
 
@@ -68,7 +86,9 @@ const Thumbnail = memo(function Thumbnail({ doc, pageNumber, size, rotation, sel
       try {
         const page = await doc.getPage(pageNumber)
         if (cancelled) return
-        const viewport = page.getViewport({ scale: THUMB_WIDTH / page.getViewport({ scale: 1, rotation: (page.rotate + rotation) % 360 }).width, rotation: (page.rotate + rotation) % 360 })
+        const pageRotation = (page.rotate + rotation) % 360
+        const scale = THUMB_WIDTH / page.getViewport({ scale: 1, rotation: pageRotation }).width
+        const viewport = page.getViewport({ scale, rotation: pageRotation })
         const dpr = Math.min(window.devicePixelRatio || 1, 2)
         const canvas = document.createElement('canvas')
         canvas.width = Math.floor(viewport.width * dpr)
@@ -76,9 +96,10 @@ const Thumbnail = memo(function Thumbnail({ doc, pageNumber, size, rotation, sel
         const rt = page.render({ canvas, viewport, transform: dpr !== 1 ? [dpr, 0, 0, dpr, 0, 0] : undefined })
         task = rt
         await rt.promise
+        // Swap only when ready: after an edit the old image stays until the new one is drawn.
         if (!cancelled) host.replaceChildren(canvas)
       } catch (err) {
-        if (!isCancelError(err)) console.error(`Küçük resim ${pageNumber} çizilemedi`, err)
+        if (!isCancelError(err) && !cancelled) console.error(`Küçük resim ${pageNumber} çizilemedi`, err)
       }
     }
 
@@ -101,13 +122,19 @@ const Thumbnail = memo(function Thumbnail({ doc, pageNumber, size, rotation, sel
     }
   }, [doc, pageNumber, rotation, rootRef])
 
+  const handleClick = (e: MouseEvent<HTMLButtonElement>): void => {
+    onClick(index, { toggle: e.ctrlKey || e.metaKey, range: e.shiftKey })
+  }
+
+  const className = ['thumb', current && 'current', selected && 'selected'].filter(Boolean).join(' ')
   return (
     <button
       type="button"
-      className={selected ? 'thumb selected' : 'thumb'}
+      className={className}
       data-thumb={pageNumber}
-      onClick={() => onSelect(pageNumber)}
-      aria-current={selected ? 'page' : undefined}
+      onClick={handleClick}
+      aria-current={current ? 'page' : undefined}
+      aria-pressed={selected}
       aria-label={t('thumbnailPage', { page: pageNumber })}
     >
       <div ref={hostRef} className="thumb-canvas" style={{ width: THUMB_WIDTH, height }} />

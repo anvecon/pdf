@@ -11,6 +11,7 @@ function assetDir(dir: string): string {
 }
 
 export type { PDFDocumentProxy, PDFPageProxy, PageViewport } from 'pdfjs-dist'
+export type { PageSize } from './layout'
 export { pdfjs }
 
 export interface LoadedPdf {
@@ -40,10 +41,4 @@ export function isPasswordError(err: unknown): boolean {
 
 export function isCancelError(err: unknown): boolean {
   return err instanceof Error && err.name === 'RenderingCancelledException'
-}
-
-/** Page size in CSS px at scale 1 with the given extra view rotation. */
-export interface PageSize {
-  width: number
-  height: number
 }

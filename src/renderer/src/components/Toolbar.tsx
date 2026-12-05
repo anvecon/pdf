@@ -1,6 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useI18n } from '../i18n'
 import { Icon } from './Icons'
+import { ViewMenu } from './ViewMenu'
+import type { PageLayoutMode } from '../viewer/layout'
 
 interface Props {
   hasDocument: boolean
@@ -10,6 +12,11 @@ interface Props {
   scale: number
   fitWidth: boolean
   thumbnailsOpen: boolean
+  canUndo: boolean
+  canRedo: boolean
+  layoutMode: PageLayoutMode
+  coverAlone: boolean
+  viewRotation: number
   onOpen(): void
   onSave(): void
   onSaveAs(): void
@@ -17,7 +24,14 @@ interface Props {
   onZoomIn(): void
   onZoomOut(): void
   onFitWidth(): void
-  onRotate(): void
+  onUndo(): void
+  onRedo(): void
+  /** Rotates the selected pages (or the current page) in the document. */
+  onRotatePages(delta: 90 | -90): void
+  onLayoutModeChange(mode: PageLayoutMode): void
+  onCoverChange(coverAlone: boolean): void
+  /** Rotates the view of all pages (display only). */
+  onRotateView(): void
   onToggleThumbnails(): void
   onFind(): void
   onSettings(): void
@@ -58,6 +72,13 @@ export function Toolbar(p: Props) {
           <Icon.saveAs />
           <span className="tb-label">{t('saveAs')}</span>
         </button>
+        <span className="tb-sep" />
+        <button className="tb-btn" title={t('undo')} aria-label={t('undo')} onClick={p.onUndo} disabled={d || !p.canUndo}>
+          <Icon.undo />
+        </button>
+        <button className="tb-btn" title={t('redo')} aria-label={t('redo')} onClick={p.onRedo} disabled={d || !p.canRedo}>
+          <Icon.redo />
+        </button>
       </div>
 
       <div className="tb-group center">
@@ -97,8 +118,21 @@ export function Toolbar(p: Props) {
         <button className="tb-btn" title={t('fitWidth')} aria-label={t('fitWidth')} onClick={p.onFitWidth} disabled={d} aria-pressed={p.fitWidth}>
           <Icon.fitWidth />
         </button>
-        <button className="tb-btn" title={t('rotate')} aria-label={t('rotate')} onClick={p.onRotate} disabled={d}>
-          <Icon.rotate />
+        <ViewMenu
+          disabled={d}
+          mode={p.layoutMode}
+          coverAlone={p.coverAlone}
+          viewRotation={p.viewRotation}
+          onModeChange={p.onLayoutModeChange}
+          onCoverChange={p.onCoverChange}
+          onRotateView={p.onRotateView}
+        />
+        <span className="tb-sep" />
+        <button className="tb-btn" title={t('rotateLeft')} aria-label={t('rotateLeft')} onClick={() => p.onRotatePages(-90)} disabled={d}>
+          <Icon.rotateLeft />
+        </button>
+        <button className="tb-btn" title={t('rotateRight')} aria-label={t('rotateRight')} onClick={() => p.onRotatePages(90)} disabled={d}>
+          <Icon.rotateRight />
         </button>
       </div>
 

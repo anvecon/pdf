@@ -210,9 +210,31 @@ button {
 .thumb:hover {
   background: #eceef2;
 }
+.thumb.current {
+  border-color: #b9cdfb;
+}
 .thumb.selected {
+  position: relative;
   border-color: var(--accent);
   background: var(--accent-soft);
+}
+/* Check badge on selected thumbnails */
+.thumb.selected::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--accent)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 5 5 9-10'/%3E%3C/svg%3E")
+    center / 12px no-repeat;
+  box-shadow: 0 0 0 2px #fff;
+}
+.thumb:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
 }
 .thumb-canvas {
   background: #fff;
@@ -227,6 +249,7 @@ button {
   font-size: 12px;
   color: var(--muted);
 }
+.thumb.current .thumb-label,
 .thumb.selected .thumb-label {
   color: var(--accent);
   font-weight: 600;
@@ -246,10 +269,6 @@ button {
 
 .page-slot {
   position: absolute;
-  left: 0;
-  right: 0;
-  display: flex;
-  justify-content: center;
 }
 
 .page {
@@ -263,6 +282,25 @@ button {
   background: #fff;
   box-shadow: var(--shadow);
   user-select: none;
+}
+
+/* Selection frame: drawn outside the page box (outline-offset), so it never covers
+   content; it is screen-only and not part of the document. */
+.page.selected {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+  box-shadow: var(--shadow), 0 0 0 9px rgb(37 99 235 / 0.12);
+}
+.page.current {
+  outline: 2px solid rgb(37 99 235 / 0.22);
+  outline-offset: 3px;
+}
+@media print {
+  .page.selected,
+  .page.current {
+    outline: none;
+    box-shadow: none;
+  }
 }
 
 .page-canvas-host,
@@ -285,6 +323,118 @@ button {
 }
 .textLayer span.find-hit.current {
   background: rgb(255 120 0 / 0.6);
+}
+
+/* ---- Status bar ------------------------------------------------------------------- */
+.statusbar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 26px;
+  padding: 0 12px;
+  background: var(--panel);
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 12px;
+}
+.status-selection {
+  color: var(--accent);
+  font-weight: 600;
+}
+.status-link {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--muted);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.status-link:hover {
+  color: var(--text);
+}
+.status-spacer {
+  flex: 1;
+}
+
+/* ---- Dropdown menu ------------------------------------------------------------------ */
+.menu-root {
+  position: relative;
+}
+.tb-btn.menu-button {
+  gap: 2px;
+  padding: 0 5px 0 7px;
+}
+.tb-btn.menu-button[aria-expanded='true'] {
+  background: var(--panel-2);
+  border-color: var(--border);
+}
+.menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  min-width: 240px;
+  padding: 4px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 10px 30px rgb(16 24 40 / 0.18);
+}
+.menu-heading {
+  padding: 6px 10px 4px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 32px;
+  padding: 4px 10px 4px 4px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  text-align: start;
+  cursor: pointer;
+}
+.menu-item:hover:not(:disabled),
+.menu-item:focus-visible {
+  background: var(--accent-soft);
+  outline: none;
+}
+.menu-item:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.menu-check {
+  display: inline-flex;
+  width: 18px;
+  color: var(--accent);
+}
+.menu-label {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.menu-hint {
+  font-size: 11px;
+  color: var(--muted);
+}
+.menu-badge {
+  font-size: 11px;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.menu-separator {
+  height: 1px;
+  margin: 4px 6px;
+  background: var(--border);
 }
 
 /* ---- Find bar --------------------------------------------------------------------- */
@@ -435,6 +585,49 @@ button {
 .settings-row select:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 1px;
+}
+
+/* ---- Confirmation dialog ---------------------------------------------------------- */
+.confirm-dialog .settings-content {
+  padding: 18px 20px 16px;
+}
+.confirm-title {
+  margin: 0 0 8px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.confirm-message {
+  margin: 0 0 18px;
+  overflow-wrap: anywhere;
+}
+.confirm-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.btn {
+  height: 30px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--panel);
+  cursor: pointer;
+}
+.btn:hover {
+  background: var(--panel-2);
+}
+.btn.primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+.btn.primary:hover {
+  background: #1d4fd8;
+}
+.btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 /* ---- PDF.js text layer ------------------------------------------------------------------
