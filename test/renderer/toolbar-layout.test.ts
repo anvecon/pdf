@@ -88,4 +88,7 @@ test('splitShortcut', () => {
   assert.deepEqual(splitShortcut('検索（Ctrl+F）'), { label: '検索', shortcut: 'Ctrl+F' })
   assert.deepEqual(splitShortcut('Settings'), { label: 'Settings' })
   assert.deepEqual(splitShortcut('Rotate (view)'), { label: 'Rotate (view)' })
+  assert.deepEqual(splitShortcut('Hand tool (H)'), { label: 'Hand tool', shortcut: 'H' })
+  assert.deepEqual(splitShortcut('手のひらツール（H）'), { label: '手のひらツール', shortcut: 'H' })
+  assert.deepEqual(splitShortcut('Page (a)'), { label: 'Page (a)' })
 })

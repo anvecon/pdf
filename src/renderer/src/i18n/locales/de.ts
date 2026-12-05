@@ -23,6 +23,8 @@ const de = {
   zoomOut: 'Verkleinern (Strg+-)',
   zoomIn: 'Vergrößern (Strg++)',
   fitWidth: 'An Seitenbreite anpassen (Strg+0)',
+  handTool: 'Hand-Werkzeug (H)',
+  selectTool: 'Auswahlwerkzeug (V)',
   rotate: 'Ansicht drehen',
   find: 'Suchen (Strg+F)',
   settings: 'Einstellungen',
@@ -51,6 +53,9 @@ const de = {
   // Settings dialog
   language: 'Sprache',
   languageSystem: 'Systemsprache ({language})',
+  defaultTool: 'Standardwerkzeug',
+  toolSelect: 'Auswahl',
+  toolHand: 'Hand',
   close: 'Schließen',
 
   // Editing and view menu

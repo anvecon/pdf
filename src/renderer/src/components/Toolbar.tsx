@@ -21,6 +21,7 @@ type ItemId =
   | 'zoom'
   | 'zoomIn'
   | 'fitWidth'
+  | 'hand'
   | 'view'
   | 'rotateLeft'
   | 'rotateRight'
@@ -41,10 +42,10 @@ const LABELED: ReadonlySet<ItemId> = new Set(['open', 'save', 'saveAs', 'print',
 const MODEL: ToolbarModel<ItemId> = {
   groups: [
     [['thumbs'], ['open', 'save', 'saveAs', 'print', 'scan'], ['undo', 'redo']],
-    [['pageNav'], ['zoomOut', 'zoom', 'zoomIn', 'fitWidth', 'view'], ['rotateLeft', 'rotateRight', 'pages', 'insert', 'crop']],
+    [['pageNav'], ['zoomOut', 'zoom', 'zoomIn', 'fitWidth', 'hand', 'view'], ['rotateLeft', 'rotateRight', 'pages', 'insert', 'crop']],
     [['find', 'settings']]
   ],
-  steps: [['zoom'], ['saveAs'], ['scan'], ['settings'], ['fitWidth'], ['crop'], ['rotateLeft', 'rotateRight'], ['insert'], ['pages'], ['view'], ['find'], ['zoomOut', 'zoomIn'], ['thumbs']],
+  steps: [['zoom'], ['saveAs'], ['scan'], ['settings'], ['fitWidth'], ['hand'], ['crop'], ['rotateLeft', 'rotateRight'], ['insert'], ['pages'], ['view'], ['find'], ['zoomOut', 'zoomIn'], ['thumbs']],
   // The zoom percentage is display only; the zoom buttons' tooltips remain.
   hideOnly: new Set(['zoom'])
 }
@@ -87,6 +88,10 @@ interface Props {
   insertMenu: readonly MenuItem[]
   cropActive: boolean
   onToggleCrop(): void
+  /** The hand tool is the chosen tool (a left drag scrolls the view). */
+  handActive: boolean
+  /** Switches between the hand and the select tool. */
+  onToggleHand(): void
   onFind(): void
   onSettings(): void
 }
@@ -205,6 +210,19 @@ export function Toolbar(p: Props) {
             <Icon.fitWidth />
           </button>
         )
+      case 'hand':
+        return (
+          <button
+            className="tb-btn"
+            title={p.handActive ? t('selectTool') : t('handTool')}
+            aria-label={splitShortcut(t('handTool')).label}
+            onClick={p.onToggleHand}
+            disabled={d}
+            aria-pressed={p.handActive}
+          >
+            <Icon.hand />
+          </button>
+        )
       case 'view':
         return (
           <ViewMenu
@@ -294,6 +312,8 @@ export function Toolbar(p: Props) {
         return [entry(Icon.zoomIn, t('zoomIn'), p.onZoomIn, d)]
       case 'fitWidth':
         return [entry(Icon.fitWidth, t('fitWidth'), p.onFitWidth, d, p.fitWidth)]
+      case 'hand':
+        return [entry(Icon.hand, t('handTool'), p.onToggleHand, d, p.handActive)]
       case 'view': {
         const modes: { mode: PageLayoutMode; label: string; icon: () => ReactNode }[] = [
           { mode: 'single', label: t('layoutSingle'), icon: Icon.layoutSingle },

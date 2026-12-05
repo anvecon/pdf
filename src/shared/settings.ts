@@ -16,6 +16,8 @@ export interface AppSettings {
   pageLayout: PageLayoutSetting
   /** Two-page layout: show page 1 alone, like a book cover. */
   coverPage: boolean
+  /** Viewer tool on app start and when a file is opened: select text, or the hand (drag scrolls). */
+  defaultTool: ViewerTool
   /** Last used print dialog options. */
   print: PrintSettings
   /** Last used scanner address and scan dialog options. */
@@ -25,10 +27,14 @@ export interface AppSettings {
 export const PAGE_LAYOUTS = ['single', 'two', 'four'] as const
 export type PageLayoutSetting = (typeof PAGE_LAYOUTS)[number]
 
+export const VIEWER_TOOLS = ['select', 'hand'] as const
+export type ViewerTool = (typeof VIEWER_TOOLS)[number]
+
 export const DEFAULT_SETTINGS: Readonly<AppSettings> = Object.freeze({
   language: 'system',
   pageLayout: 'single',
   coverPage: false,
+  defaultTool: 'select',
   print: DEFAULT_PRINT_SETTINGS,
   scan: DEFAULT_SCAN_PREFS
 })
@@ -51,6 +57,9 @@ export function sanitizeSettings(input: unknown): Partial<AppSettings> {
     out.pageLayout = src.pageLayout as PageLayoutSetting
   }
   if (typeof src.coverPage === 'boolean') out.coverPage = src.coverPage
+  if (typeof src.defaultTool === 'string' && (VIEWER_TOOLS as readonly string[]).includes(src.defaultTool)) {
+    out.defaultTool = src.defaultTool as ViewerTool
+  }
   if (src.print && typeof src.print === 'object') out.print = { ...DEFAULT_PRINT_SETTINGS, ...sanitizePrintSettings(src.print) }
   if (src.scan && typeof src.scan === 'object') out.scan = { ...DEFAULT_SCAN_PREFS, ...sanitizeScanPrefs(src.scan) }
   return out

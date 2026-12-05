@@ -24,6 +24,8 @@ const fr = {
   zoomOut: 'Zoom arrière (Ctrl+-)',
   zoomIn: 'Zoom avant (Ctrl++)',
   fitWidth: 'Ajuster à la largeur (Ctrl+0)',
+  handTool: 'Outil Main (H)',
+  selectTool: 'Outil de sélection (V)',
   rotate: 'Faire pivoter la vue',
   find: 'Rechercher (Ctrl+F)',
   settings: 'Paramètres',
@@ -52,6 +54,9 @@ const fr = {
   // Settings dialog
   language: 'Langue',
   languageSystem: 'Langue du système ({language})',
+  defaultTool: 'Outil par défaut',
+  toolSelect: 'Sélection',
+  toolHand: 'Main',
   close: 'Fermer',
 
   // Editing and view menu

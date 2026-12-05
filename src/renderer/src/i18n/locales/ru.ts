@@ -20,6 +20,8 @@ const ru = {
   zoomOut: 'Уменьшить (Ctrl+-)',
   zoomIn: 'Увеличить (Ctrl++)',
   fitWidth: 'По ширине страницы (Ctrl+0)',
+  handTool: 'Инструмент «Рука» (H)',
+  selectTool: 'Инструмент выделения (V)',
   rotate: 'Повернуть вид',
   find: 'Найти (Ctrl+F)',
   settings: 'Настройки',
@@ -53,6 +55,9 @@ const ru = {
   // Settings dialog
   language: 'Язык',
   languageSystem: 'Язык системы ({language})',
+  defaultTool: 'Инструмент по умолчанию',
+  toolSelect: 'Выделение',
+  toolHand: 'Рука',
   close: 'Закрыть',
 
   // Editing and view menu

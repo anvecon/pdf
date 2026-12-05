@@ -23,6 +23,8 @@ const uz = {
   zoomOut: 'Kichraytirish (Ctrl+-)',
   zoomIn: 'Kattalashtirish (Ctrl++)',
   fitWidth: 'Sahifa kengligiga moslash (Ctrl+0)',
+  handTool: 'Qoʻl vositasi (H)',
+  selectTool: 'Tanlash vositasi (V)',
   rotate: 'Koʻrinishni burish',
   find: 'Qidirish (Ctrl+F)',
   settings: 'Sozlamalar',
@@ -51,6 +53,9 @@ const uz = {
   // Settings dialog
   language: 'Til',
   languageSystem: 'Tizim tili ({language})',
+  defaultTool: 'Standart vosita',
+  toolSelect: 'Tanlash',
+  toolHand: 'Qoʻl',
   close: 'Yopish',
 
   // Editing and view menu

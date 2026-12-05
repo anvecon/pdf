@@ -23,6 +23,8 @@ const it = {
   zoomOut: 'Riduci (Ctrl+-)',
   zoomIn: 'Ingrandisci (Ctrl++)',
   fitWidth: 'Adatta alla larghezza della pagina (Ctrl+0)',
+  handTool: 'Strumento Mano (H)',
+  selectTool: 'Strumento di selezione (V)',
   rotate: 'Ruota vista',
   find: 'Trova (Ctrl+F)',
   settings: 'Impostazioni',
@@ -51,6 +53,9 @@ const it = {
   // Settings dialog
   language: 'Lingua',
   languageSystem: 'Lingua di sistema ({language})',
+  defaultTool: 'Strumento predefinito',
+  toolSelect: 'Selezione',
+  toolHand: 'Mano',
   close: 'Chiudi',
 
   // Editing and view menu

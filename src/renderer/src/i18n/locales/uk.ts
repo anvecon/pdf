@@ -23,6 +23,8 @@ const uk = {
   zoomOut: 'Зменшити (Ctrl+-)',
   zoomIn: 'Збільшити (Ctrl++)',
   fitWidth: 'За шириною сторінки (Ctrl+0)',
+  handTool: 'Інструмент «Рука» (H)',
+  selectTool: 'Інструмент виділення (V)',
   rotate: 'Повернути вигляд',
   find: 'Знайти (Ctrl+F)',
   settings: 'Налаштування',
@@ -51,6 +53,9 @@ const uk = {
   // Settings dialog
   language: 'Мова',
   languageSystem: 'Мова системи ({language})',
+  defaultTool: 'Інструмент за замовчуванням',
+  toolSelect: 'Виділення',
+  toolHand: 'Рука',
   close: 'Закрити',
 
   // Editing and view menu

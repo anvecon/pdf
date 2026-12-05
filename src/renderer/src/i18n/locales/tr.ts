@@ -25,6 +25,8 @@ const tr = {
   zoomOut: 'Uzaklaştır (Ctrl+-)',
   zoomIn: 'Yakınlaştır (Ctrl++)',
   fitWidth: 'Sayfa genişliğine sığdır (Ctrl+0)',
+  handTool: 'El aracı (H)',
+  selectTool: 'Seçim aracı (V)',
   rotate: 'Görünümü döndür',
   find: 'Bul (Ctrl+F)',
   settings: 'Ayarlar',
@@ -53,6 +55,9 @@ const tr = {
   // Settings dialog
   language: 'Dil',
   languageSystem: 'Sistem dili ({language})',
+  defaultTool: 'Varsayılan araç',
+  toolSelect: 'Seçim',
+  toolHand: 'El',
   close: 'Kapat',
 
   // Editing and view menu

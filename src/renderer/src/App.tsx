@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react'
 // The module itself, not the core index: the index also pulls in fontkit (~1 MB) for addText.
 import { deletePages, extractPages, insertBlankPage, insertPagesFrom, movePages, rotatePages } from '@core/pdf-edit/pages'
 import { cropPages, cropPagesByMargins } from '@core/pdf-edit/crop'
@@ -36,6 +36,7 @@ import { defaultImageWidth, fileBytes, isImageFile, isPdfFile, loadImage, releas
 import { indicesAfterMove, insertionIndex, isNoopMove, stepMoveTarget } from './edit/pageMoves'
 import { placeImageRect, rectToMargins, type PageView, type Point } from './edit/geometry'
 import { DEFAULT_STAMP_WIDTH, type StampInfo } from '../../shared/stamps'
+import { choosingEndsEditing, effectiveTool, initialToolState, isLetterKey, isSpaceTap, pageStep, toolReducer, type BaseTool, type EditingTool } from './viewer/panTool'
 
 const APP_NAME = 'ANVECON PDF'
 const UNSAVED_MARK = '•'
@@ -93,6 +94,8 @@ export default function App() {
 
   // Editing tools and dialogs
   const [crop, setCrop] = useState<CropState | null>(null)
+  /** Select or hand tool, and Space held (temporary hand); starts with the default from the settings. */
+  const [tool, dispatchTool] = useReducer(toolReducer, settings.defaultTool, initialToolState)
   const [place, setPlace] = useState<PlaceState | null>(null)
   const [armed, setArmed] = useState<{ stamp: StampInfo; bytes: Uint8Array } | null>(null)
   const [toolBusy, setToolBusy] = useState(false)
@@ -682,7 +685,91 @@ export default function App() {
     setCrop(null)
     setPlace((p) => (releaseImage(p?.image), null))
     setArmed(null)
+    dispatchTool({ type: 'reset', tool: settingsStore.getState().defaultTool })
   }, [docState.openId])
+
+  // ---- Select / hand tool (see viewer/panTool.ts) ----------------------------------------
+  const editing: EditingTool | null = crop ? 'crop' : place ? 'place' : armed ? 'pick' : null
+  const handTool = effectiveTool(tool, editing) === 'hand'
+  /** The hand button is pressed while the hand is the chosen tool, unless crop or stamp picking overrides it. */
+  const handActive = tool.base === 'hand' && !choosingEndsEditing(editing)
+  const chooseTool = useCallback(
+    (next: BaseTool) => {
+      if (choosingEndsEditing(editing)) {
+        setCrop(null)
+        setArmed(null)
+      }
+      dispatchTool({ type: 'choose', tool: next })
+    },
+    [editing]
+  )
+  // A changed default applies at once, too.
+  const isFirstDefault = useRef(true)
+  useEffect(() => {
+    if (isFirstDefault.current) {
+      isFirstDefault.current = false
+      return
+    }
+    dispatchTool({ type: 'choose', tool: settings.defaultTool })
+  }, [settings.defaultTool])
+
+  // Space held: temporary hand. A short tap without a drag pages down (Shift: up), as the
+  // browser's own Space did in the viewer; the browser's scrolling itself is prevented.
+  const spaceRef = useRef<{ down: number; panned: boolean } | null>(null)
+  const onPanPress = useCallback(() => {
+    if (spaceRef.current) spaceRef.current.panned = true
+  }, [])
+  useEffect(() => {
+    if (!doc) return
+    const takesSpace = (e: KeyboardEvent): boolean => {
+      if (e.ctrlKey || e.altKey || e.metaKey) return false
+      if (document.querySelector('dialog[open]')) return false
+      const el = e.target instanceof HTMLElement ? e.target : null
+      if (!el) return true
+      if (isTextField(el) || el.closest('[role="menu"], dialog')) return false
+      // A keyboard-focused button keeps Space for itself; one focused by a mouse click does not.
+      if (el !== document.body && !el.closest('.viewer-scroll') && el.matches(':focus-visible')) return false
+      return true
+    }
+    const release = (): { down: number; panned: boolean } | null => {
+      const held = spaceRef.current
+      if (held) {
+        spaceRef.current = null
+        dispatchTool({ type: 'spaceUp' })
+      }
+      return held
+    }
+    const onKeyDown = (e: KeyboardEvent): void => {
+      if (e.code !== 'Space') return
+      if (spaceRef.current) {
+        e.preventDefault() // auto-repeat
+        return
+      }
+      if (!takesSpace(e)) return
+      e.preventDefault()
+      spaceRef.current = { down: e.timeStamp, panned: false }
+      dispatchTool({ type: 'spaceDown' })
+    }
+    const onKeyUp = (e: KeyboardEvent): void => {
+      if (e.code !== 'Space' || !spaceRef.current) return
+      e.preventDefault()
+      const held = release()
+      const el = viewerRef.current?.element()
+      if (held && el && isSpaceTap(e.timeStamp - held.down, held.panned)) {
+        el.scrollBy({ top: (e.shiftKey ? -1 : 1) * pageStep(el.clientHeight), behavior: 'smooth' })
+      }
+    }
+    const onBlur = (): void => void release()
+    window.addEventListener('keydown', onKeyDown, true)
+    window.addEventListener('keyup', onKeyUp, true)
+    window.addEventListener('blur', onBlur)
+    return () => {
+      window.removeEventListener('keydown', onKeyDown, true)
+      window.removeEventListener('keyup', onKeyUp, true)
+      window.removeEventListener('blur', onBlur)
+      release()
+    }
+  }, [doc])
 
   const renderOverlay = useMemo(() => {
     if (crop) return (index: number, view: PageView) => <CropLayer index={index} view={view} crop={crop} onChange={setCrop} />
@@ -828,6 +915,11 @@ export default function App() {
       }
       if (isTextField(e.target)) return
       if (!doc) return
+      if (!e.altKey && !e.shiftKey && !e.repeat && (isLetterKey(e.key, e.code, 'h') || isLetterKey(e.key, e.code, 'v'))) {
+        e.preventDefault()
+        chooseTool(isLetterKey(e.key, e.code, 'h') ? 'hand' : 'select')
+        return
+      }
       if (e.altKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
         e.preventDefault()
         moveStep(e.key === 'ArrowUp' ? -1 : 1)
@@ -879,7 +971,8 @@ export default function App() {
     commitPlace,
     applyCrop,
     cancelPlace,
-    deleteTargets
+    deleteTargets,
+    chooseTool
   ])
 
   // ---- Find ----------------------------------------------------------------------------
@@ -950,6 +1043,8 @@ export default function App() {
         insertMenu={insertMenu}
         cropActive={!!crop}
         onToggleCrop={() => (crop ? setCrop(null) : startCrop())}
+        handActive={handActive}
+        onToggleHand={() => chooseTool(handActive ? 'select' : 'hand')}
         onFind={openFind}
         onSettings={() => setSettingsOpen(true)}
       />
@@ -1030,6 +1125,8 @@ export default function App() {
               onPageClick={selectionStore.click}
               onPageContextMenu={openContextMenu}
               renderOverlay={renderOverlay}
+              handTool={handTool}
+              onPanPress={onPanPress}
             />
           ) : (
             <div className="empty">

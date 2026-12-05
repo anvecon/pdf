@@ -20,6 +20,8 @@ const en = {
   zoomOut: 'Zoom out (Ctrl+-)',
   zoomIn: 'Zoom in (Ctrl++)',
   fitWidth: 'Fit to page width (Ctrl+0)',
+  handTool: 'Hand tool (H)',
+  selectTool: 'Select tool (V)',
   rotate: 'Rotate view',
   find: 'Find (Ctrl+F)',
   settings: 'Settings',
@@ -48,6 +50,9 @@ const en = {
   // Settings dialog
   language: 'Language',
   languageSystem: 'System language ({language})',
+  defaultTool: 'Default tool',
+  toolSelect: 'Select',
+  toolHand: 'Hand',
   close: 'Close',
 
   // Editing and view menu

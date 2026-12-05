@@ -23,6 +23,8 @@ const ptBR = {
   zoomOut: 'Diminuir zoom (Ctrl+-)',
   zoomIn: 'Aumentar zoom (Ctrl++)',
   fitWidth: 'Ajustar à largura da página (Ctrl+0)',
+  handTool: 'Ferramenta Mão (H)',
+  selectTool: 'Ferramenta de seleção (V)',
   rotate: 'Girar visualização',
   find: 'Localizar (Ctrl+F)',
   settings: 'Configurações',
@@ -51,6 +53,9 @@ const ptBR = {
   // Settings dialog
   language: 'Idioma',
   languageSystem: 'Idioma do sistema ({language})',
+  defaultTool: 'Ferramenta padrão',
+  toolSelect: 'Seleção',
+  toolHand: 'Mão',
   close: 'Fechar',
 
   // Editing and view menu

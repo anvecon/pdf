@@ -5,6 +5,7 @@ import { computeLayout, fitScale, rowIndexAt, VIEW_PADDING, type LayoutOptions, 
 import type { FindMatch } from './find'
 import type { ClickModifiers, PageSelection } from '../state/selection'
 import { screenToVisual, type PageView as PageGeometryView, type Point } from '../edit/geometry'
+import { CLICK_SLOP, isDrag, panScroll, type ScrollPos } from './panTool'
 
 export interface PdfViewerHandle {
   scrollToPage(pageNumber: number): void
@@ -35,10 +36,26 @@ interface Props {
   onPageContextMenu?(index: number, clientX: number, clientY: number): void
   /** Editing tool layer drawn over each rendered page (crop, image placement); pages are not selectable meanwhile. */
   renderOverlay?: ((index: number, view: PageGeometryView) => ReactNode) | null
+  /**
+   * Hand tool (or Space held): a left drag scrolls the view, also over an
+   * editing tool; a click without movement still selects the page (unless an
+   * editing tool is active). The middle button pans in any case.
+   */
+  handTool?: boolean
+  /** A pan gesture started (left button in hand mode or middle button). */
+  onPanPress?(): void
 }
 
-/** Pointer movement (px) above which a press counts as a drag (text selection), not a click. */
-const CLICK_SLOP = 4
+interface PanGesture {
+  pointerId: number
+  button: number
+  x: number
+  y: number
+  start: ScrollPos
+  moved: boolean
+  /** Page element under the press, for a click without movement. */
+  page: HTMLElement | null
+}
 
 /** Row of the given 1-based page, if it exists. */
 function rowOfPage(layout: ViewLayout, pageNumber: number): RowBox | undefined {
@@ -63,7 +80,9 @@ export const PdfViewer = forwardRef<PdfViewerHandle, Props>(function PdfViewer(
     currentPage,
     onPageClick,
     onPageContextMenu,
-    renderOverlay
+    renderOverlay,
+    handTool = false,
+    onPanPress
   },
   ref
 ) {
@@ -209,6 +228,67 @@ export const PdfViewer = forwardRef<PdfViewerHandle, Props>(function PdfViewer(
     if (!page) return
     onPageClick(Number(page.dataset.page) - 1, { toggle: e.ctrlKey || e.metaKey, range: e.shiftKey })
   }
+
+  // Panning: left drag with the hand tool, middle drag always. Handled in the capture
+  // phase on the scroll container, so it wins over text selection and the editing
+  // tools' own pointer handling; pointer capture keeps it going outside the window.
+  const panRef = useRef<PanGesture | null>(null)
+  const [panning, setPanning] = useState(false)
+  const onPanPointerDown = (e: PointerEvent<HTMLDivElement>): void => {
+    const el = scrollRef.current
+    if (!el || panRef.current) return
+    if (!(e.button === 1 || (e.button === 0 && handTool))) return
+    // Presses on the scroll bars keep their own behaviour.
+    const r = el.getBoundingClientRect()
+    if (e.clientX - r.left >= el.clientLeft + el.clientWidth || e.clientY - r.top >= el.clientTop + el.clientHeight) return
+    e.preventDefault() // no text selection, no autoscroll
+    e.stopPropagation()
+    el.setPointerCapture(e.pointerId)
+    if (e.button === 0) {
+      window.getSelection()?.removeAllRanges() // like an ordinary click
+      el.focus({ preventScroll: true }) // keyboard scrolling keeps working
+    }
+    pressRef.current = null
+    panRef.current = {
+      pointerId: e.pointerId,
+      button: e.button,
+      x: e.clientX,
+      y: e.clientY,
+      start: { left: el.scrollLeft, top: el.scrollTop },
+      moved: false,
+      page: (e.target as HTMLElement).closest<HTMLElement>('.viewer-content [data-page]')
+    }
+    onPanPress?.()
+  }
+  const onPanPointerMove = (e: PointerEvent<HTMLDivElement>): void => {
+    const pan = panRef.current
+    const el = scrollRef.current
+    if (!pan || !el || e.pointerId !== pan.pointerId) return
+    const dx = e.clientX - pan.x
+    const dy = e.clientY - pan.y
+    if (!pan.moved) {
+      if (!isDrag(dx, dy)) return
+      pan.moved = true
+      setPanning(true)
+    }
+    const pos = panScroll(pan.start, dx, dy, { maxLeft: el.scrollWidth - el.clientWidth, maxTop: el.scrollHeight - el.clientHeight })
+    el.scrollLeft = pos.left
+    el.scrollTop = pos.top
+  }
+  const endPan = (e: PointerEvent<HTMLDivElement>, click: boolean): void => {
+    const pan = panRef.current
+    if (!pan || e.pointerId !== pan.pointerId) return
+    if (click && pan.moved) onPanPointerMove(e) // the release point, in case its last move was coalesced away
+    panRef.current = null
+    setPanning(false)
+    const el = scrollRef.current
+    if (el?.hasPointerCapture(e.pointerId)) el.releasePointerCapture(e.pointerId)
+    // A click without movement selects the page, as with the select tool.
+    if (click && !pan.moved && pan.button === 0 && pan.page && !renderOverlay) {
+      onPageClick(Number(pan.page.dataset.page) - 1, { toggle: e.ctrlKey || e.metaKey, range: e.shiftKey })
+    }
+  }
+
   const onContextMenu = (e: MouseEvent<HTMLDivElement>): void => {
     if (!onPageContextMenu || renderOverlay) return
     const page = (e.target as HTMLElement).closest<HTMLElement>('[data-page]')
@@ -232,7 +312,20 @@ export const PdfViewer = forwardRef<PdfViewerHandle, Props>(function PdfViewer(
   }, [findMatch, setCurrent])
 
   return (
-    <div ref={scrollRef} className="viewer-scroll" tabIndex={-1}>
+    <div
+      ref={scrollRef}
+      className={['viewer-scroll', handTool && 'hand', panning && 'panning'].filter(Boolean).join(' ')}
+      tabIndex={-1}
+      onPointerDownCapture={onPanPointerDown}
+      onPointerMove={onPanPointerMove}
+      onPointerUp={(e) => endPan(e, true)}
+      onPointerCancel={(e) => endPan(e, false)}
+      onLostPointerCapture={(e) => endPan(e, false)}
+      // Chromium starts its autoscroll mode on a middle press; the middle button pans instead.
+      onMouseDown={(e) => {
+        if (e.button === 1) e.preventDefault()
+      }}
+    >
       <div
         className={renderOverlay ? 'viewer-content tool-active' : 'viewer-content'}
         style={{ height: layout.totalHeight, minWidth: layout.maxWidth + VIEW_PADDING * 2 }}

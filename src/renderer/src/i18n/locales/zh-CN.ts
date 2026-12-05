@@ -23,6 +23,8 @@ const zhCN = {
   zoomOut: '缩小 (Ctrl+-)',
   zoomIn: '放大 (Ctrl++)',
   fitWidth: '适合页宽 (Ctrl+0)',
+  handTool: '手形工具 (H)',
+  selectTool: '选择工具 (V)',
   rotate: '旋转视图',
   find: '查找 (Ctrl+F)',
   settings: '设置',
@@ -51,6 +53,9 @@ const zhCN = {
   // Settings dialog
   language: '语言',
   languageSystem: '系统语言（{language}）',
+  defaultTool: '默认工具',
+  toolSelect: '选择',
+  toolHand: '手形',
   close: '关闭',
 
   // Editing and view menu

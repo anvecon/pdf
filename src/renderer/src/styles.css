@@ -296,6 +296,24 @@ button {
   position: relative;
 }
 
+/* Hand tool / Space held: a left drag pans. The grab cursor wins over the text, crop
+   and placement cursors; the text layer is out of the way so no selection starts. */
+.viewer-scroll.hand .viewer-content,
+.viewer-scroll.hand .viewer-content * {
+  cursor: grab !important;
+}
+.viewer-scroll.hand .textLayer {
+  pointer-events: none;
+}
+/* While dragging (also with the middle button); with pointer capture the cursor
+   comes from the scroll container itself. */
+.viewer-scroll.panning,
+.viewer-scroll.panning .viewer-content,
+.viewer-scroll.panning .viewer-content * {
+  cursor: grabbing !important;
+  user-select: none;
+}
+
 .page-slot {
   position: absolute;
 }
@@ -610,6 +628,16 @@ button {
   grid-template-columns: auto 1fr;
   align-items: center;
   gap: 12px;
+}
+/* Several rows share one label column. */
+.settings-grid {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 10px 12px;
+}
+.settings-grid > .settings-row {
+  display: contents;
 }
 .settings-row select {
   height: 30px;

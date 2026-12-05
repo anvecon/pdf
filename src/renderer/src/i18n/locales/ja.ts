@@ -23,6 +23,8 @@ const ja = {
   zoomOut: '縮小 (Ctrl+-)',
   zoomIn: '拡大 (Ctrl++)',
   fitWidth: 'ページ幅に合わせる (Ctrl+0)',
+  handTool: '手のひらツール (H)',
+  selectTool: '選択ツール (V)',
   rotate: '表示を回転',
   find: '検索 (Ctrl+F)',
   settings: '設定',
@@ -51,6 +53,9 @@ const ja = {
   // Settings dialog
   language: '言語',
   languageSystem: 'システムの言語（{language}）',
+  defaultTool: '既定のツール',
+  toolSelect: '選択',
+  toolHand: '手のひら',
   close: '閉じる',
 
   // Editing and view menu

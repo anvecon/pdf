@@ -23,6 +23,8 @@ const kk = {
   zoomOut: 'Кішірейту (Ctrl+-)',
   zoomIn: 'Үлкейту (Ctrl++)',
   fitWidth: 'Бет еніне сыйғызу (Ctrl+0)',
+  handTool: 'Қол құралы (H)',
+  selectTool: 'Таңдау құралы (V)',
   rotate: 'Көріністі бұру',
   find: 'Іздеу (Ctrl+F)',
   settings: 'Баптаулар',
@@ -51,6 +53,9 @@ const kk = {
   // Settings dialog
   language: 'Тіл',
   languageSystem: 'Жүйе тілі ({language})',
+  defaultTool: 'Әдепкі құрал',
+  toolSelect: 'Таңдау',
+  toolHand: 'Қол',
   close: 'Жабу',
 
   // Editing and view menu

@@ -106,8 +106,11 @@ export function sameLayout<Id extends string>(a: ToolbarLayout<Id>, b: ToolbarLa
   )
 }
 
-/** Splits a trailing key combination off a tooltip: "Find (Ctrl+F)" → label "Find", shortcut "Ctrl+F". */
+/**
+ * Splits a trailing key combination off a tooltip: "Find (Ctrl+F)" → label
+ * "Find", shortcut "Ctrl+F". A single capital letter counts too: "Hand tool (H)".
+ */
 export function splitShortcut(text: string): { label: string; shortcut?: string } {
-  const match = /^(.*\S)\s*[(（]([^()（）]*\+[^()（）]*)[)）]$/.exec(text)
+  const match = /^(.*\S)\s*[(（]([^()（）]*\+[^()（）]*|[A-Z])[)）]$/.exec(text)
   return match ? { label: match[1]!, shortcut: match[2]! } : { label: text }
 }

@@ -1,6 +1,8 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { LANGUAGES, SYSTEM_LANGUAGE, setLanguage, useI18n } from '../i18n'
 import { Icon } from './Icons'
+import { settingsStore, useSettings } from '../state/settingsStore'
+import { VIEWER_TOOLS, type ViewerTool } from '../../../shared/settings'
 
 interface Props {
   onClose(): void
@@ -12,6 +14,8 @@ export function SettingsDialog({ onClose }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const titleId = useId()
   const languageId = useId()
+  const toolId = useId()
+  const settings = useSettings()
   const [version, setVersion] = useState('')
 
   useEffect(() => {
@@ -44,16 +48,33 @@ export function SettingsDialog({ onClose }: Props) {
           </button>
         </header>
 
-        <div className="settings-row">
-          <label htmlFor={languageId}>{t('language')}</label>
-          <select id={languageId} autoFocus value={setting} onChange={(e) => void setLanguage(e.target.value)}>
-            <option value={SYSTEM_LANGUAGE}>{t('languageSystem', { language: systemName })}</option>
-            {LANGUAGES.map((l) => (
-              <option key={l.code} value={l.code} lang={l.code}>
-                {l.nativeName}
-              </option>
-            ))}
-          </select>
+        <div className="settings-grid">
+          <div className="settings-row">
+            <label htmlFor={languageId}>{t('language')}</label>
+            <select id={languageId} autoFocus value={setting} onChange={(e) => void setLanguage(e.target.value)}>
+              <option value={SYSTEM_LANGUAGE}>{t('languageSystem', { language: systemName })}</option>
+              {LANGUAGES.map((l) => (
+                <option key={l.code} value={l.code} lang={l.code}>
+                  {l.nativeName}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="settings-row">
+            <label htmlFor={toolId}>{t('defaultTool')}</label>
+            <select
+              id={toolId}
+              value={settings.defaultTool}
+              onChange={(e) => {
+                const tool = e.target.value as ViewerTool
+                if (VIEWER_TOOLS.includes(tool)) settingsStore.update({ defaultTool: tool })
+              }}
+            >
+              <option value="select">{t('toolSelect')}</option>
+              <option value="hand">{t('toolHand')}</option>
+            </select>
+          </div>
         </div>
 
         {version && <p className="settings-version">ANVECON PDF {version}</p>}

@@ -23,6 +23,8 @@ const az = {
   zoomOut: 'Kiçilt (Ctrl+-)',
   zoomIn: 'Böyüt (Ctrl++)',
   fitWidth: 'Səhifə eninə sığdır (Ctrl+0)',
+  handTool: 'Əl aləti (H)',
+  selectTool: 'Seçmə aləti (V)',
   rotate: 'Görünüşü döndər',
   find: 'Axtar (Ctrl+F)',
   settings: 'Parametrlər',
@@ -51,6 +53,9 @@ const az = {
   // Settings dialog
   language: 'Dil',
   languageSystem: 'Sistem dili ({language})',
+  defaultTool: 'Standart alət',
+  toolSelect: 'Seçmə',
+  toolHand: 'Əl',
   close: 'Bağla',
 
   // Editing and view menu
