@@ -7,8 +7,21 @@ This product is licensed under the Apache License, Version 2.0 (see LICENSE).
 License does not grant permission to use these names or marks (Section 6).
 Forks and redistributions must use a different product name and logo.
 
-Third-party components:
+Third-party components bundled with the application:
 - PDF.js (pdfjs-dist), Apache License 2.0, Mozilla Foundation
-- pdf-lib, MIT License, Andrew Dillon
-- @pdf-lib/fontkit, MIT License
-- Noto Sans font, SIL Open Font License 1.1 (resources/fonts/OFL.txt)
+  pdf.js runtime assets:
+  - PDFium JBIG2 decoder and Foxit fonts, BSD-3-Clause
+  - OpenJPEG, BSD-2-Clause
+  - qcms, MIT License
+  - QuickJS, MIT License
+  - Liberation Sans fonts, GPL-2.0 with font exception (shipped as separate font files)
+  - CGATS001 ICC profile, CC0-1.0
+- pdf-lib, @pdf-lib/fontkit, @pdf-lib/standard-fonts, @pdf-lib/upng, MIT License
+- pako, MIT AND Zlib
+- tslib, 0BSD
+- React, React DOM, Scheduler, MIT License
+- Electron, MIT License; Chromium and its components are listed in
+  LICENSES.chromium.html in the installation folder
+
+Not bundled (used by tests only): Noto Sans font, SIL Open Font License 1.1
+(resources/fonts/OFL.txt).
