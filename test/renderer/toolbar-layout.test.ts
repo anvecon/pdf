@@ -29,8 +29,15 @@ test('fitToolbar: everything fits, centred', () => {
   assert.equal(l.fits, true)
 })
 
-test('fitToolbar: collapses labels to stay centred', () => {
-  const l = fitToolbar(model, metrics(400)) // compact left 62, centred: 114 + 2*62 + 16 = 254
+test('fitToolbar: keeps labels and drops centring when labelled row fits uncentred', () => {
+  const l = fitToolbar(model, metrics(400)) // uncentred with labels: 202 + 114 + 62 + 16 = 394
+  assert.equal(l.compact, false)
+  assert.equal(l.centered, false)
+  assert.equal(l.hidden.size, 0)
+})
+
+test('fitToolbar: collapses labels (centred) when even the uncentred labelled row does not fit', () => {
+  const l = fitToolbar(model, metrics(380)) // 394 > 380; compact centred: 114 + 2*62 + 16 = 254
   assert.equal(l.compact, true)
   assert.equal(l.centered, true)
   assert.equal(l.hidden.size, 0)

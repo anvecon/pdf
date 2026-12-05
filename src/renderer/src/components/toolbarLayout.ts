@@ -61,9 +61,10 @@ export function initialLayout<Id extends string>(): ToolbarLayout<Id> {
 /** Picks the richest layout that fits the available width. */
 export function fitToolbar<Id extends string>(model: ToolbarModel<Id>, m: ToolbarMetrics): ToolbarLayout<Id> {
   const candidates: { compact: boolean; removed: number; mustCenter?: boolean }[] = [
+    // Labels win over centring: a labelled, uncentred row beats a centred icon-only row.
     { compact: false, removed: 0, mustCenter: true },
-    { compact: true, removed: 0, mustCenter: true },
-    { compact: false, removed: 0 }
+    { compact: false, removed: 0 },
+    { compact: true, removed: 0, mustCenter: true }
   ]
   for (let k = 0; k <= model.steps.length; k++) candidates.push({ compact: true, removed: k })
 
