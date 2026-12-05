@@ -1,8 +1,8 @@
-# AGENTS.md — ANVECON PDF
+# AGENTS.md — Anvecon PDF
 
 Instructions for any AI coding agent (and human contributor) working in this repository.
 
-ANVECON PDF is a desktop PDF viewer and editor: view, find, select pages, rotate, delete/insert/reorder pages, crop, paste images, place signatures and stamps. In-place editing of existing text is out of scope.
+Anvecon PDF is a desktop PDF viewer and editor: view, find, select pages, rotate, delete/insert/reorder pages, crop, paste images, place signatures and stamps. In-place editing of existing text is out of scope.
 
 ## Commands
 
@@ -45,4 +45,5 @@ Before every commit: `npm run typecheck`, `npm test` and `npm run build` must pa
 - **Dependencies.** Only MIT, Apache-2.0, BSD or ISC (fonts: OFL). No GPL or AGPL code or packages. Exception: fonts under GPL with the font exception, shipped as separate files (e.g. pdf.js's Liberation Sans in `standard_fonts`), are allowed; list them in NOTICE and the About dialog. npm 11 blocks install scripts by default (`allowScripts` in package.json). Approve only a specific package that really needs its script, pinned; never `--all`.
 - **No real documents in the repo.** Generate samples and fixtures. Never commit invoices, scans or personal data.
 - **Running the app while testing.** The app holds a single-instance lock and writes `settings.json` to userData. To avoid touching the user's own window or settings, copy `out/` to a temp folder with a different `productName` and run `node_modules/electron/dist/electron.exe <copy> --test-instance --user-data-dir=<temp dir> samples/sample.pdf`. A test instance (`--test-instance`, `ANVECON_TEST=1`, a renamed copy or `--user-data-dir`; see `src/shared/testInstance.ts`) shows `[TEST] ` before the window title and a TEST badge in the toolbar, so it is never mistaken for the user's window. Stop only the processes you started (by PID, never by window title).
+- **Product name.** Write "Anvecon PDF" (title case) in every user-visible text, docs and config. All caps "ANVECON" is only the logo wordmark in the icon and the trademark sentence ("Anvecon, ANVECON and the Anvecon logo are trademarks of their owner"). Internal identifiers keep their spelling: `appId` `com.anvecon.pdf` (update path; never change), `ANVECON_TEST`, `ANVECON_PRINTER` and the `/ANVECON` dictionary key in annotations (files written by older versions must still be read). Until 0.5.0 the product name was "ANVECON PDF"; Windows paths and registry names are case-insensitive, so the userData folder and registry keys are the same.
 - **Commits.** Small and focused, English messages. Stage explicit paths, because several agents may work in the tree at once.

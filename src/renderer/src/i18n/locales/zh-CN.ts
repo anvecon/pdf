@@ -59,8 +59,8 @@ const zhCN = {
   close: '关闭',
 
   // About dialog
-  about: '关于 ANVECON PDF',
-  aboutTooltip: '关于 ANVECON PDF (F1)',
+  about: '关于 Anvecon PDF',
+  aboutTooltip: '关于 Anvecon PDF (F1)',
   aboutVersion: '版本 {version}',
   aboutLicensed: '依据 Apache License 2.0 授权',
   aboutShowLicense: '显示许可证全文',
@@ -70,7 +70,7 @@ const zhCN = {
   aboutChromiumLicenses: 'Electron 包含 Chromium；Chromium 及其组件的许可证位于安装文件夹中的 LICENSES.chromium.html。',
   aboutWebsite: '网站',
   aboutContact: '联系方式',
-  aboutTrademark: 'ANVECON 和 ANVECON 标志是其所有者的商标。',
+  aboutTrademark: 'Anvecon、ANVECON 和 Anvecon 标志是其所有者的商标。',
 
   // Editing and view menu
   undo: '撤销 (Ctrl+Z)',

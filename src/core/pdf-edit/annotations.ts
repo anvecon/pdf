@@ -70,7 +70,7 @@ export interface AnnotationStyle {
 }
 
 export interface AnnotationOptions extends AnnotationStyle {
-  /** /T author. Default 'ANVECON PDF'; pass '' to leave it out. */
+  /** /T author. Default 'Anvecon PDF'; pass '' to leave it out. */
   author?: string;
   /** /Contents comment text. Default none. */
   contents?: string;
@@ -103,7 +103,7 @@ export interface AnnotationInfo {
   subtype: string;
   /** Editable kind, or null for subtypes we only list and delete. */
   kind: AnnotationKind | null;
-  /** Written by ANVECON PDF. */
+  /** Written by Anvecon PDF. */
   ours: boolean;
   /** Visual bounds of /Rect (includes stroke and arrowheads). */
   rect: Rect;
@@ -130,7 +130,7 @@ export interface AnnotationPatch {
 /** Subtypes that are not markup the user drew; never listed. */
 const SKIP_SUBTYPES = new Set(['Popup', 'Widget', 'Link']);
 
-const DEFAULT_AUTHOR = 'ANVECON PDF';
+const DEFAULT_AUTHOR = 'Anvecon PDF';
 /** Private key holding style values a standard dict cannot express (opacity baked into /AP). */
 const ANV_KEY = 'ANVECON';
 const FLAG_PRINT = 1 << 2;

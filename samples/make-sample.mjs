@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url'
 
 const out = join(dirname(fileURLToPath(import.meta.url)), 'sample.pdf')
 const pdf = await PDFDocument.create()
-pdf.setTitle('ANVECON PDF sample')
+pdf.setTitle('Anvecon PDF sample')
 const font = await pdf.embedFont(StandardFonts.Helvetica)
 const bold = await pdf.embedFont(StandardFonts.HelveticaBold)
 

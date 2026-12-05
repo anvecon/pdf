@@ -61,8 +61,8 @@ const tr = {
   close: 'Kapat',
 
   // About dialog
-  about: 'ANVECON PDF hakkında',
-  aboutTooltip: 'ANVECON PDF hakkında (F1)',
+  about: 'Anvecon PDF hakkında',
+  aboutTooltip: 'Anvecon PDF hakkında (F1)',
   aboutVersion: 'Sürüm {version}',
   aboutLicensed: 'Apache License 2.0 ile lisanslanmıştır',
   aboutShowLicense: 'Lisans metnini göster',
@@ -72,7 +72,7 @@ const tr = {
   aboutChromiumLicenses: 'Electron, Chromium içerir; Chromium ve bileşenlerinin lisansları kurulum klasöründeki LICENSES.chromium.html dosyasındadır.',
   aboutWebsite: 'Web sitesi',
   aboutContact: 'İletişim',
-  aboutTrademark: 'ANVECON ve ANVECON logosu sahibinin ticari markalarıdır.',
+  aboutTrademark: 'Anvecon, ANVECON ve Anvecon logosu sahibinin ticari markalarıdır.',
 
   // Editing and view menu
   undo: 'Geri al (Ctrl+Z)',

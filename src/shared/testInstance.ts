@@ -5,7 +5,7 @@
  */
 
 /** Official product name (package.json `productName`). */
-export const OFFICIAL_APP_NAME = 'ANVECON PDF'
+export const OFFICIAL_APP_NAME = 'Anvecon PDF'
 /** Command-line flag that marks a test run. */
 export const TEST_INSTANCE_FLAG = '--test-instance'
 /** Not translated: a developer marker, identical in every language. */
@@ -32,7 +32,7 @@ export function isTestInstance({ argv, env, appName }: TestInstanceInput): boole
   )
 }
 
-/** Window title of a test instance ("[TEST] sample.pdf — ANVECON PDF"); never doubles the prefix. */
+/** Window title of a test instance ("[TEST] sample.pdf — Anvecon PDF"); never doubles the prefix. */
 export function testTitle(title: string): string {
   return title.startsWith(TEST_TITLE_PREFIX) ? title : TEST_TITLE_PREFIX + title
 }

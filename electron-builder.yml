@@ -1,6 +1,6 @@
 appId: com.anvecon.pdf
-productName: ANVECON PDF
-copyright: Copyright © 2026 ANVECON
+productName: Anvecon PDF
+copyright: Copyright © 2026 Anvecon
 directories:
   output: release
   buildResources: build
@@ -44,7 +44,7 @@ win:
   # Unsigned build: no certificate is configured, so nothing is signed. The exe still gets its
   # icon and version info from the resource edit step.
   signAndEditExecutable: true
-  executableName: ANVECON PDF
+  executableName: Anvecon PDF
 fileAssociations:
   - ext: pdf
     name: PDF Document
@@ -74,6 +74,6 @@ nsis:
   include: build/installer.nsh
   createDesktopShortcut: false
   createStartMenuShortcut: false
-  shortcutName: ANVECON PDF
-  artifactName: ANVECON-PDF-Setup-${version}.${ext}
+  shortcutName: Anvecon PDF
+  artifactName: Anvecon-PDF-Setup-${version}.${ext}
 npmRebuild: false

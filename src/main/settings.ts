@@ -1,6 +1,6 @@
 /**
  * Settings storage: a small JSON file in the user data folder
- * (%APPDATA%/ANVECON PDF/settings.json on Windows).
+ * (%APPDATA%/Anvecon PDF/settings.json on Windows).
  *
  * Writes go to a temp file that is then renamed over the old one, so a crash
  * mid-write never leaves a truncated file. Writes are serialized.

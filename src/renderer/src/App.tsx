@@ -55,7 +55,7 @@ import {
 } from './edit/annotate'
 import type { Rect } from './edit/geometry'
 
-const APP_NAME = 'ANVECON PDF'
+const APP_NAME = 'Anvecon PDF'
 const UNSAVED_MARK = '•'
 
 type Toast = { kind: 'info' | 'error'; text: string } | null

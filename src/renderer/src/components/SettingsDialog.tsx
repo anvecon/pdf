@@ -80,7 +80,7 @@ export function SettingsDialog({ onClose, onAbout }: Props) {
         </div>
 
         <div className="settings-footer">
-          {version && <p className="settings-version">ANVECON PDF {version}</p>}
+          {version && <p className="settings-version">Anvecon PDF {version}</p>}
           <button className="about-link" title={t('aboutTooltip')} onClick={onAbout}>
             {t('about')}
           </button>

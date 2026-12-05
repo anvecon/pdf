@@ -59,8 +59,8 @@ const kk = {
   close: 'Жабу',
 
   // About dialog
-  about: 'ANVECON PDF туралы',
-  aboutTooltip: 'ANVECON PDF туралы (F1)',
+  about: 'Anvecon PDF туралы',
+  aboutTooltip: 'Anvecon PDF туралы (F1)',
   aboutVersion: 'Нұсқа {version}',
   aboutLicensed: 'Apache License 2.0 лицензиясы бойынша таратылады',
   aboutShowLicense: 'Лицензия мәтінін көрсету',
@@ -70,7 +70,7 @@ const kk = {
   aboutChromiumLicenses: 'Electron құрамында Chromium бар; Chromium мен оның құрамдастарының лицензиялары орнату қалтасындағы LICENSES.chromium.html файлында.',
   aboutWebsite: 'Веб-сайт',
   aboutContact: 'Байланыс',
-  aboutTrademark: 'ANVECON және ANVECON логотипі иесінің тауар белгілері болып табылады.',
+  aboutTrademark: 'Anvecon, ANVECON және Anvecon логотипі иесінің тауар белгілері болып табылады.',
 
   // Editing and view menu
   undo: 'Болдырмау (Ctrl+Z)',

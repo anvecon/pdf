@@ -1,5 +1,5 @@
 /**
- * ANVECON PDF — PDF editing core (pdf-lib based, framework-free).
+ * Anvecon PDF — PDF editing core (pdf-lib based, framework-free).
  * All operations: Uint8Array in -> Promise<Uint8Array> out; input never mutated.
  * Page indices are 0-based. Coordinates: see coords.ts / README.md.
  */

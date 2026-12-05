@@ -1,6 +1,6 @@
 # UI translations (i18n)
 
-ANVECON PDF uses a small built-in i18n module (no external library). All
+Anvecon PDF uses a small built-in i18n module (no external library). All
 user-visible text in the renderer comes from the locale files in `locales/`.
 
 | File | Purpose |

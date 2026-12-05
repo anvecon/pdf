@@ -59,8 +59,8 @@ const uz = {
   close: 'Yopish',
 
   // About dialog
-  about: 'ANVECON PDF haqida',
-  aboutTooltip: 'ANVECON PDF haqida (F1)',
+  about: 'Anvecon PDF haqida',
+  aboutTooltip: 'Anvecon PDF haqida (F1)',
   aboutVersion: 'Versiya {version}',
   aboutLicensed: 'Apache License 2.0 litsenziyasi asosida tarqatiladi',
   aboutShowLicense: 'Litsenziya matnini ko‘rsatish',
@@ -70,7 +70,7 @@ const uz = {
   aboutChromiumLicenses: 'Electron tarkibida Chromium bor; Chromium va uning komponentlari litsenziyalari o‘rnatish jildidagi LICENSES.chromium.html faylida.',
   aboutWebsite: 'Veb-sayt',
   aboutContact: 'Aloqa',
-  aboutTrademark: 'ANVECON va ANVECON logotipi egasining savdo belgilaridir.',
+  aboutTrademark: 'Anvecon, ANVECON va Anvecon logotipi egasining savdo belgilaridir.',
 
   // Editing and view menu
   undo: 'Ortga qaytarish (Ctrl+Z)',

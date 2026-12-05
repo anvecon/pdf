@@ -1,10 +1,10 @@
 {
   "name": "anvecon-pdf",
-  "productName": "ANVECON PDF",
+  "productName": "Anvecon PDF",
   "version": "0.5.0",
-  "description": "ANVECON PDF - masaüstü PDF görüntüleyici ve düzenleyici",
+  "description": "Anvecon PDF - masaüstü PDF görüntüleyici ve düzenleyici",
   "main": "./out/main/index.js",
-  "author": "ANVECON",
+  "author": "Anvecon",
   "license": "Apache-2.0",
   "private": true,
   "scripts": {

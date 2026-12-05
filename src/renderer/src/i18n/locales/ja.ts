@@ -59,8 +59,8 @@ const ja = {
   close: '閉じる',
 
   // About dialog
-  about: 'ANVECON PDF について',
-  aboutTooltip: 'ANVECON PDF について (F1)',
+  about: 'Anvecon PDF について',
+  aboutTooltip: 'Anvecon PDF について (F1)',
   aboutVersion: 'バージョン {version}',
   aboutLicensed: 'Apache License 2.0 のもとでライセンスされています',
   aboutShowLicense: 'ライセンス全文を表示',
@@ -70,7 +70,7 @@ const ja = {
   aboutChromiumLicenses: 'Electron には Chromium が含まれています。Chromium とそのコンポーネントのライセンスは、インストール フォルダーの LICENSES.chromium.html にあります。',
   aboutWebsite: 'Web サイト',
   aboutContact: 'お問い合わせ',
-  aboutTrademark: 'ANVECON および ANVECON ロゴは、その所有者の商標です。',
+  aboutTrademark: 'Anvecon、ANVECON および Anvecon ロゴは、その所有者の商標です。',
 
   // Editing and view menu
   undo: '元に戻す (Ctrl+Z)',

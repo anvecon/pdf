@@ -1,4 +1,4 @@
-# pdf-edit — ANVECON PDF düzenleme çekirdeği
+# pdf-edit — Anvecon PDF düzenleme çekirdeği
 
 Saf TypeScript (strict, ES modül), yalnız `pdf-lib` ve `@pdf-lib/fontkit` kullanır; Node veya DOM API'si yoktur, renderer'da çalışır.
 
@@ -54,7 +54,7 @@ visualSize, visualRectToImageMatrix, visualUprightMatrix, centeredRect, normaliz
 ## İşaretleme (annotation) notları
 
 - Düzleştirilmiş içerik değil, **standart PDF annotation** yazılır: `/Highlight` (QuadPoints: sol üst, sağ üst, sol alt, sağ alt), `/Square`, `/Circle` (`/RD` = kalınlık/2), `/Line` (`/LE [/None /OpenArrow]` ya da `ClosedArrow`; uç `to` noktasında), `/Ink`. Acrobat/Foxit'te düzenlenebilir kalır.
-- Her birinin **görünüm akışı** (`/AP /N`) varsayılan kullanıcı uzayında kurulur: `/BBox` = `/Rect`, `/Matrix` birim. Döndürülmüş ve kırpılmış sayfada pdf.js, Acrobat ve yazdırma birleştiricisi (`print/compose.ts`, BBox→Rect) aynı yeri çizer. `/F 4` (Print), `/NM` (`anv-<uuid>`), `/T` (varsayılan "ANVECON PDF"), `/M`, `/CreationDate`, `/P` yazılır.
+- Her birinin **görünüm akışı** (`/AP /N`) varsayılan kullanıcı uzayında kurulur: `/BBox` = `/Rect`, `/Matrix` birim. Döndürülmüş ve kırpılmış sayfada pdf.js, Acrobat ve yazdırma birleştiricisi (`print/compose.ts`, BBox→Rect) aynı yeri çizer. `/F 4` (Print), `/NM` (`anv-<uuid>`), `/T` (varsayılan "Anvecon PDF"), `/M`, `/CreationDate`, `/P` yazılır.
 - **Opaklık** `/AP` içindeki ExtGState'e gömülür, annotation'ın `/CA`'sına yazılmaz: pdf.js görünüm varken `/CA`'yı yok sayar, Acrobat çarpar; ikisi de yazılsa Acrobat'ta iki kez uygulanırdı. Değer okunabilsin diye özel `/ANVECON << /Opacity /FillOpacity >>` sözlüğünde de durur (bu anahtar `ours` işaretidir). Yabancı bir annotation düzenlenince `/CA`'sı `/AP`'ye taşınır. Bedeli: Acrobat'ta düzenlenirse görünüm tam opak yeniden üretilir.
 - Vurgu varsayılanı sarı, opaklık 0,5, Multiply karışımı. Ok ucu uzunluğu max(6, 4 × kalınlık), yarım açı 30°.
 - `id`: sayfada tekse `/NM`, değilse `ref:<nesne>-<nesil>`; düzenlemelerde değişmez. `AnnotationInfo.ref` pdf.js `getAnnotations()` kimliği biçimindedir (`12R`), tıklama ile eşleştirmek için.

@@ -1,5 +1,5 @@
 /**
- * ANVECON PDF — scanner core (eSCL / AirScan): pure parsing, request building
+ * Anvecon PDF — scanner core (eSCL / AirScan): pure parsing, request building
  * and scanned-image-to-PDF. No DOM, no Node; see README.md.
  */
 export * from './types';

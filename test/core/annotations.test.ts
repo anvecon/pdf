@@ -182,7 +182,7 @@ test('annotations: list returns the visual geometry on rotated, offset and cropp
     assert.equal(hl.style.color, '#ffff00');
     assert.equal(hl.style.opacity, 0.5);
     assert.equal(arr.style.arrowHead, 'open');
-    assert.equal(rect.author, 'ANVECON PDF');
+    assert.equal(rect.author, 'Anvecon PDF');
   }
 });
 
@@ -280,7 +280,7 @@ test('annotations: update moves, resizes and restyles; delete removes; input unt
   assert.equal(r.style.color, '#ff0000');
   assert.equal(r.style.fill, null);
   assert.equal(r.style.width, 1);
-  assert.equal(r.author, 'ANVECON PDF');
+  assert.equal(r.author, 'Anvecon PDF');
 
   // Arrow: closed head, moved by 10 / 5.
   const a0 = list.find((a) => a.id === `arr-${page}`)!;

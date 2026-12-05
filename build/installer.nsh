@@ -1,4 +1,4 @@
-; ANVECON PDF: custom NSIS hooks for electron-builder (nsis.include in electron-builder.yml).
+; Anvecon PDF: custom NSIS hooks for electron-builder (nsis.include in electron-builder.yml).
 ;
 ; Page order: license (Apache-2.0, "I accept" checkbox) -> for all users / only me -> directory
 ; (with the upgrade notice) -> shortcut / PDF options -> install -> finish. There is no welcome page.
@@ -16,7 +16,7 @@
 ; Adds an "options" page after the directory page with three checkboxes:
 ;   - desktop shortcut      (default on)
 ;   - Start menu shortcut   (default on)
-;   - open PDF files with ANVECON PDF (default off)
+;   - open PDF files with Anvecon PDF (default off)
 ;
 ; createDesktopShortcut / createStartMenuShortcut are false in electron-builder.yml, so
 ; electron-builder defines DO_NOT_CREATE_*_SHORTCUT and leaves both shortcuts to this file:
@@ -28,7 +28,7 @@
 ; The third checkbox only opens Windows' Default apps settings after setup; the user picks
 ; the app there.
 ;
-; Choices are remembered in <SHELL_CONTEXT>\Software\ANVECON PDF\InstallerOptions (HKCU for a
+; Choices are remembered in <SHELL_CONTEXT>\Software\Anvecon PDF\InstallerOptions (HKCU for a
 ; per-user install) and pre-checked on the next install/upgrade, so a shortcut the user turned
 ; off is not recreated. The PDF option is not remembered: re-opening Settings on every upgrade
 ; would be noise.
@@ -41,18 +41,24 @@
 ;
 ; Warnings are errors (makensis -WX): anything only the installer uses stays out of the
 ; uninstaller build (BUILD_UNINSTALLER) and vice versa.
+;
+; Rename "ANVECON PDF" -> "Anvecon PDF" (0.5.1): registry key and value names and NTFS file
+; names are case-insensitive, so Software\ANVECON PDF written by 0.5.0 and earlier IS
+; Software\Anvecon PDF (no fallback read needed), and the old "ANVECON PDF.lnk" shortcuts are
+; found by the same checks. Only the stored spelling would stay old: customInstall deletes the
+; shortcuts and the RegisteredApplications value before writing them, so the new spelling shows.
 
 !include LogicLib.nsh
 !include WinVer.nsh
 !include nsDialogs.nsh
 !include WordFunc.nsh
 
-!define ANV_APP_KEY "Software\ANVECON PDF"
+!define ANV_APP_KEY "Software\Anvecon PDF"
 !define ANV_OPTIONS_KEY "${ANV_APP_KEY}\InstallerOptions"
 !define ANV_CAPS_KEY "${ANV_APP_KEY}\Capabilities"
 ; Value name under Software\RegisteredApplications; also the registeredAppUser/Machine URI value.
-!define ANV_REGISTERED_NAME "ANVECON PDF"
-!define ANV_REGISTERED_NAME_URI "ANVECON%20PDF"
+!define ANV_REGISTERED_NAME "Anvecon PDF"
+!define ANV_REGISTERED_NAME_URI "Anvecon%20PDF"
 ; Must match fileAssociations[0].name in electron-builder.yml (electron-builder uses it as ProgID).
 !define ANV_PDF_PROGID "PDF Document"
 
@@ -132,8 +138,8 @@ Var anvUpgradeSubtitle   ; directory page header subtitle
   LangString anvOptSubtitle ${LANGID} "Choose which shortcuts to create and how PDF files open."
   LangString anvOptDesktop ${LANGID} "Create a desktop shortcut"
   LangString anvOptStartMenu ${LANGID} "Create a Start menu shortcut"
-  LangString anvOptOpenPdf ${LANGID} "Open PDF files with ANVECON PDF"
-  LangString anvOptOpenPdfNote ${LANGID} "Windows lets only you choose the default app. After setup, Windows' Default apps settings open: choose ANVECON PDF for .pdf there."
+  LangString anvOptOpenPdf ${LANGID} "Open PDF files with Anvecon PDF"
+  LangString anvOptOpenPdfNote ${LANGID} "Windows lets only you choose the default app. After setup, Windows' Default apps settings open: choose Anvecon PDF for .pdf there."
 !macroend
 
 ; en_US de_DE fr_FR es_ES zh_CN zh_TW ja_JP ko_KR it_IT nl_NL da_DK sv_SE nb_NO fi_FI
@@ -175,8 +181,8 @@ LangString anvOptTitle 1055 "Kısayollar ve PDF dosyaları"
 LangString anvOptSubtitle 1055 "Oluşturulacak kısayolları ve PDF dosyalarının nasıl açılacağını seçin."
 LangString anvOptDesktop 1055 "Masaüstü kısayolu oluştur"
 LangString anvOptStartMenu 1055 "Başlat menüsü kısayolu oluştur"
-LangString anvOptOpenPdf 1055 "PDF dosyalarını ANVECON PDF ile aç"
-LangString anvOptOpenPdfNote 1055 "Varsayılan uygulamayı Windows'ta yalnızca siz seçebilirsiniz. Kurulumdan sonra Windows'un Varsayılan uygulamalar ayarları açılır: orada .pdf için ANVECON PDF'i seçin."
+LangString anvOptOpenPdf 1055 "PDF dosyalarını Anvecon PDF ile aç"
+LangString anvOptOpenPdfNote 1055 "Varsayılan uygulamayı Windows'ta yalnızca siz seçebilirsiniz. Kurulumdan sonra Windows'un Varsayılan uygulamalar ayarları açılır: orada .pdf için Anvecon PDF'i seçin."
 
 ; ru_RU
 LangString anvLicenseSubtitle 1049 "${PRODUCT_NAME} — свободное программное обеспечение по лицензии Apache License 2.0. Предоставляется «как есть», без каких-либо гарантий."
@@ -190,8 +196,8 @@ LangString anvOptTitle 1049 "Ярлыки и PDF-файлы"
 LangString anvOptSubtitle 1049 "Выберите, какие ярлыки создать и чем открывать PDF-файлы."
 LangString anvOptDesktop 1049 "Создать ярлык на рабочем столе"
 LangString anvOptStartMenu 1049 "Создать ярлык в меню «Пуск»"
-LangString anvOptOpenPdf 1049 "Открывать PDF-файлы в ANVECON PDF"
-LangString anvOptOpenPdfNote 1049 "Приложение по умолчанию в Windows выбирает только пользователь. После установки откроются параметры Windows «Приложения по умолчанию»: выберите там ANVECON PDF для .pdf."
+LangString anvOptOpenPdf 1049 "Открывать PDF-файлы в Anvecon PDF"
+LangString anvOptOpenPdfNote 1049 "Приложение по умолчанию в Windows выбирает только пользователь. После установки откроются параметры Windows «Приложения по умолчанию»: выберите там Anvecon PDF для .pdf."
 
 ; Used by anvDetectInstalled (customHeader). Reads DisplayVersion from the uninstall key
 ; electron-builder writes (UNINSTALL_APP_KEY, or the older APP_GUID form) under ROOT into
@@ -416,6 +422,8 @@ LangString anvOptOpenPdfNote 1049 "Приложение по умолчанию 
       !ifdef MENU_FILENAME
         CreateDirectory "$SMPROGRAMS\${MENU_FILENAME}"
       !endif
+      ; Delete first: overwriting "ANVECON PDF.lnk" in place would keep the old name's case.
+      Delete "$newStartMenuLink"
       CreateShortCut "$newStartMenuLink" "$appExe" "" "$appExe" 0 "" "" "${APP_DESCRIPTION}"
       ClearErrors
       WinShell::SetLnkAUMI "$newStartMenuLink" "${APP_ID}"
@@ -430,6 +438,7 @@ LangString anvOptOpenPdfNote 1049 "Приложение по умолчанию 
     ${EndIf}
 
     ${If} $anvDesktop == 1
+      Delete "$newDesktopLink"
       CreateShortCut "$newDesktopLink" "$appExe" "" "$appExe" 0 "" "" "${APP_DESCRIPTION}"
       ClearErrors
       WinShell::SetLnkAUMI "$newDesktopLink" "${APP_ID}"
@@ -449,6 +458,8 @@ LangString anvOptOpenPdfNote 1049 "Приложение по умолчанию 
   WriteRegStr SHELL_CONTEXT "${ANV_CAPS_KEY}" "ApplicationDescription" "PDF viewer and editor"
   WriteRegStr SHELL_CONTEXT "${ANV_CAPS_KEY}" "ApplicationIcon" "$appExe,0"
   WriteRegStr SHELL_CONTEXT "${ANV_CAPS_KEY}\FileAssociations" ".pdf" "${ANV_PDF_PROGID}"
+  ; Delete first so a value written as "ANVECON PDF" by 0.5.0 and earlier gets the new spelling.
+  DeleteRegValue SHELL_CONTEXT "Software\RegisteredApplications" "${ANV_REGISTERED_NAME}"
   WriteRegStr SHELL_CONTEXT "Software\RegisteredApplications" "${ANV_REGISTERED_NAME}" "${ANV_CAPS_KEY}"
   ; SHCNE_ASSOCCHANGED, SHCNF_FLUSH
   System::Call 'Shell32::SHChangeNotify(i 0x08000000, i 0x1000, i 0, i 0)'

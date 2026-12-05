@@ -61,8 +61,8 @@ const ru = {
   close: 'Закрыть',
 
   // About dialog
-  about: 'О программе ANVECON PDF',
-  aboutTooltip: 'О программе ANVECON PDF (F1)',
+  about: 'О программе Anvecon PDF',
+  aboutTooltip: 'О программе Anvecon PDF (F1)',
   aboutVersion: 'Версия {version}',
   aboutLicensed: 'Распространяется по лицензии Apache License 2.0',
   aboutShowLicense: 'Показать текст лицензии',
@@ -72,7 +72,7 @@ const ru = {
   aboutChromiumLicenses: 'Electron включает Chromium; лицензии Chromium и его компонентов находятся в файле LICENSES.chromium.html в папке установки.',
   aboutWebsite: 'Веб-сайт',
   aboutContact: 'Контакты',
-  aboutTrademark: 'ANVECON и логотип ANVECON являются товарными знаками их владельца.',
+  aboutTrademark: 'Anvecon, ANVECON и логотип Anvecon являются товарными знаками их владельца.',
 
   // Editing and view menu
   undo: 'Отменить (Ctrl+Z)',

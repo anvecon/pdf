@@ -90,9 +90,9 @@ export function AboutDialog({ onClose }: Props) {
         <div className="about-product">
           <img src={appIcon} width={56} height={56} alt="" />
           <div>
-            <div className="about-name">ANVECON PDF</div>
+            <div className="about-name">Anvecon PDF</div>
             {version && <div className="about-muted">{t('aboutVersion', { version })}</div>}
-            <div className="about-muted">Copyright © 2026 ANVECON</div>
+            <div className="about-muted">Copyright © 2026 Anvecon</div>
           </div>
         </div>
 

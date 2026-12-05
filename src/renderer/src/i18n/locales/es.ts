@@ -59,8 +59,8 @@ const es = {
   close: 'Cerrar',
 
   // About dialog
-  about: 'Acerca de ANVECON PDF',
-  aboutTooltip: 'Acerca de ANVECON PDF (F1)',
+  about: 'Acerca de Anvecon PDF',
+  aboutTooltip: 'Acerca de Anvecon PDF (F1)',
   aboutVersion: 'Versión {version}',
   aboutLicensed: 'Con licencia Apache License 2.0',
   aboutShowLicense: 'Mostrar el texto de la licencia',
@@ -70,7 +70,7 @@ const es = {
   aboutChromiumLicenses: 'Electron incluye Chromium; las licencias de Chromium y sus componentes están en LICENSES.chromium.html, en la carpeta de instalación.',
   aboutWebsite: 'Sitio web',
   aboutContact: 'Contacto',
-  aboutTrademark: 'ANVECON y el logotipo de ANVECON son marcas comerciales de su titular.',
+  aboutTrademark: 'Anvecon, ANVECON y el logotipo de Anvecon son marcas comerciales de su titular.',
 
   // Editing and view menu
   undo: 'Deshacer (Ctrl+Z)',
