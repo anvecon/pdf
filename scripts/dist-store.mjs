@@ -7,7 +7,7 @@
 // - Unsigned: the Store signs at ingestion. Installing it locally needs a test signature; see
 //   docs/store/README.md.
 import { execFileSync, spawnSync } from 'node:child_process'
-import { copyFileSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync } from 'node:fs'
+import { copyFileSync, cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
@@ -84,18 +84,26 @@ try {
   if (npm.status !== 0) throw new Error('npm run build failed in the export')
 
   // ---- MSIX -----------------------------------------------------------------------------------
-  const { build, Platform, Arch } = createRequire(join(repo, 'package.json'))('electron-builder')
+  const req = createRequire(join(repo, 'package.json'))
+  const { build, Platform, Arch } = req('electron-builder')
+  // Windows SDK 10.0.26100 tools (makeappx, makepri) from electron-builder's toolset (winCodeSign
+  // 1.0.0, checksum pinned in app-builder-lib; downloaded once into its user cache). Two problems
+  // with the defaults on current Windows 11 builds: the legacy winCodeSign 2.6.0 makeappx is old,
+  // and makeappx.exe fails with a side-by-side error (its private AppxPackaging.dll assembly is
+  // not found) when started from inside %LOCALAPPDATA%/electron-builder/Cache, while the same
+  // files work from another folder. So the kit is copied into the export and passed in through
+  // ELECTRON_BUILDER_WINDOWS_KITS_PATH. Only this target: the NSIS toolchain stays as it is.
+  const { getWindowsKitsBundle } = req('app-builder-lib/out/toolsets/windows')
+  const kit = await getWindowsKitsBundle({ winCodeSign: '1.0.0', arch: Arch.x64 })
+  const kitCopy = join(exportDir, '.windows-kit')
+  cpSync(kit.kit, kitCopy, { recursive: true })
+  process.env.ELECTRON_BUILDER_WINDOWS_KITS_PATH = kitCopy
   const artifacts = await build({
     projectDir: exportDir,
     targets: Platform.WINDOWS.createTarget(['appx'], Arch.x64),
     // Merged over electron-builder.yml (loaded from the export). Never add a publish provider:
     // the Store build must never self-update (see src/main/index.ts).
     config: {
-      // Windows SDK 10.0.26100 tools (makeappx, makepri) from electron-builder's toolset, checksum
-      // pinned in app-builder-lib. The legacy default (winCodeSign 2.6.0, SDK 17763) makeappx fails
-      // on current Windows 11 builds with a side-by-side error (AppxPackaging.dll assembly). Only
-      // for this target, so the NSIS build's toolchain stays as it is.
-      toolsets: { winCodeSign: '1.0.0' },
       appx: {
         identityName: identity.identityName,
         publisher: identity.publisher,
