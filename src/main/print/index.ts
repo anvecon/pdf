@@ -25,6 +25,12 @@ export function registerPrintIpc(getWindow: () => BrowserWindow | null): void {
       const device = (request as { deviceName?: unknown } | null)?.deviceName
       return { ok: false, error: typeof device === 'string' && !names.includes(device) ? 'ERR_PRINTER_NOT_FOUND' : 'ERR_PRINT_INVALID' }
     }
+    if (req.duplex !== 'simplex' && (await getPrinterDetails(req.deviceName)).duplex === false) {
+      // Chromium passes duplex in the DEVMODE, but DocumentProperties() drops it when the
+      // driver reports no duplex capability (e.g. Microsoft IPP Class Driver on a WSD port
+      // that did not learn the device's duplex unit). Only the queue's driver can fix that.
+      console.warn(`[print] ${req.duplex} requested, but the driver of "${req.deviceName}" reports no duplex support; the job will likely print one-sided`)
+    }
     return runPrintJob(req, getWindow())
   })
 }
