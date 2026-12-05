@@ -6,6 +6,7 @@ import {
   MAX_SCAN_PROFILE_NAME_LENGTH,
   MAX_SCAN_TEMPLATE_LENGTH,
   MAX_SCAN_PROFILES,
+  SCAN_BLANK_SKIP_LEVELS,
   SCAN_FILE_FORMATS,
   isScanIpcErrorCode,
   normalizeDeviceUrl,
@@ -18,6 +19,8 @@ import {
   type ScannerListEntry,
   type ScanPageSizeChoice,
   type ScanPrefs,
+  type ScanBlankSkip,
+  type ScanCleanup,
   type ScanProfileDevice,
   type ScanTarget
 } from '../../../shared/scan'
@@ -28,7 +31,10 @@ import { MANUAL_DEVICE, autoPick, deviceOptions, findRemembered, rememberedDevic
 import { SCAN_FILE_NAME_PRESETS, effectiveTemplate, expandScanTemplate, plannedScanNames, presetIndex } from './fileName'
 import { jpegToPng } from './imageConvert'
 import { availableSources, availableTargets, canScanFrom, reconcileChoice, resolveTarget, sourceOptions, toScanSettings, type ScanChoice } from './options'
-import { applyProfile, builtinProfiles, canAddProfile, choiceOf, isProfileModified, makeProfile, newProfileId, sameDevice, type ScanState } from './profiles'
+import { applyProfile, builtinProfiles, canAddProfile, choiceOf, cleanupOf, isProfileModified, makeProfile, newProfileId, sameDevice, type ScanState } from './profiles'
+import { cleanupEnabled, type CleanupResult } from './scanCleanup'
+import { cleanScannedPages } from './scanCleanupCanvas'
+import { cleanScanPages, cleanupNotes, needsBlankReview, pagesToDeliver, summarizeCleanup, toggleKeep, type CleanupNote } from './scanCleanupFlow'
 import { scannedPagesToFiles } from './scanDocument'
 import './scan.css'
 
@@ -46,17 +52,33 @@ export interface ScanDialogProps {
    * Puts the scanned pages into a document. Resolves true when done (the
    * dialog closes), false when the user backed out (the pages are kept).
    */
-  onScanned(pages: ScannedPageData[], target: ScanDocumentTarget): Promise<boolean>
+  onScanned(pages: ScannedPageData[], target: ScanDocumentTarget, note?: ScanResultNote): Promise<boolean>
   /** Opens a PDF just saved to a folder in the app ("open after saving"); the dialog closes first. */
   onOpenSaved?(path: string): void
   onClose(): void
+}
+
+/** Text shown with the scan result (cleanup outcome); `important` for a failure the user must notice. */
+export interface ScanResultNote {
+  text: string
+  important: boolean
 }
 
 type Phase =
   | { kind: 'idle' }
   | { kind: 'connecting' }
   | { kind: 'scanning'; received: number; cancelling: boolean }
+  | { kind: 'cleaning'; done: number; total: number }
+  /** Pages judged blank are shown before they are left out; `keep` = removed pages the user keeps. */
+  | { kind: 'review'; list: ScannedPageData[]; result: CleanupResult; keep: ReadonlySet<number> }
   | { kind: 'finishing' }
+
+const SKIP_BLANK_KEYS = {
+  off: 'scanSkipBlankOff',
+  low: 'scanSkipBlankLow',
+  normal: 'scanSkipBlankNormal',
+  high: 'scanSkipBlankHigh'
+} as const satisfies Record<ScanBlankSkip, MessageKey>
 
 const ERROR_KEYS = {
   'scan.unreachable': 'scanErrUnreachable',
@@ -165,7 +187,9 @@ export function ScanDialog(props: ScanDialogProps) {
     format: useId(),
     folder: useId(),
     nameChoice: useId(),
-    nameTemplate: useId()
+    nameTemplate: useId(),
+    skipBlank: useId(),
+    cleanup: useId()
   }
 
   /** Address of the selected device (picked or typed). */
@@ -185,6 +209,7 @@ export function ScanDialog(props: ScanDialogProps) {
   const [choice, setChoice] = useState<ScanChoice>(() => choiceOf(prefs))
   const [target, setTarget] = useState<ScanTarget>(() => resolveTarget(prefs.target, hasDocument))
   const [folderOpts, setFolderOpts] = useState<FolderOptions>(() => folderOptionsOf(prefs))
+  const [cleanup, setCleanup] = useState<ScanCleanup>(() => cleanupOf(prefs))
   /** Selected profile id ('' = none). */
   const [profileId, setProfileId] = useState(() => (prefs.profiles.some((p) => p.id === prefs.profileId) ? prefs.profileId : ''))
   const [profileEdit, setProfileEdit] = useState<ProfileEdit>(null)
@@ -194,7 +219,7 @@ export function ScanDialog(props: ScanDialogProps) {
   /** File names saving would write now (from main), or null while unknown. */
   const [preview, setPreview] = useState<{ names: string[]; more: boolean } | null>(null)
   /** Result of the last save to a folder. */
-  const [saved, setSaved] = useState<{ count: number; folder: string } | null>(null)
+  const [saved, setSaved] = useState<{ count: number; folder: string; note: ScanResultNote | null; open: string | null } | null>(null)
   /** Bumped every 30 s so {date}/{time} in the preview stay current. */
   const [clock, setClock] = useState(0)
   const [phase, setPhase] = useState<Phase>({ kind: 'idle' })
@@ -202,6 +227,8 @@ export function ScanDialog(props: ScanDialogProps) {
   const [pages, setPages] = useState<ScannedPageData[]>([])
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
+  /** Pages that came from the glass (never removed as blank). */
+  const glassPages = useRef(new WeakSet<ScannedPageData>())
 
   const phaseRef = useRef(phase)
   phaseRef.current = phase
@@ -219,7 +246,7 @@ export function ScanDialog(props: ScanDialogProps) {
   const busy = phase.kind !== 'idle'
   const scanning = phase.kind === 'scanning'
   /** The device cannot change while pages are being received or delivered. */
-  const locked = scanning || phase.kind === 'finishing'
+  const locked = scanning || phase.kind === 'finishing' || phase.kind === 'cleaning' || phase.kind === 'review'
 
   const errorText = (code: unknown): string => t(isScanIpcErrorCode(code) ? ERROR_KEYS[code] : 'scanErrBuild')
 
@@ -293,7 +320,7 @@ export function ScanDialog(props: ScanDialogProps) {
    */
   async function connect(address: string, device: DeviceRef): Promise<void> {
     const kind = phaseRef.current.kind
-    if (kind === 'scanning' || kind === 'finishing') return
+    if (kind === 'scanning' || kind === 'finishing' || kind === 'cleaning' || kind === 'review') return
     const gen = ++connectGen.current
     setError(null)
     setNotice(null)
@@ -438,7 +465,7 @@ export function ScanDialog(props: ScanDialogProps) {
   // ---- Profiles ------------------------------------------------------------------
   const profiles = prefs.profiles
   const profile = profiles.find((p) => p.id === profileId) ?? null
-  const state: ScanState = { ...choice, target, ...folderOpts }
+  const state: ScanState = { ...choice, target, ...folderOpts, ...cleanup }
   const modified = !!profile && isProfileModified(profile, state, connected ? caps : null, hasDocument)
   /** The scanner a profile would be pinned to: the connected one. */
   const currentDevice: ScanProfileDevice | null = connected && connectedUrl ? { url: connectedUrl, id: connectedDevice?.id ?? '', label: connectedDevice?.label ?? caps?.makeAndModel ?? '' } : null
@@ -450,6 +477,7 @@ export function ScanDialog(props: ScanDialogProps) {
     setTarget(next.target)
     const fo = folderOptionsOf(next)
     setFolderOpts(fo)
+    setCleanup(cleanupOf(next))
     setCustomName(presetIndex(fo.fileName) < 0)
     setSaved(null)
   }
@@ -595,6 +623,7 @@ export function ScanDialog(props: ScanDialogProps) {
     persist({
       ...used,
       ...folderOpts,
+      ...cleanup,
       deviceUrl: connectedUrl,
       deviceId: connectedDevice?.id ?? '',
       deviceLabel: connectedDevice?.label ?? '',
@@ -610,6 +639,7 @@ export function ScanDialog(props: ScanDialogProps) {
         setPhase({ kind: 'idle' })
         return
       }
+      if (used.source === 'platen') for (const p of res.value.pages) glassPages.current.add(p)
       collected = [...pages, ...res.value.pages]
       setPages(collected)
     } catch {
@@ -622,16 +652,69 @@ export function ScanDialog(props: ScanDialogProps) {
     else await finish(collected)
   }
 
+  /** The note for the result, or null when cleanup has nothing to tell. */
+  function noteText(notes: CleanupNote[]): ScanResultNote | null {
+    if (!notes.length) return null
+    const text = notes.map((n) => ('count' in n ? t(n.key, { count: n.count }) : t(n.key))).join(' · ')
+    return { text, important: notes.some((n) => n.key === 'scanNoteFailed') }
+  }
+
+  /**
+   * Cleans the pages (when a cleanup step is on), lets the user review pages
+   * judged blank, then delivers. A cleanup failure never loses the scan: the
+   * pages are delivered as scanned, with a note.
+   */
   async function finish(list: ScannedPageData[] = pages): Promise<void> {
     if (!list.length) return
     setError(null)
+    setNotice(null)
     setPhase({ kind: 'finishing' })
+    const steps = cleanup
+    persist(steps)
+    if (!cleanupEnabled(steps)) {
+      await deliver(list, null, new Set())
+      return
+    }
+    setPhase({ kind: 'cleaning', done: 0, total: list.length })
+    let result: CleanupResult
+    try {
+      const glass = list.map((p) => glassPages.current.has(p))
+      result = await cleanScanPages(list, glass, steps, cleanScannedPages, (done, total) => {
+        if (mounted.current) setPhase((ph) => (ph.kind === 'cleaning' ? { kind: 'cleaning', done, total } : ph))
+      })
+    } catch (err) {
+      console.error('scan cleanup failed', err)
+      if (!mounted.current) return
+      await deliver(list, null, new Set(), true)
+      return
+    }
+    if (!mounted.current) return
+    if (needsBlankReview(result)) {
+      setPhase({ kind: 'review', list, result, keep: new Set() })
+      return
+    }
+    await deliver(list, result, new Set())
+  }
+
+  /** Puts the pages into the document or the folder; `keep` = pages judged blank that the user keeps. */
+  async function deliver(list: ScannedPageData[], result: CleanupResult | null, keep: ReadonlySet<number>, failed = false): Promise<void> {
+    setPhase({ kind: 'finishing' })
+    let final = list
+    if (result) {
+      try {
+        final = pagesToDeliver(list, result, keep)
+      } catch {
+        final = list
+        failed = true
+      }
+    }
+    const note = noteText(cleanupNotes(summarizeCleanup(failed ? null : result, keep, failed)))
     if (target === 'folder') {
-      await saveToFolder(list)
+      await saveToFolder(final, note)
       return
     }
     try {
-      if (await props.onScanned(list, target)) {
+      if (await props.onScanned(final, target, note ?? undefined)) {
         dialogRef.current?.close()
         return
       }
@@ -639,11 +722,11 @@ export function ScanDialog(props: ScanDialogProps) {
       const code = (err as { code?: unknown } | null)?.code
       setError(errorText(isScanErrorCode(code) ? code : undefined))
     }
-    setPhase({ kind: 'idle' })
+    if (mounted.current) setPhase({ kind: 'idle' })
   }
 
   /** Writes the pages into the folder (main picks free names); on failure the pages are kept. */
-  async function saveToFolder(list: ScannedPageData[]): Promise<void> {
+  async function saveToFolder(list: ScannedPageData[], note: ScanResultNote | null): Promise<void> {
     const opts = folderOpts
     try {
       const files = await scannedPagesToFiles(list, opts.format, jpegToPng)
@@ -653,11 +736,13 @@ export function ScanDialog(props: ScanDialogProps) {
         setError(errorText(res.error))
       } else {
         setPages([])
-        setSaved({ count: res.value.paths.length, folder: res.value.folder })
         const first = res.value.paths[0]
-        if (opts.format === 'pdf' && opts.openAfter && props.onOpenSaved && first) {
+        const openable = opts.format === 'pdf' && opts.openAfter && props.onOpenSaved && first ? first : null
+        setSaved({ count: res.value.paths.length, folder: res.value.folder, note, open: note ? openable : null })
+        // With a cleanup note the dialog stays open so the note is read; the file opens from its button.
+        if (openable && !note && props.onOpenSaved) {
           dialogRef.current?.close()
-          props.onOpenSaved(first)
+          props.onOpenSaved(openable)
           return
         }
       }
@@ -685,18 +770,21 @@ export function ScanDialog(props: ScanDialogProps) {
   }
   const pending = pages.length > 0
   const platen = choice.source === 'platen'
+  const review = phase.kind === 'review' ? phase : null
   const progressText =
-    phase.kind === 'finishing'
-      ? toFolder
-        ? t('scanSaving')
-        : t('scanBuilding')
-      : phase.kind !== 'scanning'
-        ? null
-        : phase.cancelling
-          ? t('scanCancelling')
-          : phase.received > 0
-            ? t('scanReceived', { count: pages.length + phase.received })
-            : t('scanWaiting')
+    phase.kind === 'cleaning'
+      ? t('scanCleaning', { done: Math.min(phase.done + 1, phase.total), total: phase.total })
+      : phase.kind === 'finishing'
+        ? toFolder
+          ? t('scanSaving')
+          : t('scanBuilding')
+        : phase.kind !== 'scanning'
+          ? null
+          : phase.cancelling
+            ? t('scanCancelling')
+            : phase.received > 0
+              ? t('scanReceived', { count: pages.length + phase.received })
+              : t('scanWaiting')
 
   return (
     <dialog
@@ -726,6 +814,7 @@ export function ScanDialog(props: ScanDialogProps) {
           </button>
         </header>
 
+        <div className="scan-body">
         <div className="scan-profile">
           <label htmlFor={ids.profile}>{t('scanProfile')}</label>
           {profileEdit && profileEdit.mode !== 'delete' ? (
@@ -966,6 +1055,43 @@ export function ScanDialog(props: ScanDialogProps) {
               </>
             )}
 
+            <label htmlFor={ids.skipBlank}>{t('scanSkipBlank')}</label>
+            <div className="scan-name">
+              <select
+                id={ids.skipBlank}
+                value={cleanup.skipBlank}
+                onChange={(e) => setCleanup((c) => ({ ...c, skipBlank: e.target.value as ScanBlankSkip }))}
+              >
+                {SCAN_BLANK_SKIP_LEVELS.map((level) => (
+                  <option key={level} value={level}>
+                    {t(SKIP_BLANK_KEYS[level])}
+                  </option>
+                ))}
+              </select>
+              {platen && cleanup.skipBlank !== 'off' && <div className="scan-hint">{t('scanSkipBlankGlass')}</div>}
+            </div>
+
+            <span id={ids.cleanup} className="scan-group-label">
+              {t('scanCleanup')}
+            </span>
+            <div className="scan-name" role="group" aria-labelledby={ids.cleanup}>
+              <div className="scan-checks">
+                <label className="scan-check">
+                  <input type="checkbox" checked={cleanup.deskew} onChange={(e) => setCleanup((c) => ({ ...c, deskew: e.target.checked }))} />
+                  {t('scanDeskew')}
+                </label>
+                <label className="scan-check">
+                  <input
+                    type="checkbox"
+                    checked={cleanup.cropToContent}
+                    onChange={(e) => setCleanup((c) => ({ ...c, cropToContent: e.target.checked }))}
+                  />
+                  {t('scanCropToContent')}
+                </label>
+              </div>
+              <div className="scan-hint">{t('scanCropHint')}</div>
+            </div>
+
             <label htmlFor={ids.target}>{t('scanTarget')}</label>
             <select
               id={ids.target}
@@ -1065,6 +1191,9 @@ export function ScanDialog(props: ScanDialogProps) {
             )}
           </fieldset>
         )}
+        </div>
+
+        <div className="scan-bottom">
 
         {connected && !formatOk && <div className="scan-error">{t('scanErrNoFormat')}</div>}
         {!busy && statusHint && !error && <div className="scan-hint scan-status">{statusHint}</div>}
@@ -1077,12 +1206,32 @@ export function ScanDialog(props: ScanDialogProps) {
 
         {saved && !busy && (
           <div className="scan-review scan-saved" role="status">
-            <span>{t('scanSavedFiles', { count: saved.count, folder: saved.folder })}</span>
-            <button type="button" className="btn" onClick={() => void openFolder(saved.folder)}>
-              {t('scanOpenFolder')}
-            </button>
+            <span>
+              {t('scanSavedFiles', { count: saved.count, folder: saved.folder })}
+              {saved.note && <span className={saved.note.important ? 'scan-note scan-error' : 'scan-note'}>{saved.note.text}</span>}
+            </span>
+            <span className="scan-inline">
+              {saved.open && props.onOpenSaved && (
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={() => {
+                    const path = saved.open as string
+                    dialogRef.current?.close()
+                    props.onOpenSaved?.(path)
+                  }}
+                >
+                  {t('scanOpenFile')}
+                </button>
+              )}
+              <button type="button" className="btn" onClick={() => void openFolder(saved.folder)}>
+                {t('scanOpenFolder')}
+              </button>
+            </span>
           </div>
         )}
+
+        {review && <BlankReview review={review} onToggle={(i) => setPhase({ ...review, keep: toggleKeep(review.keep, i) })} />}
 
         {notice && <div className="scan-hint scan-status">{notice}</div>}
         {error && (
@@ -1093,13 +1242,27 @@ export function ScanDialog(props: ScanDialogProps) {
 
         {progressText && (
           <div className="scan-progress" role="status" aria-live="polite">
-            <progress />
+            {phase.kind === 'cleaning' ? <progress value={phase.done} max={phase.total} /> : <progress />}
             <span>{progressText}</span>
           </div>
         )}
 
+        </div>
+
         <footer className="scan-buttons">
-          {phase.kind === 'scanning' ? (
+          {review ? (
+            <>
+              <button type="button" className="btn" onClick={() => setPhase({ kind: 'idle' })}>
+                {t('scanBack')}
+              </button>
+              <button type="button" className="btn" onClick={() => void deliver(review.list, review.result, new Set(review.result.removedBlank))}>
+                {t('scanBlankKeepAll')}
+              </button>
+              <button type="button" className="btn primary" autoFocus onClick={() => void deliver(review.list, review.result, review.keep)}>
+                {t('scanBlankContinue')}
+              </button>
+            </>
+          ) : phase.kind === 'scanning' ? (
             <button type="button" className="btn" disabled={phase.cancelling} onClick={cancelScan}>
               {t('scanCancel')}
             </button>
@@ -1108,16 +1271,53 @@ export function ScanDialog(props: ScanDialogProps) {
               {saved ? t('close') : t('cancel')}
             </button>
           )}
-          {pending && (
+          {pending && !review && (
             <button type="button" className="btn primary" disabled={busy} onClick={() => void finish()}>
               {t('scanFinish')}
             </button>
           )}
-          <button type="submit" className={pending ? 'btn' : 'btn primary'} disabled={!canScan}>
-            {pending && platen ? t('scanAnother') : t('scanButton')}
-          </button>
+          {!review && (
+            <button type="submit" className={pending ? 'btn' : 'btn primary'} disabled={!canScan}>
+              {pending && platen ? t('scanAnother') : t('scanButton')}
+            </button>
+          )}
         </footer>
       </form>
     </dialog>
+  )
+}
+
+/** Thumbnails of the pages judged blank; a ticked page is kept. */
+function BlankReview(props: { review: Extract<Phase, { kind: 'review' }>; onToggle(index: number): void }) {
+  const { review, onToggle } = props
+  const { t } = useI18n()
+  const removed = review.result.removedBlank
+  const [urls, setUrls] = useState<Map<number, string>>(new Map())
+  useEffect(() => {
+    const map = new Map<number, string>()
+    for (const i of removed) {
+      const page = review.list[i]
+      if (page) map.set(i, URL.createObjectURL(new Blob([page.bytes as Uint8Array<ArrayBuffer>], { type: page.contentType || 'image/jpeg' })))
+    }
+    setUrls(map)
+    return () => map.forEach((u) => URL.revokeObjectURL(u))
+  }, [review.list, removed])
+  return (
+    <div className="scan-review scan-blank-review" role="status">
+      <div>{t('scanBlankReview', { count: removed.length })}</div>
+      <ul className="scan-blank-list">
+        {removed.map((i) => (
+          <li key={i}>
+            <label className={review.keep.has(i) ? 'scan-blank-page kept' : 'scan-blank-page'}>
+              {urls.get(i) ? <img src={urls.get(i)} alt="" /> : <span className="scan-blank-img" />}
+              <span className="scan-check">
+                <input type="checkbox" checked={review.keep.has(i)} onChange={() => onToggle(i)} />
+                {t('scanBlankPage', { page: i + 1 })}
+              </span>
+            </label>
+          </li>
+        ))}
+      </ul>
+    </div>
   )
 }

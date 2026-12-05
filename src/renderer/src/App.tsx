@@ -17,7 +17,7 @@ import { ThumbnailPanel } from './viewer/ThumbnailPanel'
 import { FindBar } from './viewer/FindBar'
 import { SettingsDialog } from './components/SettingsDialog'
 import { PrintDialog } from './print/PrintDialog'
-import { ScanDialog } from './scan/ScanDialog'
+import { ScanDialog, type ScanResultNote } from './scan/ScanDialog'
 import { insertIndex, scanFileName } from './scan/options'
 import { scannedPagesToPdf } from './scan/scanDocument'
 import type { ScannedPageData, ScanTarget } from '../../shared/scan'
@@ -739,12 +739,14 @@ export default function App() {
    * undo step). Resolves false when the user keeps the current document.
    */
   const placeScannedPages = useCallback(
-    async (pages: ScannedPageData[], target: ScanTarget): Promise<boolean> => {
+    async (pages: ScannedPageData[], target: ScanTarget, note?: ScanResultNote): Promise<boolean> => {
       const pdf = await scannedPagesToPdf(pages)
+      // Cleanup outcome (blank pages removed, cleanup failed…) follows the result.
+      const report = (text: string): void => showToast(note?.important ? 'error' : 'info', note ? `${text} · ${note.text}` : text)
       if (target === 'new' || !documentStore.getState().bytes) {
         if (!(await confirmRef.current())) return false
         documentStore.openUnsaved(pdf, scanFileName())
-        showToast('info', t('scanDone', { count: pages.length }))
+        report(t('scanDone', { count: pages.length }))
         return true
       }
       const current = currentPage - 1
@@ -752,7 +754,7 @@ export default function App() {
         const at = insertIndex(target, await getPageCount(bytes), current) ?? 0
         return insertPagesFrom(bytes, pdf, 'all', at)
       })
-      showToast('info', t('scanAdded', { count: pages.length }))
+      report(t('scanAdded', { count: pages.length }))
       return true
     },
     [currentPage, showToast, t]

@@ -166,3 +166,98 @@
   align-self: start;
   padding-top: 6px;
 }
+/* ---- Fits small windows: the body scrolls, messages and buttons stay in view ---- */
+.settings-dialog.scan-dialog {
+  max-height: calc(100vh - 24px);
+  overflow: hidden;
+}
+.scan-dialog .settings-content {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 26px);
+  padding: 0;
+}
+.scan-dialog .settings-header {
+  flex: none;
+  padding: 8px 16px 0;
+}
+.scan-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  /* room for focus outlines at the edges */
+  padding: 2px 16px 4px;
+}
+.scan-bottom {
+  flex: none;
+  padding: 0 16px;
+}
+.scan-bottom:empty {
+  display: none;
+}
+.scan-dialog .scan-buttons {
+  flex: none;
+  padding: 0 16px 16px;
+  margin-top: 12px;
+}
+/* ---- Clean up ---- */
+.scan-fields > .scan-group-label {
+  color: var(--muted);
+  white-space: nowrap;
+  align-self: start;
+  padding-top: 2px;
+}
+.scan-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+.scan-note {
+  display: block;
+  margin-top: 4px;
+}
+.scan-note.scan-error {
+  margin-top: 4px;
+}
+.scan-blank-review {
+  display: grid;
+  gap: 8px;
+}
+.scan-blank-list {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  padding: 0 0 4px;
+  list-style: none;
+  overflow-x: auto;
+}
+.scan-blank-page {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--panel);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.scan-blank-page.kept {
+  border-color: var(--accent);
+}
+.scan-blank-page img,
+.scan-blank-img {
+  display: block;
+  height: 84px;
+  width: auto;
+  max-width: 84px;
+  object-fit: contain;
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--border);
+}
+.scan-blank-img {
+  width: 60px;
+}
+.scan-blank-page .scan-check {
+  font-size: 12px;
+}
