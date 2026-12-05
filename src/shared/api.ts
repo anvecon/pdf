@@ -91,10 +91,18 @@ export interface AnveconApi extends PrintApi, ScanApi, EditApi {
   /** Merges and persists a partial update; resolves to the full new settings. */
   setSettings(partial: Partial<AppSettings>): Promise<AppSettings>
   /**
-   * Tells the main process whether the document has unsaved changes. While it
-   * does, closing the window is routed through `onCloseRequest` instead.
+   * Tells the main process whether any open document (tab) has unsaved
+   * changes. While one does, closing the window is routed through
+   * `onCloseRequest` instead.
    */
   setDocumentDirty(dirty: boolean): void
+  /** Tells the main process the paths of the open documents (for {@link showInFolder}). */
+  setOpenDocuments(paths: string[]): void
+  /**
+   * Shows a file in Explorer. Only the path of an open document that the app itself opened or
+   * saved is accepted; resolves false otherwise or when the file is gone.
+   */
+  showInFolder(path: string): Promise<boolean>
   /**
    * Fires when the user tries to close the window with unsaved changes. The
    * renderer asks the user and calls `closeWindow()` to proceed; doing
@@ -121,6 +129,8 @@ export const IPC = {
   getSettings: 'settings:get',
   setSettings: 'settings:set',
   setDocumentDirty: 'window:document-dirty',
+  setOpenDocuments: 'window:open-documents',
+  showInFolder: 'file:show-in-folder',
   closeRequest: 'window:close-request',
   closeWindow: 'window:close'
 } as const

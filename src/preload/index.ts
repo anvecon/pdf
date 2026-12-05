@@ -35,6 +35,8 @@ const api: AnveconApi = {
   getSettings: () => ipcRenderer.invoke(IPC.getSettings),
   setSettings: (partial) => ipcRenderer.invoke(IPC.setSettings, partial),
   setDocumentDirty: (dirty) => ipcRenderer.send(IPC.setDocumentDirty, dirty === true),
+  setOpenDocuments: (paths) => ipcRenderer.send(IPC.setOpenDocuments, paths),
+  showInFolder: (path) => ipcRenderer.invoke(IPC.showInFolder, path),
   onCloseRequest: (callback) => {
     const listener = (): void => callback()
     ipcRenderer.on(IPC.closeRequest, listener)

@@ -24,8 +24,18 @@ const testInstance = isTestInstance({ argv: process.argv, env: process.env, appN
 let mainWindow: BrowserWindow | null = null
 /** File requested before the renderer asked for it (argv on first launch). */
 let pendingFile: string | null = null
-/** Whether the renderer reports unsaved changes; closing then asks the renderer first. */
+/** Whether the renderer reports unsaved changes in any tab; closing then asks the renderer first. */
 let documentDirty = false
+/** Paths main itself read as a document or wrote (keys: see docKey); "Show in folder" accepts only these. */
+const knownDocuments = new Set<string>()
+/** Paths of the documents open in the renderer's tabs right now (keys: see docKey). */
+let openDocuments = new Set<string>()
+const MAX_OPEN_DOCUMENTS = 1000
+
+/** Comparison key of a document path (Windows paths are case-insensitive). */
+function docKey(path: string): string {
+  return resolve(path).toLowerCase()
+}
 /** Set once the renderer has resolved unsaved changes and asked to close. */
 let closeConfirmed = false
 
@@ -62,6 +72,15 @@ async function openedFile(path: string): Promise<OpenedFile> {
   return { path, bytes: await readPdf(path) }
 }
 
+/** "Show in folder": an absolute .pdf path that is open in a tab and was opened or saved by main. */
+function showablePath(path: unknown): string | null {
+  if (typeof path !== 'string' || !path || path.length > 1024 || !isAbsolute(path) || !isPdfPath(path)) return null
+  // eslint-disable-next-line no-control-regex
+  if (/[\u0000-\u001f\u007f]/.test(path)) return null
+  const key = docKey(path)
+  return knownDocuments.has(key) && openDocuments.has(key) && existsSync(path) ? resolve(path) : null
+}
+
 /**
  * Reads a file that becomes an open document (dialog, drag & drop, Open with,
  * second instance) and remembers its folder: the next Open dialog starts in
@@ -69,6 +88,7 @@ async function openedFile(path: string): Promise<OpenedFile> {
  */
 async function openDocumentFile(path: string): Promise<OpenedFile> {
   const file = await openedFile(path)
+  knownDocuments.add(docKey(file.path))
   await rememberFileFolder(file.path)
   return file
 }
@@ -83,6 +103,7 @@ async function writePdf(path: string, bytes: Uint8Array): Promise<SaveResult> {
     const tmp = `${path}.${process.pid}.tmp`
     await writeFile(tmp, bytes)
     await rename(tmp, path)
+    knownDocuments.add(docKey(path))
     return { ok: true, path }
   } catch (err) {
     return { ok: false, error: err instanceof Error ? err.message : String(err) }
@@ -245,6 +266,22 @@ function registerIpc(): void {
 
   ipcMain.on(IPC.setDocumentDirty, (event, dirty: unknown) => {
     if (event.sender === mainWindow?.webContents) documentDirty = dirty === true
+  })
+  ipcMain.on(IPC.setOpenDocuments, (event, paths: unknown) => {
+    if (event.sender !== mainWindow?.webContents || !Array.isArray(paths)) return
+    openDocuments = new Set(
+      paths
+        .slice(0, MAX_OPEN_DOCUMENTS)
+        .filter((p): p is string => typeof p === 'string' && p.length > 0 && p.length <= 1024 && isAbsolute(p))
+        .map(docKey)
+    )
+  })
+  ipcMain.handle(IPC.showInFolder, (event, path: unknown): boolean => {
+    if (event.sender !== mainWindow?.webContents) return false
+    const target = showablePath(path)
+    if (!target) return false
+    shell.showItemInFolder(target)
+    return true
   })
   ipcMain.on(IPC.closeWindow, (event) => {
     if (!mainWindow || event.sender !== mainWindow.webContents) return
