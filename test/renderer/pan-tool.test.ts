@@ -1,6 +1,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
+  ANNOTATE_TOOLS,
+  annotateEndsEditing,
   choosingEndsEditing,
   effectiveTool,
   initialToolState,
@@ -59,7 +61,37 @@ test('choosing a tool ends crop and stamp picking, not a pending placement', () 
 
 test('reset goes back to the default tool and drops a held Space', () => {
   const s = run(initialToolState('select'), { type: 'choose', tool: 'hand' }, { type: 'spaceDown' })
-  assert.deepEqual(run(s, { type: 'reset', tool: 'select' }), { base: 'select', space: false })
+  assert.deepEqual(run(s, { type: 'reset', tool: 'select' }), { base: 'select', space: false, annotate: null })
+  // Reset also puts a markup tool away.
+  assert.equal(run(s, { type: 'annotate', tool: 'arrow' }, { type: 'reset', tool: 'select' }).annotate, null)
+})
+
+test('markup tools sit on top of the base tool and end with select / hand / Esc', () => {
+  const hand = initialToolState('hand')
+  const pen = run(hand, { type: 'annotate', tool: 'ink' })
+  assert.equal(effectiveTool(pen, null), 'annotate')
+  assert.equal(pen.base, 'hand', 'the base tool is kept underneath')
+  // Another markup tool replaces it; picking the same one is a no-op.
+  assert.equal(run(pen, { type: 'annotate', tool: 'arrow' }).annotate, 'arrow')
+  assert.equal(run(pen, { type: 'annotate', tool: 'ink' }), pen)
+  // Esc / Done: back to the base tool.
+  const ended = run(pen, { type: 'endAnnotate' })
+  assert.equal(effectiveTool(ended, null), 'hand')
+  assert.equal(run(ended, { type: 'endAnnotate' }), ended)
+  // Choosing select or hand (even the current base tool) ends the markup tool.
+  assert.equal(effectiveTool(run(pen, { type: 'choose', tool: 'hand' }), null), 'hand')
+  assert.equal(run(pen, { type: 'choose', tool: 'select' }).annotate, null)
+  // The hand button while drawing switches to the hand.
+  const toggled = run(run(initialToolState('select'), { type: 'annotate', tool: 'rectangle' }), { type: 'toggleHand' })
+  assert.deepEqual([toggled.base, toggled.annotate], ['hand', null])
+  // Space pans over a markup tool; an editing tool (pending placement) wins over it.
+  assert.equal(effectiveTool(run(pen, { type: 'spaceDown' }), null), 'hand')
+  assert.equal(effectiveTool(pen, 'place'), 'edit')
+  assert.equal(effectiveTool(run(pen, { type: 'spaceDown', }, { type: 'spaceUp' }), null), 'annotate')
+  // Picking a markup tool ends crop and stamp picking like select / hand do.
+  assert.equal(annotateEndsEditing('crop'), true)
+  assert.equal(annotateEndsEditing('place'), false)
+  assert.deepEqual([...ANNOTATE_TOOLS], ['highlight', 'rectangle', 'ellipse', 'arrow', 'line', 'ink'])
 })
 
 test('panScroll: content follows the pointer 1:1, both axes, clamped', () => {

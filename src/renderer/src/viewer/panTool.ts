@@ -1,6 +1,7 @@
 /**
- * Pure logic of the hand (pan) tool: tool state and the mapping from pointer
- * movement to scroll position. No DOM; see PdfViewer.tsx and App.tsx.
+ * Pure logic of the viewer tools: tool state (select, hand, annotate) and the
+ * mapping from pointer movement to scroll position. No DOM; see PdfViewer.tsx
+ * and App.tsx.
  *
  * Tools:
  *   - `select` (V): a left drag selects text, a click selects the page.
@@ -12,6 +13,11 @@
  *     comes back when they end. Choosing select or hand ends crop and stamp
  *     picking (modes without pending content), but never a pending image
  *     placement, which must be applied or cancelled explicitly.
+ *   - An annotate tool (highlight, rectangle, ellipse, arrow, line, pen) draws
+ *     with the left button. It sits on top of the base tool and stays active
+ *     after each drawing until Esc, V/H, or a base tool is chosen; then the base
+ *     tool is back. Starting crop, stamp picking or an image placement ends it.
+ *     A pending placement still owns the pointer first (editing beats annotate).
  *   - The middle button always pans, in any tool.
  */
 
@@ -19,6 +25,10 @@ import { VIEWER_TOOLS, type ViewerTool } from '../../../shared/settings'
 
 export const BASE_TOOLS = VIEWER_TOOLS
 export type BaseTool = ViewerTool
+
+/** Markup tools; each draws one kind of PDF annotation. */
+export const ANNOTATE_TOOLS = ['highlight', 'rectangle', 'ellipse', 'arrow', 'line', 'ink'] as const
+export type AnnotateTool = (typeof ANNOTATE_TOOLS)[number]
 
 /** Editing tool that currently owns the pointer, if any. */
 export type EditingTool = 'crop' | 'place' | 'pick'
@@ -28,6 +38,8 @@ export interface ToolState {
   readonly base: BaseTool
   /** Space is held: temporary hand. */
   readonly space: boolean
+  /** Active markup tool on top of the base tool, if any. */
+  readonly annotate: AnnotateTool | null
 }
 
 export type ToolAction =
@@ -35,33 +47,48 @@ export type ToolAction =
   | { type: 'toggleHand' }
   | { type: 'spaceDown' }
   | { type: 'spaceUp' }
+  /** Picks a markup tool (it replaces another markup tool). */
+  | { type: 'annotate'; tool: AnnotateTool }
+  /** Ends the markup tool (Esc, Done, another editing tool started). */
+  | { type: 'endAnnotate' }
   /** Back to the default tool (app start, a file is opened). */
   | { type: 'reset'; tool: BaseTool }
 
 export function initialToolState(base: BaseTool): ToolState {
-  return { base, space: false }
+  return { base, space: false, annotate: null }
 }
 
 export function toolReducer(state: ToolState, action: ToolAction): ToolState {
   switch (action.type) {
     case 'choose':
-      return state.base === action.tool ? state : { ...state, base: action.tool }
+      // Choosing select or hand also puts the markup tool away.
+      return state.base === action.tool && !state.annotate ? state : { ...state, base: action.tool, annotate: null }
     case 'toggleHand':
-      return { ...state, base: state.base === 'hand' ? 'select' : 'hand' }
+      return { ...state, base: state.base === 'hand' && !state.annotate ? 'select' : 'hand', annotate: null }
     case 'spaceDown':
       return state.space ? state : { ...state, space: true }
     case 'spaceUp':
       return state.space ? { ...state, space: false } : state
+    case 'annotate':
+      return state.annotate === action.tool ? state : { ...state, annotate: action.tool }
+    case 'endAnnotate':
+      return state.annotate ? { ...state, annotate: null } : state
     case 'reset':
-      return { base: action.tool, space: false }
+      return { base: action.tool, space: false, annotate: null }
   }
 }
 
-/** What a left drag does now: pan, select text, or belong to the editing tool. */
-export function effectiveTool(state: ToolState, editing: EditingTool | null): BaseTool | 'edit' {
+/** What a left drag does now: pan, select text, draw a markup, or belong to the editing tool. */
+export function effectiveTool(state: ToolState, editing: EditingTool | null): BaseTool | 'edit' | 'annotate' {
   if (state.space) return 'hand'
   if (editing) return 'edit'
+  if (state.annotate) return 'annotate'
   return state.base
+}
+
+/** Whether choosing a markup tool ends the active editing tool (same rule as choosing select or hand). */
+export function annotateEndsEditing(editing: EditingTool | null): boolean {
+  return choosingEndsEditing(editing)
 }
 
 /** Whether choosing select or hand ends the active editing tool (crop and stamp picking do, a pending placement does not). */
