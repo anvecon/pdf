@@ -1,0 +1,45 @@
+# AGENTS.md — ANVECON PDF
+
+Instructions for any AI coding agent (and human contributor) working in this repository.
+
+ANVECON PDF is a desktop PDF viewer and editor: view, find, select pages, rotate, delete/insert/reorder pages, crop, paste images, place signatures and stamps. In-place editing of existing text is out of scope.
+
+## Commands
+
+```bash
+npm install          # npm 11 blocks dependency install scripts; see "Dependencies"
+npm run dev          # electron-vite dev with hot reload
+npm run typecheck    # node + web + test tsconfigs
+npm test             # node:test via tsx, tests in test/**/*.test.ts
+npm run build        # production build into out/
+npm start            # preview the built app
+npm run sample       # regenerate samples/sample.pdf
+npm run dist:win     # NSIS installer into release/ (needs build/icon.ico for a real release)
+```
+
+Before every commit: `npm run typecheck`, `npm test` and `npm run build` must pass.
+
+## Layout
+
+| Path | What |
+|---|---|
+| `src/main/` | Electron main process: window, single-instance lock, file IPC, settings store |
+| `src/preload/` | Typed bridge exposed as `window.api` (contextIsolation, sandbox) |
+| `src/shared/` | Types shared by main and renderer (IPC API, settings) |
+| `src/renderer/src/viewer/` | PDF.js viewer: pages, thumbnails, layout, find |
+| `src/renderer/src/state/` | Document store (bytes, dirty, history) and UI state |
+| `src/renderer/src/i18n/` | Built-in i18n; see its README |
+| `src/core/pdf-edit/` | Pure editing core on pdf-lib; see its README |
+| `test/` | Unit tests; `test/fixtures/` generated fixtures; `test/.out/` ignored outputs |
+| `resources/fonts/` | Bundled fonts (Noto Sans, OFL) |
+| `samples/` | Generated sample PDFs only |
+
+## Rules
+
+- **Editing core stays pure.** `src/core/pdf-edit/` takes `Uint8Array` and returns new bytes. No DOM, no Node, no React, and it never mutates its input. The renderer keeps undo history as byte snapshots. Coordinates are visual: top-left origin, after `/Rotate` and CropBox, in PDF points.
+- **Security.** Keep `contextIsolation: true`, `nodeIntegration: false` and `sandbox: true`. New privileged features go through a narrow, typed preload API. Validate paths in main.
+- **i18n.** No hardcoded user-visible strings. Add every new key to `locales/tr.ts` (source) and to **all** other locales. The type check enforces this. The main process returns error codes; the renderer translates them.
+- **Dependencies.** Only MIT, Apache-2.0, BSD or ISC (fonts: OFL). No GPL or AGPL code or packages. npm 11 blocks install scripts by default (`allowScripts` in package.json). Approve only a specific package that really needs its script, pinned; never `--all`.
+- **No real documents in the repo.** Generate samples and fixtures. Never commit invoices, scans or personal data.
+- **Running the app while testing.** The app holds a single-instance lock and writes `settings.json` to userData. To avoid touching the user's own window or settings, copy `out/` to a temp folder with a different `productName`, run `node_modules/electron/dist/electron.exe <copy> samples/sample.pdf`, and stop only the processes you started.
+- **Commits.** Small and focused, English messages. Stage explicit paths, because several agents may work in the tree at once.
