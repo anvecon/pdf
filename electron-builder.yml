@@ -1,0 +1,33 @@
+appId: com.anvecon.pdf
+productName: ANVECON PDF
+copyright: Copyright © 2026 ANVECON
+directories:
+  output: release
+  buildResources: build
+files:
+  - out/**/*
+  - package.json
+  - "!**/*.map"
+asarUnpack: []
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+  # icon: build/icon.ico   # add a 256x256 .ico here before the first real build
+  executableName: ANVECON PDF
+fileAssociations:
+  - ext: pdf
+    name: PDF Document
+    description: PDF Belgesi
+    mimeType: application/pdf
+    role: Editor
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: ANVECON PDF
+  artifactName: ANVECON-PDF-Setup-${version}.${ext}
+npmRebuild: false

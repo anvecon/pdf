@@ -1,0 +1,205 @@
+import { app, BrowserWindow, dialog, ipcMain, Menu, shell } from 'electron'
+import { readFile, stat, writeFile, rename } from 'node:fs/promises'
+import { existsSync } from 'node:fs'
+import { basename, extname, join, resolve } from 'node:path'
+import { IPC, type OpenedFile, type SaveResult } from '../shared/api'
+
+const isDev = !app.isPackaged
+let mainWindow: BrowserWindow | null = null
+/** File requested before the renderer asked for it (argv on first launch). */
+let pendingFile: string | null = null
+
+const MAX_FILE_BYTES = 1024 * 1024 * 1024 // 1 GiB safety limit
+
+function isPdfPath(p: string): boolean {
+  return extname(p).toLowerCase() === '.pdf'
+}
+
+/** Picks the first existing .pdf path from a command line. */
+function pdfFromArgv(argv: string[]): string | null {
+  // Skip the executable (and the app path in dev: `electron .`)
+  for (const arg of argv.slice(1)) {
+    if (!arg || arg.startsWith('-')) continue
+    if (!isPdfPath(arg)) continue
+    const full = resolve(arg)
+    if (existsSync(full)) return full
+  }
+  return null
+}
+
+async function readPdf(path: string): Promise<Uint8Array> {
+  if (typeof path !== 'string' || !isPdfPath(path)) {
+    throw new Error('Yalnızca .pdf dosyaları açılabilir.')
+  }
+  const info = await stat(path)
+  if (!info.isFile()) throw new Error('Geçerli bir dosya değil.')
+  if (info.size > MAX_FILE_BYTES) throw new Error('Dosya çok büyük.')
+  const buf = await readFile(path)
+  return new Uint8Array(buf.buffer, buf.byteOffset, buf.byteLength)
+}
+
+async function openedFile(path: string): Promise<OpenedFile> {
+  return { path, bytes: await readPdf(path) }
+}
+
+/** Writes via a temp file + rename so a failed write never truncates the original. */
+async function writePdf(path: string, bytes: Uint8Array): Promise<SaveResult> {
+  try {
+    if (typeof path !== 'string' || !isPdfPath(path)) {
+      return { ok: false, error: 'Yalnızca .pdf uzantısıyla kaydedilebilir.' }
+    }
+    if (!(bytes instanceof Uint8Array)) return { ok: false, error: 'Geçersiz veri.' }
+    const tmp = `${path}.${process.pid}.tmp`
+    await writeFile(tmp, bytes)
+    await rename(tmp, path)
+    return { ok: true, path }
+  } catch (err) {
+    return { ok: false, error: err instanceof Error ? err.message : String(err) }
+  }
+}
+
+function sendOpenFile(path: string): void {
+  if (!mainWindow) {
+    pendingFile = path
+    return
+  }
+  openedFile(path)
+    .then((file) => mainWindow?.webContents.send(IPC.openFile, file))
+    .catch((err) => dialog.showErrorBox('ANVECON PDF', `${basename(path)}: ${String(err)}`))
+}
+
+function focusWindow(): void {
+  if (!mainWindow) return
+  if (mainWindow.isMinimized()) mainWindow.restore()
+  mainWindow.show()
+  mainWindow.focus()
+}
+
+function createWindow(): void {
+  mainWindow = new BrowserWindow({
+    width: 1280,
+    height: 860,
+    minWidth: 720,
+    minHeight: 480,
+    show: false,
+    title: 'ANVECON PDF',
+    backgroundColor: '#eef0f4',
+    autoHideMenuBar: true,
+    webPreferences: {
+      preload: join(__dirname, '../preload/index.js'),
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true,
+      webSecurity: true,
+      spellcheck: false
+    }
+  })
+
+  mainWindow.once('ready-to-show', () => mainWindow?.show())
+  mainWindow.on('closed', () => {
+    mainWindow = null
+  })
+
+  const wc = mainWindow.webContents
+
+  // Never navigate away from the app (e.g. a PDF dropped outside the drop zone).
+  wc.on('will-navigate', (event, url) => {
+    if (url !== wc.getURL()) event.preventDefault()
+  })
+  // External links open in the default browser; no new Electron windows.
+  wc.setWindowOpenHandler(({ url }) => {
+    if (/^https?:\/\//i.test(url)) void shell.openExternal(url)
+    return { action: 'deny' }
+  })
+  wc.session.setPermissionRequestHandler((_wc, _permission, callback) => callback(false))
+
+  if (isDev) {
+    // Mirror renderer console into the main-process console during development.
+    wc.on('console-message', (details) => {
+      console.log(`[renderer:${details.level}] ${details.message}`)
+    })
+    wc.on('before-input-event', (_event, input) => {
+      if (input.type === 'keyDown' && input.key === 'F12') wc.toggleDevTools()
+    })
+  }
+
+  if (isDev && process.env['ELECTRON_RENDERER_URL']) {
+    void mainWindow.loadURL(process.env['ELECTRON_RENDERER_URL'])
+  } else {
+    void mainWindow.loadFile(join(__dirname, '../renderer/index.html'))
+  }
+}
+
+function registerIpc(): void {
+  ipcMain.handle(IPC.openFileDialog, async (): Promise<OpenedFile | null> => {
+    const result = await dialog.showOpenDialog(mainWindow!, {
+      title: 'PDF Aç',
+      properties: ['openFile'],
+      filters: [{ name: 'PDF', extensions: ['pdf'] }]
+    })
+    if (result.canceled || result.filePaths.length === 0) return null
+    return openedFile(result.filePaths[0])
+  })
+
+  ipcMain.handle(IPC.readFile, (_e, path: string) => readPdf(path))
+
+  ipcMain.handle(IPC.saveFile, (_e, path: string, bytes: Uint8Array) => writePdf(path, bytes))
+
+  ipcMain.handle(
+    IPC.saveAsDialog,
+    async (_e, defaultName: string, bytes: Uint8Array): Promise<SaveResult> => {
+      let name = typeof defaultName === 'string' && defaultName ? basename(defaultName) : 'belge.pdf'
+      if (!isPdfPath(name)) name += '.pdf'
+      const result = await dialog.showSaveDialog(mainWindow!, {
+        title: 'Farklı Kaydet',
+        defaultPath: name,
+        filters: [{ name: 'PDF', extensions: ['pdf'] }]
+      })
+      if (result.canceled || !result.filePath) return { ok: false }
+      let target = result.filePath
+      if (!isPdfPath(target)) target += '.pdf'
+      return writePdf(target, bytes)
+    }
+  )
+
+  ipcMain.handle(IPC.getInitialFile, async (): Promise<OpenedFile | null> => {
+    const path = pendingFile
+    pendingFile = null
+    if (!path) return null
+    try {
+      return await openedFile(path)
+    } catch (err) {
+      dialog.showErrorBox('ANVECON PDF', `${basename(path)}: ${String(err)}`)
+      return null
+    }
+  })
+}
+
+// ---- Single instance ------------------------------------------------------
+
+if (!app.requestSingleInstanceLock()) {
+  app.quit()
+} else {
+  pendingFile = pdfFromArgv(process.argv)
+
+  app.on('second-instance', (_event, argv) => {
+    const file = pdfFromArgv(argv)
+    focusWindow()
+    if (file) sendOpenFile(file)
+  })
+
+  app.whenReady().then(() => {
+    app.setAppUserModelId('com.anvecon.pdf')
+    Menu.setApplicationMenu(null)
+    registerIpc()
+    createWindow()
+
+    app.on('activate', () => {
+      if (BrowserWindow.getAllWindows().length === 0) createWindow()
+    })
+  })
+
+  app.on('window-all-closed', () => {
+    if (process.platform !== 'darwin') app.quit()
+  })
+}
