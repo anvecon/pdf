@@ -8,8 +8,10 @@
 import type { ScannerCapabilities } from '../../../core/scan/types'
 import {
   DEFAULT_SCAN_FILE_NAME,
+  DEFAULT_SCAN_PREFS,
   MAX_SCAN_PROFILES,
   cleanProfileName,
+  type ScanCleanup,
   type ScanDestination,
   type ScanOptionValues,
   type ScanProfile,
@@ -18,10 +20,25 @@ import {
 import { effectiveTemplate } from './fileName'
 import { reconcileChoice, resolveTarget, type ScanChoice } from './options'
 
-/** What the dialog shows: options plus destination. */
-export type ScanState = ScanOptionValues & ScanDestination
+/**
+ * What the dialog shows: options, destination and image cleanup. Cleanup
+ * fields that are missing count as off (the dialog may not carry them).
+ */
+export type ScanState = ScanOptionValues & ScanDestination & Partial<ScanCleanup>
 
-export function stateOf(src: ScanState): ScanState {
+/** The cleanup settings of a state, missing fields filled with the defaults (off). */
+export function cleanupOf(src: Partial<ScanCleanup>): ScanCleanup {
+  return {
+    skipBlank: src.skipBlank ?? DEFAULT_SCAN_PREFS.skipBlank,
+    deskew: src.deskew ?? DEFAULT_SCAN_PREFS.deskew,
+    cropToContent: src.cropToContent ?? DEFAULT_SCAN_PREFS.cropToContent
+  }
+}
+
+const sameCleanup = (a: ScanCleanup, b: ScanCleanup): boolean =>
+  a.skipBlank === b.skipBlank && a.deskew === b.deskew && a.cropToContent === b.cropToContent
+
+export function stateOf(src: ScanState): ScanState & ScanCleanup {
   return {
     source: src.source,
     colorMode: src.colorMode,
@@ -33,7 +50,8 @@ export function stateOf(src: ScanState): ScanState {
     format: src.format,
     folder: src.folder,
     fileName: src.fileName,
-    openAfter: src.openAfter
+    openAfter: src.openAfter,
+    ...cleanupOf(src)
   }
 }
 
@@ -53,7 +71,7 @@ export function choiceOf(src: ScanOptionValues): ScanChoice {
  * capabilities (unchanged when not connected), the target made valid for
  * whether a document is open.
  */
-export function applyProfile(profile: ScanProfile, caps: ScannerCapabilities | null, hasDocument: boolean): ScanState {
+export function applyProfile(profile: ScanProfile, caps: ScannerCapabilities | null, hasDocument: boolean): ScanState & ScanCleanup {
   const state = stateOf(profile)
   const choice = caps ? (reconcileChoice(caps, choiceOf(state)) ?? choiceOf(state)) : choiceOf(state)
   return { ...state, ...choice, target: resolveTarget(state.target, hasDocument) }
@@ -70,10 +88,12 @@ const sameChoice = (a: ScanChoice, b: ScanChoice): boolean =>
 /**
  * Does the dialog state differ from the profile? Folder, format and name only
  * count for the folder target, "open after saving" only for PDF to a folder.
+ * Cleanup settings always count.
  */
 export function isProfileModified(profile: ScanProfile, state: ScanState, caps: ScannerCapabilities | null, hasDocument: boolean): boolean {
   const want = applyProfile(profile, caps, hasDocument)
   if (!sameChoice(choiceOf(want), choiceOf(state)) || want.target !== state.target) return true
+  if (!sameCleanup(cleanupOf(want), cleanupOf(state))) return true
   if (want.target !== 'folder') return false
   if (want.format !== state.format || want.folder !== state.folder) return true
   if (effectiveTemplate(want.fileName) !== effectiveTemplate(state.fileName)) return true

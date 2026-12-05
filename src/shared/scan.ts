@@ -309,6 +309,22 @@ export interface ScanDestination {
   openAfter: boolean
 }
 
+/**
+ * Blank page skipping: off, or how readily a page counts as blank
+ * ('low' = only nearly empty pages, 'high' = also pages with a few stray marks).
+ */
+export const SCAN_BLANK_SKIP_LEVELS = ['off', 'low', 'normal', 'high'] as const
+export type ScanBlankSkip = (typeof SCAN_BLANK_SKIP_LEVELS)[number]
+
+/** Image cleanup of scanned JPEG pages in the renderer (all off by default: pages stay as the scanner sent them). */
+export interface ScanCleanup {
+  skipBlank: ScanBlankSkip
+  /** Straighten slightly rotated document pages. */
+  deskew: boolean
+  /** Crop the page to its content (a receipt or card on the glass). */
+  cropToContent: boolean
+}
+
 /** A scanner a profile is pinned to. */
 export interface ScanProfileDevice {
   url: string
@@ -318,7 +334,7 @@ export interface ScanProfileDevice {
 }
 
 /** A named preset of the scan dialog. */
-export interface ScanProfile extends ScanOptionValues, ScanDestination {
+export interface ScanProfile extends ScanOptionValues, ScanDestination, ScanCleanup {
   /** Stable id, see {@link isScanProfileId}. */
   id: string
   name: string
@@ -327,7 +343,7 @@ export interface ScanProfile extends ScanOptionValues, ScanDestination {
 }
 
 /** Scan dialog options remembered between sessions. */
-export interface ScanPrefs extends ScanOptionValues, ScanDestination {
+export interface ScanPrefs extends ScanOptionValues, ScanDestination, ScanCleanup {
   /** Last device address ('' = none yet). */
   deviceUrl: string
   /**
@@ -370,6 +386,9 @@ export const DEFAULT_SCAN_PREFS: Readonly<ScanPrefs> = Object.freeze({
   folder: '',
   fileName: '',
   openAfter: false,
+  skipBlank: 'off',
+  deskew: false,
+  cropToContent: false,
   profiles: Object.freeze([]) as unknown as ScanProfile[],
   profileId: '',
   profilesSeeded: false
@@ -401,8 +420,8 @@ export function cleanScanTemplate(input: unknown): string | null {
 }
 
 /** Valid scan option fields of `src` (shared by prefs and profiles). */
-function sanitizeOptionFields(src: Record<string, unknown>): Partial<ScanOptionValues & ScanDestination> {
-  const out: Partial<ScanOptionValues & ScanDestination> = {}
+function sanitizeOptionFields(src: Record<string, unknown>): Partial<ScanOptionValues & ScanDestination & ScanCleanup> {
+  const out: Partial<ScanOptionValues & ScanDestination & ScanCleanup> = {}
   if (oneOf(SCAN_SOURCES, src.source)) out.source = src.source
   if (typeof src.colorMode === 'string' && TOKEN_RE.test(src.colorMode)) out.colorMode = src.colorMode
   if (Number.isInteger(src.resolution) && (src.resolution as number) >= 1 && (src.resolution as number) <= 19200) out.resolution = src.resolution as number
@@ -418,6 +437,9 @@ function sanitizeOptionFields(src: Record<string, unknown>): Partial<ScanOptionV
   const fileName = cleanScanTemplate(src.fileName)
   if (fileName !== null) out.fileName = fileName
   if (typeof src.openAfter === 'boolean') out.openAfter = src.openAfter
+  if (oneOf(SCAN_BLANK_SKIP_LEVELS, src.skipBlank)) out.skipBlank = src.skipBlank
+  if (typeof src.deskew === 'boolean') out.deskew = src.deskew
+  if (typeof src.cropToContent === 'boolean') out.cropToContent = src.cropToContent
   return out
 }
 
@@ -455,6 +477,9 @@ export function sanitizeScanProfile(input: unknown): ScanProfile | null {
     folder: d.folder,
     fileName: d.fileName,
     openAfter: d.openAfter,
+    skipBlank: d.skipBlank,
+    deskew: d.deskew,
+    cropToContent: d.cropToContent,
     ...sanitizeOptionFields(src),
     device: sanitizeProfileDevice(src.device)
   }
