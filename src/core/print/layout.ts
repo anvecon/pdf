@@ -93,7 +93,8 @@ export function planSheet(page: Size, paper: Size, opts: LayoutOptions): SheetPl
   }
   const w = page.width * scale;
   const h = page.height * scale;
-  const eps = 1e-6;
+  // Tolerance for rounded paper sizes (595.28 vs 595.2756 pt for A4): 0.5 pt is about 0.2 mm.
+  const eps = 0.5;
   return {
     width,
     height,

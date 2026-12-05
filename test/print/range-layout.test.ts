@@ -102,3 +102,8 @@ test('placementMatrix honours /Rotate and CropBox origin', () => {
     assert.ok(det > 0, `rotation ${r}: matrix must not mirror`);
   }
 });
+
+test('planSheet: rounded A4 (595.28 x 841.89) at 100 % is not reported as clipped', () => {
+  assert.equal(planSheet({ width: 595.28, height: 841.89 }, A4, { scaleMode: 'actual', orientation: 'auto' }).clipped, false);
+  assert.equal(planSheet({ width: 612, height: 792 }, A4, { scaleMode: 'actual', orientation: 'auto' }).clipped, true);
+});

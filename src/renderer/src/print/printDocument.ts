@@ -3,7 +3,7 @@
  * hand it to the main process. Encrypted documents (which pdf-lib cannot
  * rewrite) are printed as they are, with page ranges, as a fallback.
  */
-import { PAPER_SIZES, type PrintOrientation, type PrintScaleMode } from '@core/print'
+import { PAPER_SIZES, type PrintOrientation, type PrintScaleMode } from '@core/print/layout'
 import type { DuplexMode, PaperId, PrintApi, PrintJobRequest, PrintResult } from '../../../shared/print'
 import { ComposeError, composeInWorker } from './composeClient'
 

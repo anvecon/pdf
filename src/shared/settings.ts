@@ -6,6 +6,8 @@
  * invalid values in the settings file are dropped and fall back to defaults.
  */
 
+import { DEFAULT_PRINT_SETTINGS, sanitizePrintSettings, type PrintSettings } from './print'
+
 export interface AppSettings {
   /** UI language: 'system' (follow the OS) or a supported locale code such as 'de' or 'pt-BR'. */
   language: string
@@ -13,6 +15,8 @@ export interface AppSettings {
   pageLayout: PageLayoutSetting
   /** Two-page layout: show page 1 alone, like a book cover. */
   coverPage: boolean
+  /** Last used print dialog options. */
+  print: PrintSettings
 }
 
 export const PAGE_LAYOUTS = ['single', 'two', 'four'] as const
@@ -21,7 +25,8 @@ export type PageLayoutSetting = (typeof PAGE_LAYOUTS)[number]
 export const DEFAULT_SETTINGS: Readonly<AppSettings> = Object.freeze({
   language: 'system',
   pageLayout: 'single',
-  coverPage: false
+  coverPage: false,
+  print: DEFAULT_PRINT_SETTINGS
 })
 
 /** BCP 47-ish tag ('de', 'pt-BR', 'zh-CN') or 'system'. */
@@ -42,5 +47,6 @@ export function sanitizeSettings(input: unknown): Partial<AppSettings> {
     out.pageLayout = src.pageLayout as PageLayoutSetting
   }
   if (typeof src.coverPage === 'boolean') out.coverPage = src.coverPage
+  if (src.print && typeof src.print === 'object') out.print = { ...DEFAULT_PRINT_SETTINGS, ...sanitizePrintSettings(src.print) }
   return out
 }

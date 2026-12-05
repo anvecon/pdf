@@ -1,5 +1,5 @@
 /** Runs `composePrintPdf` in a Web Worker with progress and cancellation. */
-import type { ComposeOptions, ComposeResult, SheetInfo } from '@core/print'
+import type { ComposeOptions, ComposeResult, SheetInfo } from '@core/print/compose'
 
 export interface ComposeRequest {
   bytes: Uint8Array

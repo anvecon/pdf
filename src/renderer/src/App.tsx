@@ -13,6 +13,7 @@ import { PdfViewer, type PdfViewerHandle } from './viewer/PdfViewer'
 import { ThumbnailPanel } from './viewer/ThumbnailPanel'
 import { FindBar } from './viewer/FindBar'
 import { SettingsDialog } from './components/SettingsDialog'
+import { PrintDialog } from './print/PrintDialog'
 import { usePdfDocument } from './viewer/usePdfDocument'
 import { findInDocument, type FindMatch } from './viewer/find'
 import { clampScale, nextZoom, type LayoutOptions, type PageLayoutMode } from './viewer/layout'
@@ -47,6 +48,7 @@ export default function App() {
   const [dragOver, setDragOver] = useState(false)
   const [toast, setToast] = useState<Toast>(null)
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const [printOpen, setPrintOpen] = useState(false)
   /** Resolves the open "unsaved changes" question; null when no question is shown. */
   const [unsavedPrompt, setUnsavedPrompt] = useState<{ answer(choice: UnsavedChoice): void } | null>(null)
 
@@ -351,6 +353,9 @@ export default function App() {
         } else if (k === 'f') {
           e.preventDefault()
           if (doc) openFind()
+        } else if (k === 'p') {
+          e.preventDefault()
+          if (doc) setPrintOpen(true)
         }
         return
       }
@@ -422,6 +427,7 @@ export default function App() {
         onOpen={openFile}
         onSave={save}
         onSaveAs={saveAs}
+        onPrint={() => setPrintOpen(true)}
         onGoToPage={goToPage}
         onZoomIn={() => zoom(1)}
         onZoomOut={() => zoom(-1)}
@@ -527,6 +533,22 @@ export default function App() {
         </div>
       )}
       {settingsOpen && <SettingsDialog onClose={() => setSettingsOpen(false)} />}
+      {printOpen && doc && docState.bytes && (
+        <PrintDialog
+          bytes={docState.bytes}
+          pageCount={pageCount}
+          currentPage={currentPage - 1}
+          selectedPages={selection.pages}
+          pdf={doc}
+          api={window.api}
+          initialSettings={settings.print}
+          onPrinted={(print, printer) => {
+            settingsStore.update({ print })
+            showToast('info', t('printSent', { printer: printer.displayName }))
+          }}
+          onClose={() => setPrintOpen(false)}
+        />
+      )}
       {unsavedPrompt && <UnsavedChangesDialog name={docState.name || t('untitled')} onChoose={unsavedPrompt.answer} />}
     </div>
   )

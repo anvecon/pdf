@@ -1,11 +1,12 @@
 /* ---- Print dialog (extends .settings-dialog) ---------------------------------------- */
-.print-dialog {
-  width: min(760px, calc(100vw - 32px));
+.settings-dialog.print-dialog {
+  width: min(920px, 92vw);
+  max-width: none;
 }
 .print-body {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 220px;
-  gap: 20px;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 28px;
 }
 .print-fields {
   display: grid;
@@ -74,6 +75,7 @@
 }
 .print-check {
   display: inline-flex;
+  white-space: nowrap;
   align-items: center;
   gap: 6px;
   min-width: 0;
@@ -110,8 +112,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 210px;
-  height: 210px;
+  width: 320px;
+  height: 320px;
   border-radius: 6px;
   background: var(--bg);
 }
@@ -137,11 +139,9 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: flex-end;
   gap: 8px;
   margin-top: 16px;
-}
-.print-spacer {
-  flex: 1;
 }
 .print-dialog .btn:disabled {
   opacity: 0.5;
@@ -155,7 +155,7 @@
 .print-dialog .btn-primary:hover:not(:disabled) {
   background: #1d4ed8;
 }
-@media (max-width: 640px) {
+@media (max-width: 720px) {
   .print-body {
     grid-template-columns: minmax(0, 1fr);
   }

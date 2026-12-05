@@ -20,6 +20,7 @@ interface Props {
   onOpen(): void
   onSave(): void
   onSaveAs(): void
+  onPrint(): void
   onGoToPage(page: number): void
   onZoomIn(): void
   onZoomOut(): void
@@ -71,6 +72,10 @@ export function Toolbar(p: Props) {
         <button className="tb-btn labeled" title={t('saveAsTooltip')} onClick={p.onSaveAs} disabled={!p.canSave}>
           <Icon.saveAs />
           <span className="tb-label">{t('saveAs')}</span>
+        </button>
+        <button className="tb-btn labeled" title={t('printTooltip')} onClick={p.onPrint} disabled={d}>
+          <Icon.print />
+          <span className="tb-label">{t('print')}</span>
         </button>
         <span className="tb-sep" />
         <button className="tb-btn" title={t('undo')} aria-label={t('undo')} onClick={p.onUndo} disabled={d || !p.canUndo}>

@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import { planSheet, type LayoutOptions, type SheetPlan } from '@core/print'
+import { planSheet, type LayoutOptions, type SheetPlan } from '@core/print/layout'
 import type { Size } from '@core/pdf-edit/coords'
 import { isCancelError, loadPdf, type PDFDocumentProxy } from '../viewer/pdfjs'
-import type { PrintTranslate } from './messages'
+import { useI18n } from '../i18n'
 
 interface Props {
   bytes: Uint8Array
@@ -12,14 +12,14 @@ interface Props {
   pageIndex: number | null
   paper: Size
   layout: LayoutOptions
-  t: PrintTranslate
 }
 
 /** Longest side of the preview in CSS pixels. */
-const BOX = 200
+const BOX = 300
 
 /** Thumbnail of the first sheet, laid out exactly as it will print. */
-export function PrintPreview({ bytes, pdf, pageIndex, paper, layout, t }: Props) {
+export function PrintPreview({ bytes, pdf, pageIndex, paper, layout }: Props) {
+  const { t } = useI18n()
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const [own, setOwn] = useState<PDFDocumentProxy | null>(null)
   const [plan, setPlan] = useState<SheetPlan | null>(null)

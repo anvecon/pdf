@@ -1,12 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
-import {
-  MAX_CUSTOM_SCALE,
-  MIN_CUSTOM_SCALE,
-  PAPER_SIZES,
-  formatPageRange,
-  resolvePrintPages,
-  type LayoutOptions
-} from '@core/print'
+// Layout and range modules only: the composer (pdf-lib work) runs in the worker.
+import { MAX_CUSTOM_SCALE, MIN_CUSTOM_SCALE, PAPER_SIZES, type LayoutOptions } from '@core/print/layout'
+import { formatPageRange, resolvePrintPages } from '@core/print/range'
 import {
   DEFAULT_PRINT_SETTINGS,
   MAX_COPIES,
@@ -14,13 +9,14 @@ import {
   PRINT_ERROR_CODES,
   type PaperId,
   type PrintApi,
+  type PrintErrorCode,
   type PrinterDetails,
   type PrinterSummary,
   type PrintSettings
 } from '../../../shared/print'
 import { Icon } from '../components/Icons'
 import type { PDFDocumentProxy } from '../viewer/pdfjs'
-import type { PrintSimpleKey, PrintTranslate } from './messages'
+import { useI18n } from '../i18n'
 import { PrintPreview } from './PrintPreview'
 import { printDocument } from './printDocument'
 import './print.css'
@@ -36,7 +32,6 @@ export interface PrintDialogProps {
   /** The viewer's PDF.js document, reused for the preview. */
   pdf: PDFDocumentProxy | null
   api: PrintApi
-  t: PrintTranslate
   initialSettings?: Partial<PrintSettings>
   /** Called with the options used, when a job was sent (to persist them). */
   onPrinted?(settings: PrintSettings, printer: PrinterSummary): void
@@ -51,11 +46,20 @@ function localeDefaultPaper(): PaperId {
   return region === 'US' || region === 'CA' || region === 'MX' ? 'Letter' : 'A4'
 }
 
+const ERROR_KEYS = {
+  ERR_PRINT_INVALID: 'printErrInvalid',
+  ERR_PRINTER_NOT_FOUND: 'printErrPrinterNotFound',
+  ERR_PRINT_LOAD: 'printErrLoad',
+  ERR_PRINT_FAILED: 'printErrFailed',
+  ERR_PRINT_BUSY: 'printErrBusy'
+} as const satisfies Record<PrintErrorCode, string>
+
 const mm = (pt: number) => Math.round((pt / 72) * 25.4)
 
 /** Modal print dialog: printer, pages, paper, scaling, orientation, color, duplex, preview. */
 export function PrintDialog(props: PrintDialogProps) {
-  const { bytes, pageCount, currentPage, pdf, api, t, onClose } = props
+  const { bytes, pageCount, currentPage, pdf, api, onClose } = props
+  const { t } = useI18n()
   const selection = props.selectedPages ?? []
   const dialogRef = useRef<HTMLDialogElement>(null)
   const ids = { title: useId(), printer: useId(), copies: useId(), range: useId(), paper: useId(), scale: useId(), pct: useId(), orient: useId(), color: useId(), duplex: useId() }
@@ -72,6 +76,7 @@ export function PrintDialog(props: PrintDialogProps) {
   const [phase, setPhase] = useState<Phase>({ kind: 'idle' })
   const [error, setError] = useState<string | null>(null)
   const abortRef = useRef<AbortController | null>(null)
+  const printButtonRef = useRef<HTMLButtonElement>(null)
   const set = <K extends keyof PrintSettings>(key: K, value: PrintSettings[K]) => setSettings((s) => ({ ...s, [key]: value }))
 
   useEffect(() => {
@@ -99,6 +104,11 @@ export function PrintDialog(props: PrintDialogProps) {
       alive = false
     }
   }, [api])
+
+  // The Print button is disabled until the printers are known; focus it then.
+  useEffect(() => {
+    if (printers?.length) printButtonRef.current?.focus()
+  }, [printers])
 
   useEffect(() => {
     if (!settings.deviceName) return
@@ -134,7 +144,10 @@ export function PrintDialog(props: PrintDialogProps) {
         ? t('printRangeErrorSyntax', { token: range.token })
         : t('printRangeErrorOutOfRange', { token: range.token, total: pageCount })
 
-  const errorText = (e: string) => ((PRINT_ERROR_CODES as readonly string[]).includes(e) ? t(e as PrintSimpleKey) : t('printError', { message: e }))
+  const errorText = (e: string): string => {
+    const code = PRINT_ERROR_CODES.find((c) => e.includes(c))
+    return code ? t(ERROR_KEYS[code]) : t('printError', { message: e })
+  }
 
   async function start(systemDialog: boolean): Promise<void> {
     if (!range.ok || !printer || busy) return
@@ -356,7 +369,6 @@ export function PrintDialog(props: PrintDialogProps) {
               pageIndex={range.ok ? range.indices[0]! : null}
               paper={paper}
               layout={layout}
-              t={t}
             />
             <div className="print-meta">
               <div>
@@ -384,11 +396,10 @@ export function PrintDialog(props: PrintDialogProps) {
           <button type="button" className="btn print-system" disabled={!canPrint} title={t('printSystemDialogTooltip')} onClick={() => void start(true)}>
             {t('printSystemDialog')}
           </button>
-          <span className="print-spacer" />
           <button type="button" className="btn" disabled={phase.kind === 'sending'} onClick={cancel}>
-            {t('printCancel')}
+            {t('cancel')}
           </button>
-          <button type="submit" className="btn btn-primary" disabled={!canPrint} autoFocus>
+          <button ref={printButtonRef} type="submit" className="btn btn-primary" disabled={!canPrint}>
             {t('printButton')}
           </button>
         </footer>

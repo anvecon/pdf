@@ -1,4 +1,5 @@
 import { contextBridge, ipcRenderer, webUtils, type IpcRendererEvent } from 'electron'
+import { PRINT_IPC } from '../shared/print'
 import { IPC, type AnveconApi, type OpenedFile, type OpenFileError } from '../shared/api'
 
 const api: AnveconApi = {
@@ -35,7 +36,10 @@ const api: AnveconApi = {
       ipcRenderer.removeListener(IPC.closeRequest, listener)
     }
   },
-  closeWindow: () => ipcRenderer.send(IPC.closeWindow)
+  closeWindow: () => ipcRenderer.send(IPC.closeWindow),
+  listPrinters: () => ipcRenderer.invoke(PRINT_IPC.listPrinters),
+  getPrinterDetails: (name) => ipcRenderer.invoke(PRINT_IPC.printerDetails, name),
+  printPdf: (request) => ipcRenderer.invoke(PRINT_IPC.printPdf, request)
 }
 
 contextBridge.exposeInMainWorld('api', api)

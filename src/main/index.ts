@@ -4,6 +4,7 @@ import { existsSync } from 'node:fs'
 import { basename, extname, join, resolve } from 'node:path'
 import { IPC, type OpenedFile, type OpenFileError, type SaveResult } from '../shared/api'
 import { loadSettings, updateSettings } from './settings'
+import { registerPrintIpc } from './print'
 
 const isDev = !app.isPackaged
 let mainWindow: BrowserWindow | null = null
@@ -229,6 +230,7 @@ if (!app.requestSingleInstanceLock()) {
     app.setAppUserModelId('com.anvecon.pdf')
     Menu.setApplicationMenu(null)
     registerIpc()
+    registerPrintIpc(() => mainWindow)
     createWindow()
 
     app.on('activate', () => {
