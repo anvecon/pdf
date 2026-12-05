@@ -14,7 +14,7 @@ npm test             # node:test via tsx, tests in test/**/*.test.ts
 npm run build        # production build into out/
 npm start            # preview the built app
 npm run sample       # regenerate samples/sample.pdf
-npm run dist:win     # NSIS installer into release/ (needs build/icon.ico for a real release)
+npm run dist:win     # unsigned NSIS installer into release/ (icons: build/icon.ico, build/file-pdf.ico)
 ```
 
 Before every commit: `npm run typecheck`, `npm test` and `npm run build` must pass.
@@ -32,6 +32,8 @@ Before every commit: `npm run typecheck`, `npm test` and `npm run build` must pa
 | `src/core/pdf-edit/` | Pure editing core on pdf-lib; see its README |
 | `test/` | Unit tests; `test/fixtures/` generated fixtures; `test/.out/` ignored outputs |
 | `resources/fonts/` | Bundled fonts (Noto Sans, OFL) |
+| `resources/icons/` | Window icon (`app.ico`, `app-256.png`); masters in `_shared/brand/anvecon-pdf` |
+| `build/` | electron-builder resources: `icon.ico` (app), `file-pdf.ico` (.pdf association) |
 | `samples/` | Generated sample PDFs only |
 
 ## Rules
