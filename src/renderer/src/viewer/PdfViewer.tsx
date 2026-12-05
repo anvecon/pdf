@@ -4,7 +4,8 @@ import { PageView, type PageMark } from './PageView'
 import { computeLayout, fitScale, rowIndexAt, VIEW_PADDING, type LayoutOptions, type RowBox, type ViewLayout } from './layout'
 import type { FindMatch } from './find'
 import type { ClickModifiers, PageSelection } from '../state/selection'
-import { screenToVisual, type PageView as PageGeometryView, type Point } from '../edit/geometry'
+import { screenToVisual, type PageView as PageGeometryView, type Point, type Rect } from '../edit/geometry'
+import { boxRectToPage } from '../edit/annotate'
 import { CLICK_SLOP, isDrag, panScroll, type ScrollPos } from './panTool'
 
 export interface PdfViewerHandle {
@@ -13,6 +14,8 @@ export interface PdfViewerHandle {
   element(): HTMLDivElement | null
   /** The page under a screen position and the position on it in visual page points. */
   pageAt(clientX: number, clientY: number): { index: number; point: Point } | null
+  /** The page under the centre of a screen rect and the rect on it in visual page points (clipped to the page). */
+  clientRectToPage(rect: { left: number; top: number; right: number; bottom: number }): { index: number; rect: Rect } | null
 }
 
 interface Props {
@@ -30,10 +33,14 @@ interface Props {
   selection: PageSelection
   /** 1-based page that gets a faint frame while nothing is selected. */
   currentPage: number
-  /** Click on a page (0-based index) without dragging, with the selection modifiers held. */
-  onPageClick(index: number, modifiers: ClickModifiers): void
+  /** Click on a page (0-based index) without dragging, with the selection modifiers held; `point` is the visual page point clicked. */
+  onPageClick(index: number, modifiers: ClickModifiers, point?: Point): void
   /** Right click on a page (0-based index) at a screen position. */
   onPageContextMenu?(index: number, clientX: number, clientY: number): void
+  /** Right click on selected text. */
+  onTextContextMenu?(clientX: number, clientY: number): void
+  /** The text layer stays selectable under the tool overlay (highlight tool). */
+  textSelectable?: boolean
   /** Editing tool layer drawn over each rendered page (crop, image placement); pages are not selectable meanwhile. */
   renderOverlay?: ((index: number, view: PageGeometryView) => ReactNode) | null
   /**
@@ -80,6 +87,8 @@ export const PdfViewer = forwardRef<PdfViewerHandle, Props>(function PdfViewer(
     currentPage,
     onPageClick,
     onPageContextMenu,
+    onTextContextMenu,
+    textSelectable = false,
     renderOverlay,
     handTool = false,
     onPanPress
@@ -172,6 +181,14 @@ export const PdfViewer = forwardRef<PdfViewerHandle, Props>(function PdfViewer(
     return () => ro.disconnect()
   }, [fitWidth, pageSizes, rotation, layoutOptions, onFitScale])
 
+  /** Visual page point of a screen position on a page element. */
+  const pointOn = (el: HTMLElement, clientX: number, clientY: number): Point | undefined => {
+    const view = pageViewRef.current(Number(el.dataset.page) - 1)
+    if (!view) return undefined
+    const r = el.getBoundingClientRect()
+    return screenToVisual({ x: clientX - r.left, y: clientY - r.top }, view)
+  }
+
   /** Geometry of page `index` as shown now (visual size, box size, view rotation). */
   const pageView = useCallback(
     (index: number): PageGeometryView | null => {
@@ -181,6 +198,8 @@ export const PdfViewer = forwardRef<PdfViewerHandle, Props>(function PdfViewer(
     },
     [pageSizes, rotation]
   )
+  const pageViewRef = useRef(pageView)
+  pageViewRef.current = pageView
 
   useImperativeHandle(
     ref,
@@ -196,6 +215,21 @@ export const PdfViewer = forwardRef<PdfViewerHandle, Props>(function PdfViewer(
         if (!view) return null
         const r = el.getBoundingClientRect()
         return { index, point: screenToVisual({ x: clientX - r.left, y: clientY - r.top }, view) }
+      },
+      clientRectToPage(rect) {
+        const cx = (rect.left + rect.right) / 2
+        const cy = (rect.top + rect.bottom) / 2
+        const el = Array.from(scrollRef.current?.querySelectorAll<HTMLElement>('.viewer-content [data-page]') ?? []).find((e) => {
+          const r = e.getBoundingClientRect()
+          return cx >= r.left && cx <= r.right && cy >= r.top && cy <= r.bottom
+        })
+        if (!el) return null
+        const index = Number(el.dataset.page) - 1
+        const view = pageView(index)
+        if (!view) return null
+        const r = el.getBoundingClientRect()
+        const onPage = boxRectToPage({ x: rect.left - r.left, y: rect.top - r.top, width: rect.right - rect.left, height: rect.bottom - rect.top }, view)
+        return onPage ? { index, rect: onPage } : null
       },
       scrollToPage(pageNumber: number) {
         const el = scrollRef.current
@@ -226,7 +260,7 @@ export const PdfViewer = forwardRef<PdfViewerHandle, Props>(function PdfViewer(
     if (textSelection && !textSelection.isCollapsed) return
     const page = (e.target as HTMLElement).closest<HTMLElement>('[data-page]')
     if (!page) return
-    onPageClick(Number(page.dataset.page) - 1, { toggle: e.ctrlKey || e.metaKey, range: e.shiftKey })
+    onPageClick(Number(page.dataset.page) - 1, { toggle: e.ctrlKey || e.metaKey, range: e.shiftKey }, pointOn(page, e.clientX, e.clientY))
   }
 
   // Panning: left drag with the hand tool, middle drag always. Handled in the capture
@@ -285,16 +319,23 @@ export const PdfViewer = forwardRef<PdfViewerHandle, Props>(function PdfViewer(
     if (el?.hasPointerCapture(e.pointerId)) el.releasePointerCapture(e.pointerId)
     // A click without movement selects the page, as with the select tool.
     if (click && !pan.moved && pan.button === 0 && pan.page && !renderOverlay) {
-      onPageClick(Number(pan.page.dataset.page) - 1, { toggle: e.ctrlKey || e.metaKey, range: e.shiftKey })
+      onPageClick(Number(pan.page.dataset.page) - 1, { toggle: e.ctrlKey || e.metaKey, range: e.shiftKey }, pointOn(pan.page, e.clientX, e.clientY))
     }
   }
 
   const onContextMenu = (e: MouseEvent<HTMLDivElement>): void => {
+    const textSelection = window.getSelection()
+    if (textSelection && !textSelection.isCollapsed && (!renderOverlay || textSelectable)) {
+      // Right click on selected text: the text menu (highlight) instead of the page menu.
+      if (onTextContextMenu) {
+        e.preventDefault()
+        onTextContextMenu(e.clientX, e.clientY)
+      }
+      return
+    }
     if (!onPageContextMenu || renderOverlay) return
     const page = (e.target as HTMLElement).closest<HTMLElement>('[data-page]')
     if (!page) return
-    const textSelection = window.getSelection()
-    if (textSelection && !textSelection.isCollapsed) return // right click on selected text: no page menu
     e.preventDefault()
     onPageContextMenu(Number(page.dataset.page) - 1, e.clientX, e.clientY)
   }
@@ -327,7 +368,7 @@ export const PdfViewer = forwardRef<PdfViewerHandle, Props>(function PdfViewer(
       }}
     >
       <div
-        className={renderOverlay ? 'viewer-content tool-active' : 'viewer-content'}
+        className={renderOverlay && !textSelectable ? 'viewer-content tool-active' : 'viewer-content'}
         style={{ height: layout.totalHeight, minWidth: layout.maxWidth + VIEW_PADDING * 2 }}
         onPointerDown={onPointerDown}
         onClick={onClick}

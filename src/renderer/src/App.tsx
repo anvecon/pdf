@@ -4,6 +4,7 @@ import { deletePages, extractPages, insertBlankPage, insertPagesFrom, movePages,
 import { cropPages, cropPagesByMargins } from '@core/pdf-edit/crop'
 import { addImage } from '@core/pdf-edit/image'
 import { getPageCount } from '@core/pdf-edit/info'
+import { addAnnotation, addHighlight, deleteAnnotation, listAnnotations, updateAnnotation, type AnnotationGeometry, type AnnotationPatch, type AnnotationStyle } from '@core/pdf-edit/annotations'
 import { useI18n, getI18n, errorText } from './i18n'
 import { documentStore, useDocumentState, fileNameOf, StaleEditError } from './state/documentStore'
 import { selectionStore, useSelection } from './state/selectionStore'
@@ -36,12 +37,29 @@ import { defaultImageWidth, fileBytes, isImageFile, isPdfFile, loadImage, releas
 import { indicesAfterMove, insertionIndex, isNoopMove, stepMoveTarget } from './edit/pageMoves'
 import { placeImageRect, rectToMargins, type PageView, type Point } from './edit/geometry'
 import { DEFAULT_STAMP_WIDTH, type StampInfo } from '../../shared/stamps'
-import { choosingEndsEditing, effectiveTool, initialToolState, isLetterKey, isSpaceTap, pageStep, toolReducer, type BaseTool, type EditingTool } from './viewer/panTool'
+import { ANNOTATE_TOOLS, choosingEndsEditing, effectiveTool, initialToolState, isLetterKey, isSpaceTap, pageStep, toolReducer, type AnnotateTool, type BaseTool, type EditingTool } from './viewer/panTool'
+import { AnnotateBar, AnnotDrawLayer, AnnotSelectLayer, selectionTextRects, TOOL_ICON, TOOL_LABEL, type AnnotSelection } from './edit/AnnotateTool'
+import {
+  DEFAULT_MARKUP_STYLE,
+  hitShapeFromInfo,
+  hitShapeFromPdfjs,
+  hitTest,
+  markupOptions,
+  mergeLineRects,
+  TRANSLUCENT_FILL,
+  type HitShape,
+  type MarkupStyle,
+  type PdfjsAnnotationData
+} from './edit/annotate'
+import type { Rect } from './edit/geometry'
 
 const APP_NAME = 'ANVECON PDF'
 const UNSAVED_MARK = '•'
 
 type Toast = { kind: 'info' | 'error'; text: string } | null
+
+/** Hit tolerance for clicking an annotation, in screen pixels. */
+const ANNOT_HIT_PX = 5
 
 /** Page numbers (0-based in) as compact 1-based text: [0,1,2,4] → "1-3, 5". */
 function pagesLabel(indices: readonly number[]): string {
@@ -98,6 +116,14 @@ export default function App() {
   const [tool, dispatchTool] = useReducer(toolReducer, settings.defaultTool, initialToolState)
   const [place, setPlace] = useState<PlaceState | null>(null)
   const [armed, setArmed] = useState<{ stamp: StampInfo; bytes: Uint8Array } | null>(null)
+  /** Style of the markup tools (this session). */
+  const [markupStyle, setMarkupStyle] = useState<MarkupStyle>(DEFAULT_MARKUP_STYLE)
+  /** The annotation selected for moving, resizing, restyling or deleting. */
+  const [annotSel, setAnnotSel] = useState<AnnotSelection | null>(null)
+  const annotSelRef = useRef(annotSel)
+  annotSelRef.current = annotSel
+  /** Right click on selected text: menu position and the highlight rects captured then. */
+  const [textMenu, setTextMenu] = useState<{ x: number; y: number; rects: Map<number, Rect[]> } | null>(null)
   const [toolBusy, setToolBusy] = useState(false)
   const [stampsOpen, setStampsOpen] = useState(false)
   const [stampRefresh, setStampRefresh] = useState(0)
@@ -557,6 +583,8 @@ export default function App() {
     if (!doc) return
     setPlace((p) => (releaseImage(p?.image), null))
     setArmed(null)
+    dispatchTool({ type: 'endAnnotate' })
+    setAnnotSel(null)
     setCrop({ page: currentPage - 1, rect: null, mode: 'rect', scope: selectionStore.getState().pages.length > 1 ? 'selection' : 'page' })
   }, [doc, currentPage])
 
@@ -593,6 +621,8 @@ export default function App() {
       const center = options.center ?? { x: size.width / 2, y: size.height / 2 }
       const width = options.width ?? defaultImageWidth(image.size, size)
       setCrop(null)
+      dispatchTool({ type: 'endAnnotate' })
+      setAnnotSel(null)
       setPlace((old) => {
         releaseImage(old?.image)
         return { page, rect: placeImageRect(image.size, center, width, size), image, opacity: options.opacity ?? 1, stampId: options.stampId ?? null }
@@ -661,6 +691,8 @@ export default function App() {
 
   const pickStamp = useCallback((stamp: StampInfo, bytes: Uint8Array) => {
     setCrop(null)
+    dispatchTool({ type: 'endAnnotate' })
+    setAnnotSel(null)
     setPlace((p) => (releaseImage(p?.image), null))
     setArmed((a) => (a?.stamp.id === stamp.id ? null : { stamp, bytes }))
   }, [])
@@ -685,6 +717,8 @@ export default function App() {
     setCrop(null)
     setPlace((p) => (releaseImage(p?.image), null))
     setArmed(null)
+    setAnnotSel(null)
+    setTextMenu(null)
     dispatchTool({ type: 'reset', tool: settingsStore.getState().defaultTool })
   }, [docState.openId])
 
@@ -699,10 +733,254 @@ export default function App() {
         setCrop(null)
         setArmed(null)
       }
+      setAnnotSel(null)
       dispatchTool({ type: 'choose', tool: next })
     },
     [editing]
   )
+
+  // ---- Markup annotations (see edit/AnnotateTool.tsx, core/pdf-edit/annotations.ts) -------
+  /** Highlight rects (visual points) per page of the current text selection in the viewer. */
+  const selectionHighlights = useCallback((): Map<number, Rect[]> | null => {
+    const sel = window.getSelection()
+    const viewer = viewerRef.current
+    const root = viewer?.element()
+    if (!sel || sel.isCollapsed || !viewer || !root || !sel.anchorNode || !root.contains(sel.anchorNode)) return null
+    const byPage = new Map<number, Rect[]>()
+    for (const r of selectionTextRects(sel)) {
+      const hit = viewer.clientRectToPage(r)
+      if (!hit) continue
+      const list = byPage.get(hit.index) ?? []
+      list.push(hit.rect)
+      byPage.set(hit.index, list)
+    }
+    for (const [page, rects] of byPage) {
+      const merged = mergeLineRects(rects)
+      if (merged.length > 0) byPage.set(page, merged)
+      else byPage.delete(page)
+    }
+    return byPage.size > 0 ? byPage : null
+  }, [])
+
+  /** Adds text highlights (one undo step for all pages). */
+  const addHighlights = useCallback(
+    (byPage: Map<number, Rect[]>) => {
+      const opts = markupOptions('highlight', markupStyle)
+      void runEdit(async (bytes) => {
+        let out = bytes
+        for (const [page, rects] of byPage) out = await addHighlight(out, page, rects, opts)
+        return out
+      })
+    },
+    [markupStyle, runEdit]
+  )
+
+  /** Highlights the selected text, if any; true when something was highlighted. */
+  const highlightSelection = useCallback((): boolean => {
+    const byPage = selectionHighlights()
+    if (!byPage) return false
+    addHighlights(byPage)
+    window.getSelection()?.removeAllRanges()
+    return true
+  }, [selectionHighlights, addHighlights])
+  const highlightSelectionRef = useRef(highlightSelection)
+  highlightSelectionRef.current = highlightSelection
+
+  const chooseAnnotate = useCallback(
+    (next: AnnotateTool) => {
+      if (choosingEndsEditing(editing)) {
+        setCrop(null)
+        setArmed(null)
+      }
+      setAnnotSel(null)
+      dispatchTool({ type: 'annotate', tool: next })
+      // Picking the highlighter with text selected highlights it at once.
+      if (next === 'highlight') highlightSelection()
+    },
+    [editing, highlightSelection]
+  )
+  const endAnnotate = useCallback(() => dispatchTool({ type: 'endAnnotate' }), [])
+
+  /** A shape drawn with a markup tool. */
+  const addMarkup = useCallback(
+    (page: number, geometry: AnnotationGeometry) => {
+      const opts = markupOptions(geometry.kind, markupStyle)
+      void runEdit((bytes) => addAnnotation(bytes, page, geometry, opts))
+    },
+    [markupStyle, runEdit]
+  )
+
+  // Highlighter: text selected with it becomes a highlight when the button is released.
+  useEffect(() => {
+    if (tool.annotate !== 'highlight' || editing) return
+    const onUp = (e: PointerEvent): void => {
+      if (e.button !== 0) return
+      window.setTimeout(() => highlightSelectionRef.current(), 0)
+    }
+    window.addEventListener('pointerup', onUp)
+    return () => window.removeEventListener('pointerup', onUp)
+  }, [tool.annotate, editing])
+
+  // Select / hand tool with text selected in the viewer: a small Highlight button next to it.
+  const [selChip, setSelChip] = useState<{ x: number; y: number } | null>(null)
+  const chipAllowed = !!doc && !tool.annotate && !editing && !annotSel
+  useEffect(() => {
+    if (!chipAllowed) {
+      setSelChip(null)
+      return
+    }
+    let frame = 0
+    const update = (): void => {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(() => {
+        const sel = window.getSelection()
+        const root = viewerRef.current?.element()
+        const inText = (n: Node | null | undefined): boolean => {
+          const el = n instanceof Element ? n : n?.parentElement
+          return !!el && !!root && root.contains(el) && !!el.closest('.textLayer')
+        }
+        if (!sel || sel.isCollapsed || !root || !inText(sel.anchorNode) || !inText(sel.focusNode)) {
+          setSelChip(null)
+          return
+        }
+        const rects = selectionTextRects(sel).filter((r) => r.width > 0 && r.height > 0)
+        const last = rects[rects.length - 1]
+        const box = root.getBoundingClientRect()
+        if (!last || last.bottom < box.top || last.top > box.bottom) {
+          setSelChip(null)
+          return
+        }
+        setSelChip({ x: Math.min(Math.max(last.right, box.left + 8), box.right - 8), y: Math.min(last.bottom + 6, box.bottom - 36) })
+      })
+    }
+    update()
+    document.addEventListener('selectionchange', update)
+    window.addEventListener('scroll', update, true)
+    window.addEventListener('resize', update)
+    return () => {
+      cancelAnimationFrame(frame)
+      document.removeEventListener('selectionchange', update)
+      window.removeEventListener('scroll', update, true)
+      window.removeEventListener('resize', update)
+    }
+  }, [chipAllowed, scale, rotation])
+
+  /** The annotation under a click: a cheap pdf.js pre-check, then the exact shapes from the core. */
+  const hitAnnotation = useCallback(
+    async (index: number, point: Point): Promise<AnnotSelection | null> => {
+      if (!doc) return null
+      const page = await doc.getPage(index + 1)
+      const vp = page.getViewport({ scale: 1 })
+      const toVisual = (x: number, y: number): Point => {
+        const [vx, vy] = vp.convertToViewportPoint(x, y) as [number, number]
+        return { x: vx, y: vy }
+      }
+      const tolerance = ANNOT_HIT_PX / Math.max(scale, 0.05)
+      const coarse = ((await page.getAnnotations()) as PdfjsAnnotationData[]).map((a) => hitShapeFromPdfjs(a, toVisual)).filter((x): x is HitShape => !!x)
+      if (!hitTest(coarse, point, tolerance * 2)) return null
+      const bytes = documentStore.getState().bytes
+      if (!bytes) return null
+      const infos = await listAnnotations(bytes, index)
+      const best = hitTest(infos.map(hitShapeFromInfo), point, tolerance)
+      const info = best ? infos.find((i) => (i.ref ?? i.id) === best.ref) : undefined
+      return info ? { page: index, info } : null
+    },
+    [doc, scale]
+  )
+
+  /** A click on a page: selects the annotation under it, else the page. */
+  const onViewerPageClick = useCallback(
+    (index: number, modifiers: ClickModifiers, point?: Point) => {
+      if (!point || modifiers.toggle || modifiers.range) {
+        selectionStore.click(index, modifiers)
+        return
+      }
+      hitAnnotation(index, point)
+        .catch((err: unknown) => {
+          console.error('İşaret bulunamadı', err)
+          return null
+        })
+        .then((hit) => {
+          if (hit) setAnnotSel(hit)
+          else selectionStore.click(index, modifiers)
+        })
+    },
+    [hitAnnotation]
+  )
+
+  /** A press beside the selected annotation: deselect it, and select the one under the press if there is one. */
+  const reselectAnnot = useCallback(
+    (index: number, point: Point) => {
+      setAnnotSel(null)
+      hitAnnotation(index, point)
+        .then((hit) => {
+          if (hit) setAnnotSel(hit)
+        })
+        .catch((err: unknown) => console.error('İşaret bulunamadı', err))
+    },
+    [hitAnnotation]
+  )
+
+  const commitAnnot = useCallback(
+    (patch: AnnotationPatch) => {
+      const sel = annotSelRef.current
+      if (!sel) return
+      void runEdit((bytes) => updateAnnotation(bytes, sel.page, sel.info.id, patch))
+    },
+    [runEdit]
+  )
+  const deleteSelectedAnnot = useCallback(() => {
+    const sel = annotSelRef.current
+    if (!sel) return
+    setAnnotSel(null)
+    void runEdit((bytes) => deleteAnnotation(bytes, sel.page, sel.info.id))
+  }, [runEdit])
+
+  /** Style change from the bar: the tools take it, and so does the selected annotation. */
+  const onMarkupStyle = useCallback(
+    (patch: Partial<MarkupStyle>) => {
+      setMarkupStyle((st) => ({ ...st, ...patch }))
+      const sel = annotSelRef.current
+      if (!sel?.info.kind) return
+      const cur = sel.info.style
+      const style: AnnotationStyle = {}
+      if (patch.highlightColor !== undefined) style.color = patch.highlightColor
+      if (patch.color !== undefined) {
+        style.color = patch.color
+        if (cur.fill) style.fill = patch.color
+      }
+      if (patch.width !== undefined) style.width = patch.width
+      if (patch.fill !== undefined) {
+        style.fill = patch.fill ? (patch.color ?? cur.color) : null
+        style.fillOpacity = TRANSLUCENT_FILL
+      }
+      if (patch.arrowHead !== undefined) style.arrowHead = patch.arrowHead
+      if (Object.keys(style).length > 0) commitAnnot({ style })
+    },
+    [commitAnnot]
+  )
+
+  // The selected annotation follows edits, undo and redo; it is dropped when it is gone.
+  useEffect(() => {
+    const bytes = docState.bytes
+    const sel = annotSelRef.current
+    if (!sel) return
+    if (!bytes) {
+      setAnnotSel(null)
+      return
+    }
+    let cancelled = false
+    listAnnotations(bytes, sel.page)
+      .then((list) => list.find((i) => i.id === sel.info.id) ?? null)
+      .catch(() => null)
+      .then((info) => {
+        if (cancelled) return
+        setAnnotSel((cur) => (cur && cur.page === sel.page && cur.info.id === sel.info.id ? (info ? { page: sel.page, info } : null) : cur))
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [docState.bytes])
   // A changed default applies at once, too.
   const isFirstDefault = useRef(true)
   useEffect(() => {
@@ -775,8 +1053,15 @@ export default function App() {
     if (crop) return (index: number, view: PageView) => <CropLayer index={index} view={view} crop={crop} onChange={setCrop} />
     if (place) return (index: number, view: PageView) => <PlaceLayer index={index} view={view} place={place} onChange={setPlace} />
     if (armed) return (index: number, view: PageView) => <ClickLayer index={index} view={view} onPick={placeArmedAt} />
+    const markup = tool.annotate
+    if (markup) return (index: number, view: PageView) => <AnnotDrawLayer index={index} view={view} tool={markup} style={markupStyle} onDraw={addMarkup} />
+    if (annotSel)
+      return (index: number, view: PageView) => (
+        <AnnotSelectLayer index={index} view={view} selection={annotSel} onCommit={commitAnnot} onDeselect={reselectAnnot} />
+      )
     return null
-  }, [crop, place, armed, placeArmedAt])
+  }, [crop, place, armed, placeArmedAt, tool.annotate, markupStyle, addMarkup, annotSel, commitAnnot, reselectAnnot])
+  const textSelectable = !crop && !place && !armed && tool.annotate === 'highlight'
 
   // ---- Menus ------------------------------------------------------------------------------
   const pagesMenu = useMemo<MenuItem[]>(
@@ -793,6 +1078,37 @@ export default function App() {
       { label: t('moveDown'), icon: Icon.moveDown, shortcut: t('shortcutMoveDown'), onSelect: () => moveStep(1) }
     ],
     [t, deleteTargets, insertBlank, insertFromFile, duplicateTargets, extractTargets, moveStep]
+  )
+  const annotateMenu = useMemo<MenuItem[]>(
+    () =>
+      ANNOTATE_TOOLS.map((tl) => ({
+        label: t(TOOL_LABEL[tl]),
+        icon: TOOL_ICON[tl],
+        checked: tool.annotate === tl,
+        onSelect: () => (tool.annotate === tl ? endAnnotate() : chooseAnnotate(tl))
+      })),
+    [t, tool.annotate, endAnnotate, chooseAnnotate]
+  )
+  const textMenuItems = useMemo<MenuItem[]>(
+    () => [
+      {
+        label: t('highlightSelection'),
+        icon: Icon.highlight,
+        onSelect: () => {
+          if (!textMenu) return
+          addHighlights(textMenu.rects)
+          window.getSelection()?.removeAllRanges()
+        }
+      }
+    ],
+    [t, textMenu, addHighlights]
+  )
+  const onTextContextMenu = useCallback(
+    (x: number, y: number) => {
+      const rects = selectionHighlights()
+      if (rects) setTextMenu({ x, y, rects })
+    },
+    [selectionHighlights]
   )
   const insertMenu = useMemo<MenuItem[]>(
     () => [
@@ -936,12 +1252,15 @@ export default function App() {
         if (place) cancelPlace()
         else if (crop) setCrop(null)
         else if (armed) setArmed(null)
+        else if (annotSel) setAnnotSel(null)
+        else if (tool.annotate) endAnnotate()
         else if (findOpen) setFindOpen(false)
         else selectionStore.clear()
       } else if (e.key === 'Delete') {
         if (crop || place) return
         e.preventDefault()
-        deleteTargets()
+        if (annotSel) deleteSelectedAnnot()
+        else deleteTargets()
       } else if (e.key === 'Home') {
         e.preventDefault()
         goToPage(1)
@@ -972,7 +1291,11 @@ export default function App() {
     applyCrop,
     cancelPlace,
     deleteTargets,
-    chooseTool
+    chooseTool,
+    annotSel,
+    tool.annotate,
+    endAnnotate,
+    deleteSelectedAnnot
   ])
 
   // ---- Find ----------------------------------------------------------------------------
@@ -1041,6 +1364,8 @@ export default function App() {
         onToggleThumbnails={() => setThumbsOpen((v) => !v)}
         pagesMenu={pagesMenu}
         insertMenu={insertMenu}
+        annotateMenu={annotateMenu}
+        annotateIcon={tool.annotate ? TOOL_ICON[tool.annotate] : Icon.markup}
         cropActive={!!crop}
         onToggleCrop={() => (crop ? setCrop(null) : startCrop())}
         handActive={handActive}
@@ -1092,6 +1417,15 @@ export default function App() {
               </button>
             </div>
           )}
+          {doc && !crop && !place && !armed && (tool.annotate || annotSel) && (
+            <AnnotateBar
+              mode={tool.annotate ? { kind: 'tool', tool: tool.annotate } : { kind: 'selection', info: annotSel!.info }}
+              style={markupStyle}
+              onStyle={onMarkupStyle}
+              onDelete={deleteSelectedAnnot}
+              onDone={() => (tool.annotate ? endAnnotate() : setAnnotSel(null))}
+            />
+          )}
           {findOpen && doc && (
             <FindBar
               query={findQuery}
@@ -1122,8 +1456,10 @@ export default function App() {
               findMatch={currentMatch}
               selection={selection}
               currentPage={currentPage}
-              onPageClick={selectionStore.click}
+              onPageClick={onViewerPageClick}
               onPageContextMenu={openContextMenu}
+              onTextContextMenu={onTextContextMenu}
+              textSelectable={textSelectable}
               renderOverlay={renderOverlay}
               handTool={handTool}
               onPanPress={onPanPress}
@@ -1210,6 +1546,26 @@ export default function App() {
           onOpenSaved={(path) => void openSavedScan(path)}
           onClose={() => setScanOpen(false)}
         />
+      )}
+      {selChip && chipAllowed && !textMenu && (
+        <button
+          className="selection-chip"
+          style={{ left: selChip.x, top: selChip.y }}
+          title={t('highlightSelection')}
+          // Keep the text selection: no focus change on press.
+          onPointerDown={(e) => e.preventDefault()}
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={() => {
+            highlightSelection()
+            setSelChip(null)
+          }}
+        >
+          <Icon.highlight />
+          {t('annotateHighlight')}
+        </button>
+      )}
+      {textMenu && doc && (
+        <ContextMenu x={textMenu.x} y={textMenu.y} items={textMenuItems} label={t('annotateMenu')} onClose={() => setTextMenu(null)} />
       )}
       {contextMenu && doc && (
         <ContextMenu x={contextMenu.x} y={contextMenu.y} items={contextItems} label={t('pagesMenu')} onClose={closeContextMenu} />

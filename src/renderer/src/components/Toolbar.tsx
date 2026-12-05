@@ -27,6 +27,7 @@ type ItemId =
   | 'rotateRight'
   | 'pages'
   | 'insert'
+  | 'annotate'
   | 'crop'
   | 'find'
   | 'settings'
@@ -42,10 +43,10 @@ const LABELED: ReadonlySet<ItemId> = new Set(['open', 'save', 'saveAs', 'print',
 const MODEL: ToolbarModel<ItemId> = {
   groups: [
     [['thumbs'], ['open', 'save', 'saveAs', 'print', 'scan'], ['undo', 'redo']],
-    [['pageNav'], ['zoomOut', 'zoom', 'zoomIn', 'fitWidth', 'hand', 'view'], ['rotateLeft', 'rotateRight', 'pages', 'insert', 'crop']],
+    [['pageNav'], ['zoomOut', 'zoom', 'zoomIn', 'fitWidth', 'hand', 'view'], ['rotateLeft', 'rotateRight', 'pages', 'insert', 'annotate', 'crop']],
     [['find', 'settings']]
   ],
-  steps: [['zoom'], ['saveAs'], ['scan'], ['settings'], ['fitWidth'], ['hand'], ['crop'], ['rotateLeft', 'rotateRight'], ['insert'], ['pages'], ['view'], ['find'], ['zoomOut', 'zoomIn'], ['thumbs']],
+  steps: [['zoom'], ['saveAs'], ['scan'], ['settings'], ['fitWidth'], ['hand'], ['crop'], ['rotateLeft', 'rotateRight'], ['insert'], ['annotate'], ['pages'], ['view'], ['find'], ['zoomOut', 'zoomIn'], ['thumbs']],
   // The zoom percentage is display only; the zoom buttons' tooltips remain.
   hideOnly: new Set(['zoom'])
 }
@@ -86,6 +87,10 @@ interface Props {
   pagesMenu: readonly MenuItem[]
   /** Images, paste, signatures and stamps. */
   insertMenu: readonly MenuItem[]
+  /** Markup tools (highlight, shapes, arrow, line, pen). */
+  annotateMenu: readonly MenuItem[]
+  /** Icon of the active markup tool, or the generic one. */
+  annotateIcon: () => ReactNode
   cropActive: boolean
   onToggleCrop(): void
   /** The hand tool is the chosen tool (a left drag scrolls the view). */
@@ -251,6 +256,8 @@ export function Toolbar(p: Props) {
         return <MenuButton label={t('pagesMenu')} icon={Icon.pages} disabled={d} items={p.pagesMenu} />
       case 'insert':
         return <MenuButton label={t('insertMenu')} icon={Icon.insert} disabled={d} items={p.insertMenu} />
+      case 'annotate':
+        return <MenuButton label={t('annotateMenu')} icon={p.annotateIcon} disabled={d} items={p.annotateMenu} />
       case 'crop':
         return (
           <button className="tb-btn" title={t('cropTooltip')} aria-label={t('cropTooltip')} onClick={p.onToggleCrop} disabled={d} aria-pressed={p.cropActive}>
@@ -342,6 +349,8 @@ export function Toolbar(p: Props) {
         return submenu(t('pagesMenu'), p.pagesMenu)
       case 'insert':
         return submenu(t('insertMenu'), p.insertMenu)
+      case 'annotate':
+        return submenu(t('annotateMenu'), p.annotateMenu)
       case 'crop':
         return [entry(Icon.crop, t('cropTooltip'), p.onToggleCrop, d, p.cropActive)]
       case 'find':

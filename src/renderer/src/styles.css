@@ -889,6 +889,126 @@ button {
   pointer-events: none;
 }
 
+/* ---- Markup annotations: drawing, selection, style bar -------------------------------- */
+.annot-layer {
+  cursor: crosshair;
+}
+/* Highlighter: the text layer stays selectable; App listens on the page slot itself. */
+.annot-layer.text-through {
+  pointer-events: none;
+}
+.page-slot:has(> .annot-layer.text-through) {
+  cursor: crosshair;
+}
+.page-slot:has(> .annot-layer.text-through) .textLayer span {
+  cursor: text;
+}
+.annot-preview,
+.annot-line-editor {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+.annot-frame {
+  outline: 1px dashed var(--accent);
+  outline-offset: 2px;
+}
+div.annot-frame:not(.rect-editor) {
+  position: absolute;
+  pointer-events: none;
+}
+.annot-line-body {
+  stroke: transparent;
+  stroke-width: 14px;
+  pointer-events: stroke;
+  cursor: move;
+}
+.annot-line-guide {
+  stroke: var(--accent);
+  stroke-width: 1px;
+  stroke-dasharray: 4 3;
+  pointer-events: none;
+}
+.annot-line-handle {
+  fill: #fff;
+  stroke: var(--accent);
+  stroke-width: 2px;
+  pointer-events: all;
+  cursor: crosshair;
+}
+.swatches {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.swatch {
+  position: relative;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid rgb(16 24 40 / 0.25);
+  border-radius: 50%;
+  cursor: pointer;
+}
+.swatch[aria-pressed='true'],
+.swatch.custom.active {
+  box-shadow: 0 0 0 2px var(--panel), 0 0 0 4px var(--accent);
+}
+.swatch:focus-visible,
+.swatch.custom:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.swatch.custom {
+  overflow: hidden;
+  background: conic-gradient(#e53935, #ffd600, #2e9d4a, #1e6fd9, #8e24aa, #e53935);
+}
+.swatch.custom input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+/* One row when it fits: centred at left 50%, the bar would otherwise shrink to half the view. */
+.annotate-bar {
+  width: max-content;
+}
+/* Highlight button next to selected text (select / hand tool). */
+.selection-chip {
+  position: fixed;
+  z-index: 20;
+  transform: translateX(-100%);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px 0 8px;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 4px 16px rgb(16 24 40 / 0.18);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.selection-chip:hover {
+  border-color: var(--accent);
+}
+.selection-chip svg {
+  width: 16px;
+  height: 16px;
+}
+.tool-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
 /* ---- Editing: floating tool bar ------------------------------------------------------- */
 .tool-bar {
   position: absolute;

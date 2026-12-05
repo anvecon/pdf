@@ -249,6 +249,45 @@ export const Icon = {
       <path d="M6 6l12 12M18 6 6 18" />
     </Svg>
   ),
+  // Markup tools
+  markup: () => (
+    <Svg>
+      <path d="M4 20h4L18 10l-4-4L4 16z" />
+      <path d="M13 21h7" />
+    </Svg>
+  ),
+  highlight: () => (
+    <Svg>
+      <path d="m9 15-3 3h5l1-1" />
+      <path d="m9 15 8.5-8.5a2.1 2.1 0 0 1 3 3L12 18z" />
+      <path d="M3 21h18" />
+    </Svg>
+  ),
+  square: () => (
+    <Svg>
+      <rect x="4" y="6" width="16" height="12" rx="1" />
+    </Svg>
+  ),
+  ellipse: () => (
+    <Svg>
+      <ellipse cx="12" cy="12" rx="9" ry="6.5" />
+    </Svg>
+  ),
+  arrow: () => (
+    <Svg>
+      <path d="M5 19 19 5M10 5h9v9" />
+    </Svg>
+  ),
+  line: () => (
+    <Svg>
+      <path d="M5 19 19 5" />
+    </Svg>
+  ),
+  pen: () => (
+    <Svg>
+      <path d="M3 17c3-6 5-9 7-9 3 0-1 9 2 9s4-6 6-6c1.2 0 2 .8 3 2" />
+    </Svg>
+  ),
   file: () => (
     <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
