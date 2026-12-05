@@ -2,7 +2,8 @@ import { app, BrowserWindow, dialog, ipcMain, Menu, shell } from 'electron'
 import { readFile, stat, writeFile, rename } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
 import { basename, extname, join, resolve } from 'node:path'
-import { IPC, type OpenedFile, type SaveResult } from '../shared/api'
+import { IPC, type OpenedFile, type OpenFileError, type SaveResult } from '../shared/api'
+import { loadSettings, updateSettings } from './settings'
 
 const isDev = !app.isPackaged
 let mainWindow: BrowserWindow | null = null
@@ -29,11 +30,11 @@ function pdfFromArgv(argv: string[]): string | null {
 
 async function readPdf(path: string): Promise<Uint8Array> {
   if (typeof path !== 'string' || !isPdfPath(path)) {
-    throw new Error('Yalnızca .pdf dosyaları açılabilir.')
+    throw new Error('ERR_NOT_PDF')
   }
   const info = await stat(path)
-  if (!info.isFile()) throw new Error('Geçerli bir dosya değil.')
-  if (info.size > MAX_FILE_BYTES) throw new Error('Dosya çok büyük.')
+  if (!info.isFile()) throw new Error('ERR_NOT_FILE')
+  if (info.size > MAX_FILE_BYTES) throw new Error('ERR_TOO_LARGE')
   const buf = await readFile(path)
   return new Uint8Array(buf.buffer, buf.byteOffset, buf.byteLength)
 }
@@ -46,9 +47,9 @@ async function openedFile(path: string): Promise<OpenedFile> {
 async function writePdf(path: string, bytes: Uint8Array): Promise<SaveResult> {
   try {
     if (typeof path !== 'string' || !isPdfPath(path)) {
-      return { ok: false, error: 'Yalnızca .pdf uzantısıyla kaydedilebilir.' }
+      return { ok: false, error: 'ERR_NOT_PDF' }
     }
-    if (!(bytes instanceof Uint8Array)) return { ok: false, error: 'Geçersiz veri.' }
+    if (!(bytes instanceof Uint8Array)) return { ok: false, error: 'ERR_INVALID_DATA' }
     const tmp = `${path}.${process.pid}.tmp`
     await writeFile(tmp, bytes)
     await rename(tmp, path)
@@ -65,7 +66,10 @@ function sendOpenFile(path: string): void {
   }
   openedFile(path)
     .then((file) => mainWindow?.webContents.send(IPC.openFile, file))
-    .catch((err) => dialog.showErrorBox('ANVECON PDF', `${basename(path)}: ${String(err)}`))
+    .catch((err) => {
+      const info: OpenFileError = { name: basename(path), error: err instanceof Error ? err.message : String(err) }
+      mainWindow?.webContents.send(IPC.openFileError, info)
+    })
 }
 
 function focusWindow(): void {
@@ -131,9 +135,10 @@ function createWindow(): void {
 }
 
 function registerIpc(): void {
-  ipcMain.handle(IPC.openFileDialog, async (): Promise<OpenedFile | null> => {
+  // Dialog titles come from the renderer, which owns the UI language.
+  ipcMain.handle(IPC.openFileDialog, async (_e, title: unknown): Promise<OpenedFile | null> => {
     const result = await dialog.showOpenDialog(mainWindow!, {
-      title: 'PDF Aç',
+      title: typeof title === 'string' ? title : undefined,
       properties: ['openFile'],
       filters: [{ name: 'PDF', extensions: ['pdf'] }]
     })
@@ -147,11 +152,11 @@ function registerIpc(): void {
 
   ipcMain.handle(
     IPC.saveAsDialog,
-    async (_e, defaultName: string, bytes: Uint8Array): Promise<SaveResult> => {
-      let name = typeof defaultName === 'string' && defaultName ? basename(defaultName) : 'belge.pdf'
+    async (_e, defaultName: string, bytes: Uint8Array, title: unknown): Promise<SaveResult> => {
+      let name = typeof defaultName === 'string' && defaultName ? basename(defaultName) : 'document.pdf'
       if (!isPdfPath(name)) name += '.pdf'
       const result = await dialog.showSaveDialog(mainWindow!, {
-        title: 'Farklı Kaydet',
+        title: typeof title === 'string' ? title : undefined,
         defaultPath: name,
         filters: [{ name: 'PDF', extensions: ['pdf'] }]
       })
@@ -166,13 +171,17 @@ function registerIpc(): void {
     const path = pendingFile
     pendingFile = null
     if (!path) return null
-    try {
-      return await openedFile(path)
-    } catch (err) {
-      dialog.showErrorBox('ANVECON PDF', `${basename(path)}: ${String(err)}`)
-      return null
-    }
+    // Errors propagate to the renderer, which shows them in the UI language.
+    return openedFile(path)
   })
+
+  ipcMain.handle(IPC.getSystemLocales, (): string[] => {
+    const locales = [...app.getPreferredSystemLanguages(), app.getLocale()]
+    return [...new Set(locales.filter((l) => typeof l === 'string' && l.length > 0))]
+  })
+
+  ipcMain.handle(IPC.getSettings, () => loadSettings())
+  ipcMain.handle(IPC.setSettings, (_e, partial: unknown) => updateSettings(partial))
 }
 
 // ---- Single instance ------------------------------------------------------

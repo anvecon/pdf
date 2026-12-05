@@ -1,4 +1,7 @@
 /** Types and IPC channel names shared by main, preload and renderer. */
+import type { AppSettings } from './settings'
+
+export type { AppSettings } from './settings'
 
 export interface OpenedFile {
   /** Absolute file system path. */
@@ -7,30 +10,59 @@ export interface OpenedFile {
   bytes: Uint8Array
 }
 
+/**
+ * Language-neutral error codes produced by the main process. The renderer
+ * translates them; anything else (e.g. an OS error message) is shown as is.
+ */
+export const FILE_ERROR_CODES = ['ERR_NOT_PDF', 'ERR_NOT_FILE', 'ERR_TOO_LARGE', 'ERR_INVALID_DATA'] as const
+export type FileErrorCode = (typeof FILE_ERROR_CODES)[number]
+
+/** Finds a known error code in an error or message (IPC wraps thrown errors in extra text). */
+export function fileErrorCode(err: unknown): FileErrorCode | null {
+  const message = err instanceof Error ? err.message : String(err)
+  return FILE_ERROR_CODES.find((code) => message.includes(code)) ?? null
+}
+
 export interface SaveResult {
   ok: boolean
   path?: string
+  /** Error code or raw error message; absent when the user cancelled. */
   error?: string
+}
+
+/** Sent when a file passed from outside (second instance / "Open with") cannot be read. */
+export interface OpenFileError {
+  /** File name (without directory). */
+  name: string
+  /** Error code or raw error message. */
+  error: string
 }
 
 export interface AnveconApi {
   /** Shows the native "open" dialog; resolves to null when cancelled. */
-  openFileDialog(): Promise<OpenedFile | null>
+  openFileDialog(title: string): Promise<OpenedFile | null>
   /** Reads a PDF file from disk. */
   readFile(path: string): Promise<Uint8Array>
   /** Writes bytes to an existing/known path. */
   saveFile(path: string, bytes: Uint8Array): Promise<SaveResult>
   /** Shows the native "save as" dialog and writes the bytes; ok=false when cancelled. */
-  saveAsDialog(defaultName: string, bytes: Uint8Array): Promise<SaveResult>
+  saveAsDialog(defaultName: string, bytes: Uint8Array, title: string): Promise<SaveResult>
   /** Returns the file the app was launched with (argv), once; null if none. */
   getInitialFile(): Promise<OpenedFile | null>
   /**
    * Fires when a file is opened from outside while the app runs
-   * (second instance / Windows "Open with"). Returns an unsubscribe function.
+   * (second instance / Windows "Open with"). `onError` fires when such a
+   * file cannot be read. Returns an unsubscribe function.
    */
-  onOpenFile(callback: (file: OpenedFile) => void): () => void
+  onOpenFile(callback: (file: OpenedFile) => void, onError?: (error: OpenFileError) => void): () => void
   /** Resolves the file system path of a dropped File object ('' if unknown). */
   getPathForFile(file: File): string
+  /** OS language preferences, most preferred first (e.g. ['de-DE', 'en-US']). */
+  getSystemLocales(): Promise<string[]>
+  /** Reads the persisted settings (defaults filled in). */
+  getSettings(): Promise<AppSettings>
+  /** Merges and persists a partial update; resolves to the full new settings. */
+  setSettings(partial: Partial<AppSettings>): Promise<AppSettings>
 }
 
 export const IPC = {
@@ -39,5 +71,9 @@ export const IPC = {
   saveFile: 'file:save',
   saveAsDialog: 'dialog:save-as',
   getInitialFile: 'app:initial-file',
-  openFile: 'app:open-file'
+  openFile: 'app:open-file',
+  openFileError: 'app:open-file-error',
+  getSystemLocales: 'app:system-locales',
+  getSettings: 'settings:get',
+  setSettings: 'settings:set'
 } as const

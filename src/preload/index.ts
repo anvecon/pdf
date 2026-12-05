@@ -1,17 +1,20 @@
 import { contextBridge, ipcRenderer, webUtils, type IpcRendererEvent } from 'electron'
-import { IPC, type AnveconApi, type OpenedFile } from '../shared/api'
+import { IPC, type AnveconApi, type OpenedFile, type OpenFileError } from '../shared/api'
 
 const api: AnveconApi = {
-  openFileDialog: () => ipcRenderer.invoke(IPC.openFileDialog),
+  openFileDialog: (title) => ipcRenderer.invoke(IPC.openFileDialog, title),
   readFile: (path) => ipcRenderer.invoke(IPC.readFile, path),
   saveFile: (path, bytes) => ipcRenderer.invoke(IPC.saveFile, path, bytes),
-  saveAsDialog: (defaultName, bytes) => ipcRenderer.invoke(IPC.saveAsDialog, defaultName, bytes),
+  saveAsDialog: (defaultName, bytes, title) => ipcRenderer.invoke(IPC.saveAsDialog, defaultName, bytes, title),
   getInitialFile: () => ipcRenderer.invoke(IPC.getInitialFile),
-  onOpenFile: (callback) => {
+  onOpenFile: (callback, onError) => {
     const listener = (_event: IpcRendererEvent, file: OpenedFile): void => callback(file)
+    const errorListener = (_event: IpcRendererEvent, error: OpenFileError): void => onError?.(error)
     ipcRenderer.on(IPC.openFile, listener)
+    ipcRenderer.on(IPC.openFileError, errorListener)
     return () => {
       ipcRenderer.removeListener(IPC.openFile, listener)
+      ipcRenderer.removeListener(IPC.openFileError, errorListener)
     }
   },
   getPathForFile: (file) => {
@@ -20,7 +23,10 @@ const api: AnveconApi = {
     } catch {
       return ''
     }
-  }
+  },
+  getSystemLocales: () => ipcRenderer.invoke(IPC.getSystemLocales),
+  getSettings: () => ipcRenderer.invoke(IPC.getSettings),
+  setSettings: (partial) => ipcRenderer.invoke(IPC.setSettings, partial)
 }
 
 contextBridge.exposeInMainWorld('api', api)

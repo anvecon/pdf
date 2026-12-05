@@ -1,0 +1,71 @@
+/**
+ * Japanese (日本語) — machine-translated. Native speakers are welcome to review and
+ * improve these strings; see ../README.md.
+ */
+import type { Messages } from '../types'
+
+const ja = {
+  // Toolbar
+  open: '開く',
+  openTooltip: 'PDF を開く (Ctrl+O)',
+  openDialogTitle: 'PDF を開く',
+  save: '保存',
+  saveTooltip: '上書き保存 (Ctrl+S)',
+  saveAs: '名前を付けて保存',
+  saveAsTooltip: '名前を付けて保存 (Ctrl+Shift+S)',
+  saveAsDialogTitle: '名前を付けて保存',
+  toggleThumbnails: 'サムネイルの表示/非表示',
+  prevPage: '前のページ',
+  nextPage: '次のページ',
+  pageInput: 'ページ番号',
+  pageOf: '/ {total}',
+  pageCount: { other: '{count} ページ' },
+  zoomOut: '縮小 (Ctrl+-)',
+  zoomIn: '拡大 (Ctrl++)',
+  fitWidth: 'ページ幅に合わせる (Ctrl+0)',
+  rotate: '表示を回転',
+  find: '検索 (Ctrl+F)',
+  settings: '設定',
+
+  // Thumbnail sidebar
+  thumbnails: 'サムネイル',
+  thumbnailPage: '{page} ページ',
+
+  // Find bar
+  findPlaceholder: '文書内を検索…',
+  findPrev: '前へ (Shift+Enter)',
+  findNext: '次へ (Enter)',
+  findClose: '閉じる (Esc)',
+  findSearching: '検索中…',
+  findNoResults: '見つかりません',
+  findCount: '{current} / {total}',
+  findMatches: { other: '{count} 件' },
+
+  // Empty state, drag & drop
+  emptyTitle: 'PDF ファイルを開く',
+  emptyHint: 'ここにファイルをドラッグ＆ドロップするか、Ctrl+O を押してください。',
+  dropHere: 'PDF ファイルをドロップ',
+  loading: '読み込み中…',
+
+  // Settings dialog
+  language: '言語',
+  languageSystem: 'システムの言語（{language}）',
+  close: '閉じる',
+
+  // Notifications and errors
+  saved: '保存しました: {name}',
+  untitled: '無題.pdf',
+  errorDetail: '{message}: {detail}',
+  errorOpen: 'ファイルを開けませんでした',
+  errorOpenNamed: '{name} を開けませんでした',
+  errorSave: '保存できませんでした',
+  errorDropNotPdf: '.pdf ファイルを選択してください。',
+  errorPassword: 'この PDF はパスワードで保護されています。パスワードにはまだ対応していません。',
+  errorInvalid: '無効または破損した PDF ファイルです。',
+  errorNotPdf: '.pdf ファイルのみ対応しています。',
+  errorNotFile: '有効なファイルではありません。',
+  errorTooLarge: 'ファイルが大きすぎます。',
+  errorInvalidData: '無効なデータです。'
+} satisfies Messages
+
+export default ja

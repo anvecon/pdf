@@ -2,6 +2,7 @@ import { memo, useEffect, useRef, type RefObject } from 'react'
 import type { PDFDocumentProxy, PageSize } from './pdfjs'
 import { isCancelError } from './pdfjs'
 import { rotatedSize } from './layout'
+import { useI18n } from '../i18n'
 
 const THUMB_WIDTH = 120
 
@@ -51,6 +52,7 @@ interface ThumbProps {
 }
 
 const Thumbnail = memo(function Thumbnail({ doc, pageNumber, size, rotation, selected, onSelect, rootRef }: ThumbProps) {
+  const { t } = useI18n()
   const hostRef = useRef<HTMLDivElement>(null)
   const r = rotatedSize(size, rotation)
   const height = Math.round((r.height * THUMB_WIDTH) / r.width)
@@ -106,6 +108,7 @@ const Thumbnail = memo(function Thumbnail({ doc, pageNumber, size, rotation, sel
       data-thumb={pageNumber}
       onClick={() => onSelect(pageNumber)}
       aria-current={selected ? 'page' : undefined}
+      aria-label={t('thumbnailPage', { page: pageNumber })}
     >
       <div ref={hostRef} className="thumb-canvas" style={{ width: THUMB_WIDTH, height }} />
       <span className="thumb-label">{pageNumber}</span>

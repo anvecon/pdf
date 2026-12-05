@@ -70,6 +70,12 @@ button {
   display: flex;
   align-items: center;
   gap: 2px;
+  /* Groups may shrink to their grid track; their items never shrink, so
+     overflowing labels are detectable (scrollWidth) and switch to icon-only. */
+  min-width: 0;
+}
+.tb-group > * {
+  flex-shrink: 0;
 }
 .tb-group.right {
   justify-content: flex-end;
@@ -90,6 +96,14 @@ button {
 }
 .tb-btn.labeled {
   padding: 0 10px 0 8px;
+  white-space: nowrap;
+}
+/* Icon-only buttons when the labels do not fit (see useCompactLabels); tooltips keep the text. */
+.toolbar.compact .tb-btn.labeled {
+  padding: 0 7px;
+}
+.toolbar.compact .tb-label {
+  display: none;
 }
 .tb-btn:hover:not(:disabled) {
   background: var(--panel-2);
@@ -373,6 +387,54 @@ button {
 }
 .toast.error {
   background: var(--danger);
+}
+
+/* ---- Settings dialog ---------------------------------------------------------------- */
+.settings-dialog {
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 10px 40px rgb(16 24 40 / 0.2);
+  color: var(--text);
+  background: var(--panel);
+  width: min(420px, calc(100vw - 32px));
+}
+.settings-dialog::backdrop {
+  background: rgb(16 24 40 / 0.25);
+}
+.settings-content {
+  padding: 8px 16px 20px;
+}
+.settings-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.settings-header h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+.settings-row {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 12px;
+}
+.settings-row select {
+  height: 30px;
+  min-width: 0;
+  padding: 0 6px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font: inherit;
+  color: var(--text);
+  background: var(--panel);
+}
+.settings-row select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
 }
 
 /* ---- PDF.js text layer ------------------------------------------------------------------

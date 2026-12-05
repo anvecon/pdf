@@ -1,0 +1,71 @@
+/**
+ * Ukrainian (Українська) — machine-translated. Native speakers are welcome to review and
+ * improve these strings; see ../README.md.
+ */
+import type { Messages } from '../types'
+
+const uk = {
+  // Toolbar
+  open: 'Відкрити',
+  openTooltip: 'Відкрити PDF (Ctrl+O)',
+  openDialogTitle: 'Відкрити PDF',
+  save: 'Зберегти',
+  saveTooltip: 'Зберегти (Ctrl+S)',
+  saveAs: 'Зберегти як',
+  saveAsTooltip: 'Зберегти як (Ctrl+Shift+S)',
+  saveAsDialogTitle: 'Зберегти як',
+  toggleThumbnails: 'Показати/сховати мініатюри',
+  prevPage: 'Попередня сторінка',
+  nextPage: 'Наступна сторінка',
+  pageInput: 'Номер сторінки',
+  pageOf: '/ {total}',
+  pageCount: { one: '{count} сторінка', few: '{count} сторінки', many: '{count} сторінок', other: '{count} сторінки' },
+  zoomOut: 'Зменшити (Ctrl+-)',
+  zoomIn: 'Збільшити (Ctrl++)',
+  fitWidth: 'За шириною сторінки (Ctrl+0)',
+  rotate: 'Повернути вигляд',
+  find: 'Знайти (Ctrl+F)',
+  settings: 'Налаштування',
+
+  // Thumbnail sidebar
+  thumbnails: 'Мініатюри',
+  thumbnailPage: 'Сторінка {page}',
+
+  // Find bar
+  findPlaceholder: 'Пошук у документі…',
+  findPrev: 'Попередній (Shift+Enter)',
+  findNext: 'Наступний (Enter)',
+  findClose: 'Закрити (Esc)',
+  findSearching: 'Пошук…',
+  findNoResults: 'Немає збігів',
+  findCount: '{current} / {total}',
+  findMatches: { one: '{count} збіг', few: '{count} збіги', many: '{count} збігів', other: '{count} збігу' },
+
+  // Empty state, drag & drop
+  emptyTitle: 'Відкрийте PDF-файл',
+  emptyHint: 'Перетягніть файл сюди або натисніть Ctrl+O.',
+  dropHere: 'Відпустіть PDF-файл',
+  loading: 'Завантаження…',
+
+  // Settings dialog
+  language: 'Мова',
+  languageSystem: 'Мова системи ({language})',
+  close: 'Закрити',
+
+  // Notifications and errors
+  saved: 'Збережено: {name}',
+  untitled: 'Без назви.pdf',
+  errorDetail: '{message}: {detail}',
+  errorOpen: 'Не вдалося відкрити файл',
+  errorOpenNamed: 'Не вдалося відкрити {name}',
+  errorSave: 'Не вдалося зберегти',
+  errorDropNotPdf: 'Виберіть файл .pdf.',
+  errorPassword: 'Цей PDF захищено паролем; паролі поки не підтримуються.',
+  errorInvalid: 'Недійсний або пошкоджений PDF-файл.',
+  errorNotPdf: 'Підтримуються лише файли .pdf.',
+  errorNotFile: 'Недійсний файл.',
+  errorTooLarge: 'Файл завеликий.',
+  errorInvalidData: 'Недійсні дані.'
+} satisfies Messages
+
+export default uk

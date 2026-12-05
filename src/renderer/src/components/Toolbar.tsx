@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import { t } from '../strings'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useI18n } from '../i18n'
 import { Icon } from './Icons'
 
 interface Props {
@@ -20,9 +20,11 @@ interface Props {
   onRotate(): void
   onToggleThumbnails(): void
   onFind(): void
+  onSettings(): void
 }
 
 export function Toolbar(p: Props) {
+  const { t, locale } = useI18n()
   const [pageText, setPageText] = useState(String(p.currentPage))
   useEffect(() => setPageText(String(p.currentPage)), [p.currentPage])
 
@@ -34,33 +36,36 @@ export function Toolbar(p: Props) {
 
   const d = !p.hasDocument
 
+  // Button labels are hidden when they do not fit (narrow window, long translations).
+  const compact = useCompactLabels(locale)
+
   return (
-    <header className="toolbar">
-      <div className="tb-group">
-        <button className="tb-btn" title={t.toggleThumbnails} onClick={p.onToggleThumbnails} disabled={d} aria-pressed={p.thumbnailsOpen}>
+    <header className={compact.value ? 'toolbar compact' : 'toolbar'} ref={compact.toolbarRef}>
+      <div className="tb-group" ref={compact.groupRef}>
+        <button className="tb-btn" title={t('toggleThumbnails')} aria-label={t('toggleThumbnails')} onClick={p.onToggleThumbnails} disabled={d} aria-pressed={p.thumbnailsOpen}>
           <Icon.sidebar />
         </button>
         <span className="tb-sep" />
-        <button className="tb-btn labeled" title={t.openTitle} onClick={p.onOpen}>
+        <button className="tb-btn labeled" title={t('openTooltip')} onClick={p.onOpen}>
           <Icon.open />
-          <span>{t.open}</span>
+          <span className="tb-label">{t('open')}</span>
         </button>
-        <button className="tb-btn labeled" title={t.saveTitle} onClick={p.onSave} disabled={!p.canSave}>
+        <button className="tb-btn labeled" title={t('saveTooltip')} onClick={p.onSave} disabled={!p.canSave}>
           <Icon.save />
-          <span>{t.save}</span>
+          <span className="tb-label">{t('save')}</span>
         </button>
-        <button className="tb-btn labeled" title={t.saveAsTitle} onClick={p.onSaveAs} disabled={!p.canSave}>
+        <button className="tb-btn labeled" title={t('saveAsTooltip')} onClick={p.onSaveAs} disabled={!p.canSave}>
           <Icon.saveAs />
-          <span>{t.saveAs}</span>
+          <span className="tb-label">{t('saveAs')}</span>
         </button>
       </div>
 
       <div className="tb-group center">
-        <button className="tb-btn" title={t.prevPage} onClick={() => p.onGoToPage(p.currentPage - 1)} disabled={d || p.currentPage <= 1}>
+        <button className="tb-btn" title={t('prevPage')} aria-label={t('prevPage')} onClick={() => p.onGoToPage(p.currentPage - 1)} disabled={d || p.currentPage <= 1}>
           <Icon.prev />
         </button>
         <label className="tb-page">
-          <span className="sr-only">{t.page}</span>
+          <span className="sr-only">{t('pageInput')}</span>
           <input
             value={d ? '' : pageText}
             disabled={d}
@@ -74,32 +79,73 @@ export function Toolbar(p: Props) {
               }
             }}
           />
-          <span className="tb-page-count">{d ? '' : t.pageOf(p.pageCount)}</span>
+          <span className="tb-page-count" title={d ? undefined : t('pageCount', { count: p.pageCount })}>
+            {d ? '' : t('pageOf', { total: p.pageCount })}
+          </span>
         </label>
-        <button className="tb-btn" title={t.nextPage} onClick={() => p.onGoToPage(p.currentPage + 1)} disabled={d || p.currentPage >= p.pageCount}>
+        <button className="tb-btn" title={t('nextPage')} aria-label={t('nextPage')} onClick={() => p.onGoToPage(p.currentPage + 1)} disabled={d || p.currentPage >= p.pageCount}>
           <Icon.next />
         </button>
         <span className="tb-sep" />
-        <button className="tb-btn" title={t.zoomOut} onClick={p.onZoomOut} disabled={d}>
+        <button className="tb-btn" title={t('zoomOut')} aria-label={t('zoomOut')} onClick={p.onZoomOut} disabled={d}>
           <Icon.zoomOut />
         </button>
-        <span className="tb-zoom">{d ? '' : `${Math.round(p.scale * 100)}%`}</span>
-        <button className="tb-btn" title={t.zoomIn} onClick={p.onZoomIn} disabled={d}>
+        <span className="tb-zoom">{d ? '' : new Intl.NumberFormat(locale, { style: 'percent' }).format(Math.round(p.scale * 100) / 100)}</span>
+        <button className="tb-btn" title={t('zoomIn')} aria-label={t('zoomIn')} onClick={p.onZoomIn} disabled={d}>
           <Icon.zoomIn />
         </button>
-        <button className="tb-btn" title={t.fitWidth} onClick={p.onFitWidth} disabled={d} aria-pressed={p.fitWidth}>
+        <button className="tb-btn" title={t('fitWidth')} aria-label={t('fitWidth')} onClick={p.onFitWidth} disabled={d} aria-pressed={p.fitWidth}>
           <Icon.fitWidth />
         </button>
-        <button className="tb-btn" title={t.rotate} onClick={p.onRotate} disabled={d}>
+        <button className="tb-btn" title={t('rotate')} aria-label={t('rotate')} onClick={p.onRotate} disabled={d}>
           <Icon.rotate />
         </button>
       </div>
 
       <div className="tb-group right">
-        <button className="tb-btn" title={t.find} onClick={p.onFind} disabled={d}>
+        <button className="tb-btn" title={t('find')} aria-label={t('find')} onClick={p.onFind} disabled={d}>
           <Icon.search />
+        </button>
+        <button className="tb-btn" title={t('settings')} aria-label={t('settings')} onClick={p.onSettings}>
+          <Icon.settings />
         </button>
       </div>
     </header>
   )
+}
+
+/**
+ * Watches the labelled button group: switches to icon-only ("compact") when the
+ * labels overflow, and back when the group is wide enough again for the width
+ * measured with labels. Re-measures when the language changes.
+ */
+function useCompactLabels(locale: string) {
+  const toolbarRef = useRef<HTMLElement>(null)
+  const groupRef = useRef<HTMLDivElement>(null)
+  const fullWidth = useRef(0)
+  const [value, setValue] = useState(false)
+
+  useLayoutEffect(() => setValue(false), [locale])
+
+  useLayoutEffect(() => {
+    const toolbar = toolbarRef.current
+    const group = groupRef.current
+    if (!toolbar || !group) return
+    const check = (): void => {
+      if (!value) {
+        if (group.scrollWidth > group.clientWidth + 1) {
+          fullWidth.current = group.scrollWidth
+          setValue(true)
+        }
+      } else if (group.clientWidth >= fullWidth.current) {
+        setValue(false)
+      }
+    }
+    check()
+    const observer = new ResizeObserver(check)
+    observer.observe(toolbar)
+    return () => observer.disconnect()
+  }, [value, locale])
+
+  return { value, toolbarRef, groupRef }
 }

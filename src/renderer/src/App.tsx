@@ -1,18 +1,23 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { t } from './strings'
+import { useI18n, getI18n, errorText } from './i18n'
 import { documentStore, useDocumentState, fileNameOf } from './state/documentStore'
 import { Toolbar } from './components/Toolbar'
 import { Icon } from './components/Icons'
 import { PdfViewer, type PdfViewerHandle } from './viewer/PdfViewer'
 import { ThumbnailPanel } from './viewer/ThumbnailPanel'
 import { FindBar } from './viewer/FindBar'
+import { SettingsDialog } from './components/SettingsDialog'
 import { usePdfDocument } from './viewer/usePdfDocument'
 import { findInDocument, type FindMatch } from './viewer/find'
 import { clampScale, nextZoom } from './viewer/layout'
 
+const APP_NAME = 'ANVECON PDF'
+const UNSAVED_MARK = '•'
+
 type Toast = { kind: 'info' | 'error'; text: string } | null
 
 export default function App() {
+  const { t } = useI18n()
   const docState = useDocumentState()
   const { doc, pageSizes, loading, error } = usePdfDocument(docState.bytes, docState.revision)
 
@@ -23,6 +28,7 @@ export default function App() {
   const [thumbsOpen, setThumbsOpen] = useState(true)
   const [dragOver, setDragOver] = useState(false)
   const [toast, setToast] = useState<Toast>(null)
+  const [settingsOpen, setSettingsOpen] = useState(false)
 
   const [findOpen, setFindOpen] = useState(false)
   const [findFocus, setFindFocus] = useState(0)
@@ -43,16 +49,18 @@ export default function App() {
   }, [toast])
 
   useEffect(() => {
-    if (error === 'password') showToast('error', t.errorPassword)
-    else if (error === 'invalid') showToast('error', `${t.errorOpen}: ${t.errorInvalid}`)
+    if (error === 'password') showToast('error', t('errorPassword'))
+    else if (error === 'invalid') showToast('error', t('errorDetail', { message: t('errorOpen'), detail: t('errorInvalid') }))
+    // Only when a new error appears, not on language change.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [error, showToast])
 
   // ---- Window title -----------------------------------------------------------
   useEffect(() => {
     document.title = docState.bytes
-      ? `${docState.dirty ? t.unsavedMark + ' ' : ''}${docState.name || t.untitled} — ${t.appName}`
-      : t.appName
-  }, [docState.bytes, docState.name, docState.dirty])
+      ? `${docState.dirty ? UNSAVED_MARK + ' ' : ''}${docState.name || t('untitled')} — ${APP_NAME}`
+      : APP_NAME
+  }, [docState.bytes, docState.name, docState.dirty, t])
 
   // Reset view state when a different file is opened.
   useEffect(() => {
@@ -66,24 +74,24 @@ export default function App() {
   // ---- File operations ----------------------------------------------------------
   const openFile = useCallback(async () => {
     try {
-      const file = await window.api.openFileDialog()
+      const file = await window.api.openFileDialog(t('openDialogTitle'))
       if (file) documentStore.open(file.bytes, file.path)
     } catch (err) {
-      showToast('error', `${t.errorOpen}: ${String(err)}`)
+      showToast('error', t('errorDetail', { message: t('errorOpen'), detail: errorText(t, err) }))
     }
-  }, [showToast])
+  }, [showToast, t])
 
   const saveAs = useCallback(async () => {
     const { bytes, name } = documentStore.getState()
     if (!bytes) return
-    const res = await window.api.saveAsDialog(name || t.untitled, bytes)
+    const res = await window.api.saveAsDialog(name || t('untitled'), bytes, t('saveAsDialogTitle'))
     if (res.ok && res.path) {
       documentStore.markSaved(res.path)
-      showToast('info', t.saved(fileNameOf(res.path)))
+      showToast('info', t('saved', { name: fileNameOf(res.path) }))
     } else if (res.error) {
-      showToast('error', `${t.errorSave}: ${res.error}`)
+      showToast('error', t('errorDetail', { message: t('errorSave'), detail: errorText(t, res.error) }))
     }
-  }, [showToast])
+  }, [showToast, t])
 
   const save = useCallback(async () => {
     const { bytes, path } = documentStore.getState()
@@ -92,24 +100,38 @@ export default function App() {
     const res = await window.api.saveFile(path, bytes)
     if (res.ok) {
       documentStore.markSaved(path)
-      showToast('info', t.saved(fileNameOf(path)))
+      showToast('info', t('saved', { name: fileNameOf(path) }))
     } else {
-      showToast('error', `${t.errorSave}: ${res.error ?? ''}`)
+      showToast('error', res.error ? t('errorDetail', { message: t('errorSave'), detail: errorText(t, res.error) }) : t('errorSave'))
     }
-  }, [saveAs, showToast])
+  }, [saveAs, showToast, t])
 
   // Files from argv (first launch) and from later "Open with" / second instance.
   useEffect(() => {
     let disposed = false
-    void window.api.getInitialFile().then((file) => {
-      if (file && !disposed) documentStore.open(file.bytes, file.path)
-    })
-    const off = window.api.onOpenFile((file) => documentStore.open(file.bytes, file.path))
+    // Read t() at event time so messages use the language active then.
+    const openError = (detail: string, name?: string): void => {
+      const tNow = getI18n().t
+      const message = name ? tNow('errorOpenNamed', { name }) : tNow('errorOpen')
+      showToast('error', tNow('errorDetail', { message, detail: errorText(tNow, detail) }))
+    }
+    window.api
+      .getInitialFile()
+      .then((file) => {
+        if (file && !disposed) documentStore.open(file.bytes, file.path)
+      })
+      .catch((err) => {
+        if (!disposed) openError(err instanceof Error ? err.message : String(err))
+      })
+    const off = window.api.onOpenFile(
+      (file) => documentStore.open(file.bytes, file.path),
+      (failure) => openError(failure.error, failure.name)
+    )
     return () => {
       disposed = true
       off()
     }
-  }, [])
+  }, [showToast])
 
   // ---- Drag & drop -------------------------------------------------------------
   useEffect(() => {
@@ -137,7 +159,7 @@ export default function App() {
       setDragOver(false)
       const file = Array.from(e.dataTransfer?.files ?? []).find((f) => /\.pdf$/i.test(f.name) || f.type === 'application/pdf')
       if (!file) {
-        if (e.dataTransfer?.files.length) showToast('error', t.errorNotPdf)
+        if (e.dataTransfer?.files.length) showToast('error', t('errorDropNotPdf'))
         return
       }
       try {
@@ -145,7 +167,7 @@ export default function App() {
         const bytes = path ? await window.api.readFile(path) : new Uint8Array(await file.arrayBuffer())
         documentStore.open(bytes, path || null, file.name)
       } catch (err) {
-        showToast('error', `${t.errorOpen}: ${String(err)}`)
+        showToast('error', t('errorDetail', { message: t('errorOpenNamed', { name: file.name }), detail: errorText(t, err) }))
       }
     }
     window.addEventListener('dragenter', onEnter)
@@ -158,7 +180,7 @@ export default function App() {
       window.removeEventListener('dragleave', onLeave)
       window.removeEventListener('drop', onDrop)
     }
-  }, [showToast])
+  }, [showToast, t])
 
   // ---- View controls ---------------------------------------------------------------
   const zoom = useCallback((dir: 1 | -1) => {
@@ -220,7 +242,7 @@ export default function App() {
         return
       }
       const target = e.target as HTMLElement | null
-      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT')) return
       if (!doc) return
       if (e.key === 'Escape' && findOpen) setFindOpen(false)
       else if (e.key === 'Home') {
@@ -288,11 +310,12 @@ export default function App() {
         onRotate={() => setRotation((r) => (r + 90) % 360)}
         onToggleThumbnails={() => setThumbsOpen((v) => !v)}
         onFind={openFind}
+        onSettings={() => setSettingsOpen(true)}
       />
 
       <div className="workspace">
         {doc && thumbsOpen && (
-          <aside className="sidebar" aria-label={t.thumbnails}>
+          <aside className="sidebar" aria-label={t('thumbnails')}>
             <ThumbnailPanel doc={doc} pageSizes={pageSizes} rotation={rotation} currentPage={currentPage} onSelect={goToPage} />
           </aside>
         )}
@@ -329,12 +352,12 @@ export default function App() {
           ) : (
             <div className="empty">
               {loading ? (
-                <p className="empty-hint">{t.loading}</p>
+                <p className="empty-hint">{t('loading')}</p>
               ) : (
                 <button className="empty-card" onClick={openFile}>
                   <Icon.file />
-                  <span className="empty-title">{t.emptyTitle}</span>
-                  <span className="empty-hint">{t.emptyHint}</span>
+                  <span className="empty-title">{t('emptyTitle')}</span>
+                  <span className="empty-hint">{t('emptyHint')}</span>
                 </button>
               )}
             </div>
@@ -344,10 +367,15 @@ export default function App() {
 
       {dragOver && (
         <div className="drop-overlay">
-          <div className="drop-box">{t.dropHere}</div>
+          <div className="drop-box">{t('dropHere')}</div>
         </div>
       )}
-      {toast && <div className={`toast ${toast.kind}`}>{toast.text}</div>}
+      {toast && (
+        <div className={`toast ${toast.kind}`} role={toast.kind === 'error' ? 'alert' : 'status'}>
+          {toast.text}
+        </div>
+      )}
+      {settingsOpen && <SettingsDialog onClose={() => setSettingsOpen(false)} />}
     </div>
   )
 }
