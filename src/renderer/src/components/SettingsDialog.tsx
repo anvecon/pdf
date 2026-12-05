@@ -6,10 +6,12 @@ import { VIEWER_TOOLS, type ViewerTool } from '../../../shared/settings'
 
 interface Props {
   onClose(): void
+  /** Opens the About dialog (the link next to the version line). */
+  onAbout(): void
 }
 
 /** Modal settings dialog (native <dialog>: focus trap and Esc come for free). */
-export function SettingsDialog({ onClose }: Props) {
+export function SettingsDialog({ onClose, onAbout }: Props) {
   const { t, setting, systemLocale } = useI18n()
   const dialogRef = useRef<HTMLDialogElement>(null)
   const titleId = useId()
@@ -77,7 +79,12 @@ export function SettingsDialog({ onClose }: Props) {
           </div>
         </div>
 
-        {version && <p className="settings-version">ANVECON PDF {version}</p>}
+        <div className="settings-footer">
+          {version && <p className="settings-version">ANVECON PDF {version}</p>}
+          <button className="about-link" title={t('aboutTooltip')} onClick={onAbout}>
+            {t('about')}
+          </button>
+        </div>
       </div>
     </dialog>
   )

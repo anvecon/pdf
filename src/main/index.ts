@@ -8,6 +8,7 @@ import { registerPrintIpc } from './print'
 import { registerScanIpc } from './scan'
 import { registerStampIpc } from './stamps'
 import { isTestInstance, OFFICIAL_APP_NAME, testTitle } from '../shared/testInstance'
+import { checkExternalUrl } from '../shared/externalLinks'
 // Window and taskbar icon, also for dev runs (the packaged exe carries build/icon.ico too).
 // On Windows the .ico, so the 16 px title bar gets the small variant instead of a downscaled 256 px.
 // resources/ is electron-vite's publicDir: these are paths to resources/icons/ beside out/
@@ -230,6 +231,19 @@ function registerIpc(): void {
 
   ipcMain.handle(IPC.isTestInstance, () => testInstance)
   ipcMain.handle(IPC.getAppVersion, () => app.getVersion())
+  // About dialog links: only the allowlist in shared/externalLinks.ts, only from the app window.
+  // Navigation and window.open stay denied (see createWindow).
+  ipcMain.handle(IPC.openExternalLink, async (event, url: unknown): Promise<boolean> => {
+    if (!mainWindow || event.sender !== mainWindow.webContents) return false
+    const safe = checkExternalUrl(url)
+    if (!safe) return false
+    try {
+      await shell.openExternal(safe)
+      return true
+    } catch {
+      return false
+    }
+  })
   ipcMain.handle(IPC.getSettings, () => loadSettings())
   ipcMain.handle(IPC.setSettings, (_e, partial: unknown) => updateSettings(partial))
 }

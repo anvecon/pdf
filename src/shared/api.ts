@@ -70,6 +70,11 @@ export interface AnveconApi extends PrintApi, ScanApi, EditApi {
   isTestInstance(): Promise<boolean>
   /** The app version from package.json (e.g. '0.2.0'). */
   getAppVersion(): Promise<string>
+  /**
+   * Opens an allowlisted link (see shared/externalLinks.ts) in the system browser or mail
+   * client. Resolves false if the main process refused the URL or could not open it.
+   */
+  openExternalLink(url: string): Promise<boolean>
   /** Reads the persisted settings (defaults filled in). */
   getSettings(): Promise<AppSettings>
   /** Merges and persists a partial update; resolves to the full new settings. */
@@ -100,6 +105,7 @@ export const IPC = {
   getSystemLocales: 'app:system-locales',
   isTestInstance: 'app:is-test-instance',
   getAppVersion: 'app:version',
+  openExternalLink: 'app:open-external-link',
   getSettings: 'settings:get',
   setSettings: 'settings:set',
   setDocumentDirty: 'window:document-dirty',

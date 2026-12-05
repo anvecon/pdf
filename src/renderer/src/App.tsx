@@ -17,6 +17,7 @@ import { PdfViewer, type PdfViewerHandle } from './viewer/PdfViewer'
 import { ThumbnailPanel } from './viewer/ThumbnailPanel'
 import { FindBar } from './viewer/FindBar'
 import { SettingsDialog } from './components/SettingsDialog'
+import { AboutDialog } from './components/AboutDialog'
 import { PrintDialog } from './print/PrintDialog'
 import { ScanDialog, type ScanResultNote } from './scan/ScanDialog'
 import { insertIndex, scanFileName } from './scan/options'
@@ -105,6 +106,7 @@ export default function App() {
   const [dragOver, setDragOver] = useState(false)
   const [toast, setToast] = useState<Toast>(null)
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const [aboutOpen, setAboutOpen] = useState(false)
   const [printOpen, setPrintOpen] = useState(false)
   const [scanOpen, setScanOpen] = useState(false)
   /** Resolves the open "unsaved changes" question; null when no question is shown. */
@@ -1188,6 +1190,18 @@ export default function App() {
     return () => el.removeEventListener('wheel', onWheel)
   }, [doc, zoom])
 
+  // F1 opens About, with or without a document (not over another modal dialog).
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent): void => {
+      if (e.key !== 'F1' || e.ctrlKey || e.altKey || e.shiftKey || e.metaKey) return
+      e.preventDefault()
+      if (e.repeat || document.querySelector('dialog[open]')) return
+      setAboutOpen(true)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
+
   // ---- Keyboard shortcuts ------------------------------------------------------------
   useEffect(() => {
     const onKey = (e: KeyboardEvent): void => {
@@ -1518,7 +1532,16 @@ export default function App() {
           {toast.text}
         </div>
       )}
-      {settingsOpen && <SettingsDialog onClose={() => setSettingsOpen(false)} />}
+      {settingsOpen && (
+        <SettingsDialog
+          onClose={() => setSettingsOpen(false)}
+          onAbout={() => {
+            setSettingsOpen(false)
+            setAboutOpen(true)
+          }}
+        />
+      )}
+      {aboutOpen && <AboutDialog onClose={() => setAboutOpen(false)} />}
       {printOpen && doc && docState.bytes && (
         <PrintDialog
           bytes={docState.bytes}

@@ -654,6 +654,140 @@ button {
   outline-offset: 1px;
 }
 
+.settings-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin-top: 12px;
+}
+.settings-footer .settings-version {
+  margin: 0;
+}
+
+/* ---- About dialog ------------------------------------------------------------------- */
+.about-dialog {
+  width: min(500px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+}
+.about-dialog .settings-content {
+  max-height: calc(100vh - 34px);
+  overflow-y: auto;
+  user-select: text;
+}
+.about-dialog .settings-header {
+  position: sticky;
+  top: -8px;
+  z-index: 1;
+  background: var(--panel);
+}
+.about-product {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+.about-product img {
+  flex: none;
+}
+.about-name {
+  font-size: 16px;
+  font-weight: 600;
+}
+.about-muted {
+  color: var(--muted);
+  font-size: 12px;
+}
+.about-section {
+  padding: 12px 0;
+  border-top: 1px solid var(--border);
+}
+.about-section h3 {
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.about-license-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+}
+/* A text button styled as a link (Settings footer, About dialog). */
+.about-link {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--accent);
+  text-decoration: underline;
+  cursor: pointer;
+  text-align: start;
+}
+.about-link:hover {
+  color: #1d4fd8;
+}
+.about-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+.about-license {
+  margin: 10px 0 0;
+  max-height: 260px;
+  overflow: auto;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--panel-2);
+  font-size: 12px;
+  line-height: 1.45;
+}
+.about-license p {
+  margin: 0 0 8px;
+}
+.about-license p:last-child {
+  margin-bottom: 0;
+}
+.about-license:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.about-components {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+}
+.about-components li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 2px 0;
+}
+.about-components li > span:last-child {
+  text-align: end;
+}
+.about-note {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+.about-links {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 12px;
+  margin: 0;
+  padding: 12px 0 0;
+  border-top: 1px solid var(--border);
+}
+.about-links dt {
+  color: var(--muted);
+}
+.about-links dd {
+  margin: 0;
+}
+
 /* ---- Confirmation dialog ---------------------------------------------------------- */
 .confirm-dialog .settings-content {
   padding: 18px 20px 16px;

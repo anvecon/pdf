@@ -55,6 +55,20 @@ const en = {
   toolHand: 'Hand',
   close: 'Close',
 
+  // About dialog
+  about: 'About ANVECON PDF',
+  aboutTooltip: 'About ANVECON PDF (F1)',
+  aboutVersion: 'Version {version}',
+  aboutLicensed: 'Licensed under the Apache License 2.0',
+  aboutShowLicense: 'Show license text',
+  aboutHideLicense: 'Hide license text',
+  aboutLicenseText: 'License text',
+  aboutThirdParty: 'Third-party components',
+  aboutChromiumLicenses: 'Electron includes Chromium; the licenses of Chromium and its components are in LICENSES.chromium.html in the installation folder.',
+  aboutWebsite: 'Website',
+  aboutContact: 'Contact',
+  aboutTrademark: 'ANVECON and the ANVECON logo are trademarks of their owner.',
+
   // Editing and view menu
   undo: 'Undo (Ctrl+Z)',
   redo: 'Redo (Ctrl+Y)',

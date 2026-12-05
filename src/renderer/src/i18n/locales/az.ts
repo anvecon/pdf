@@ -58,6 +58,20 @@ const az = {
   toolHand: 'Əl',
   close: 'Bağla',
 
+  // About dialog
+  about: 'ANVECON PDF haqqında',
+  aboutTooltip: 'ANVECON PDF haqqında (F1)',
+  aboutVersion: 'Versiya {version}',
+  aboutLicensed: 'Apache License 2.0 əsasında lisenziyalaşdırılıb',
+  aboutShowLicense: 'Lisenziya mətnini göstər',
+  aboutHideLicense: 'Lisenziya mətnini gizlət',
+  aboutLicenseText: 'Lisenziya mətni',
+  aboutThirdParty: 'Üçüncü tərəf komponentləri',
+  aboutChromiumLicenses: 'Electron Chromium-u ehtiva edir; Chromium və onun komponentlərinin lisenziyaları quraşdırma qovluğundakı LICENSES.chromium.html faylındadır.',
+  aboutWebsite: 'Veb-sayt',
+  aboutContact: 'Əlaqə',
+  aboutTrademark: 'ANVECON və ANVECON loqosu sahibinin əmtəə nişanlarıdır.',
+
   // Editing and view menu
   undo: 'Geri al (Ctrl+Z)',
   redo: 'Təkrarla (Ctrl+Y)',
