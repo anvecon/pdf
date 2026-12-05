@@ -32,9 +32,11 @@ Pieces:
 
 ### Identity
 
-Until the name is reserved, `build/store-identity.json` holds placeholders (`PLACEHOLDER...` and
-the all-zero GUID); the script then builds a test package and warns. After reserving the name,
-open Partner Center > Anvecon PDF > Product management > **Product identity** and copy:
+The name is reserved; `build/store-identity.json` holds the values from Partner Center >
+Anvecon PDF > Product management > **Product identity** (Name `Anvecon.AnveconPDF`, Publisher
+`CN=B63C8C49-687D-45E7-8121-B8CBC47A46EF`, PublisherDisplayName `Anvecon`). Should they ever
+change, copy them again (if a value starts with `PLACEHOLDER` or the publisher is the all-zero
+GUID, the script warns that Partner Center will reject the package):
 
 | Partner Center | `build/store-identity.json` |
 |---|---|
@@ -123,7 +125,7 @@ package itself.
 1. Create a self-signed code-signing certificate whose subject equals `publisher` in
    `build/store-identity.json`:
    ```powershell
-   $cert = New-SelfSignedCertificate -Type Custom -Subject "CN=00000000-0000-0000-0000-000000000000" `
+   $cert = New-SelfSignedCertificate -Type Custom -Subject "CN=B63C8C49-687D-45E7-8121-B8CBC47A46EF" `
      -KeyUsage DigitalSignature -FriendlyName "Anvecon PDF test" -CertStoreLocation Cert:\CurrentUser\My `
      -TextExtension @("2.5.29.37={text}1.3.6.1.5.5.7.3.3", "2.5.29.19={text}")
    $pw = Read-Host -AsSecureString "PFX password"
@@ -141,7 +143,7 @@ package itself.
 
 1. **Developer account:** create it at partner.microsoft.com (individual or company).
 2. **Reserve the name:** Apps and games > New product > MSIX or PWA app > "Anvecon PDF".
-3. **Copy the identity:** Product management > Product identity > the three values into
+3. **Copy the identity** (done: Anvecon.AnveconPDF): Product management > Product identity > the three values into
    `build/store-identity.json` (table above); commit; `npm run dist:store`.
 4. **Start a submission**, then fill in:
    - **Pricing and availability:** Free; markets: all (or choose); visibility: public.

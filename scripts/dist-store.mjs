@@ -91,6 +91,11 @@ try {
     // Merged over electron-builder.yml (loaded from the export). Never add a publish provider:
     // the Store build must never self-update (see src/main/index.ts).
     config: {
+      // Windows SDK 10.0.26100 tools (makeappx, makepri) from electron-builder's toolset, checksum
+      // pinned in app-builder-lib. The legacy default (winCodeSign 2.6.0, SDK 17763) makeappx fails
+      // on current Windows 11 builds with a side-by-side error (AppxPackaging.dll assembly). Only
+      // for this target, so the NSIS build's toolchain stays as it is.
+      toolsets: { winCodeSign: '1.0.0' },
       appx: {
         identityName: identity.identityName,
         publisher: identity.publisher,
