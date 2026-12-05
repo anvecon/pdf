@@ -497,7 +497,21 @@ const de = {
   annotateDeleteDel: 'Markierung löschen (Entf)',
   annotateSelected: 'Markierung',
   annotateReadOnly: 'Diese Markierungsart kann nur gelöscht werden',
-  highlightSelection: 'Ausgewählten Text hervorheben'
+  highlightSelection: 'Ausgewählten Text hervorheben',
+
+  // Document tabs
+  tabsLabel: 'Geöffnete Dokumente',
+  closeTab: 'Tab schließen',
+  shortcutCloseTab: 'Strg+W',
+  closeOtherTabs: 'Andere Tabs schließen',
+  closeAllTabs: 'Alle Tabs schließen',
+  copyPath: 'Dateipfad kopieren',
+  showInFolder: 'Im Ordner anzeigen',
+  pathCopied: 'Dateipfad kopiert',
+  unsavedManyMessage: { one: '{count} Dokument hat ungespeicherte Änderungen:', other: '{count} Dokumente haben ungespeicherte Änderungen:' },
+  saveAll: 'Alle speichern',
+  scrollTabsLeft: 'Tabs nach links blättern',
+  scrollTabsRight: 'Tabs nach rechts blättern'
 } satisfies Messages
 
 export default de

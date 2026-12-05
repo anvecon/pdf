@@ -499,7 +499,21 @@ const ru = {
   annotateDeleteDel: 'Удалить пометку (Del)',
   annotateSelected: 'Пометка',
   annotateReadOnly: 'Пометку этого типа можно только удалить',
-  highlightSelection: 'Выделить текст маркером'
+  highlightSelection: 'Выделить текст маркером',
+
+  // Document tabs
+  tabsLabel: 'Открытые документы',
+  closeTab: 'Закрыть вкладку',
+  shortcutCloseTab: 'Ctrl+W',
+  closeOtherTabs: 'Закрыть другие вкладки',
+  closeAllTabs: 'Закрыть все вкладки',
+  copyPath: 'Копировать путь к файлу',
+  showInFolder: 'Показать в папке',
+  pathCopied: 'Путь к файлу скопирован',
+  unsavedManyMessage: { one: 'Несохранённые изменения в {count} документе:', few: 'Несохранённые изменения в {count} документах:', many: 'Несохранённые изменения в {count} документах:', other: 'Несохранённые изменения в {count} документах:' },
+  saveAll: 'Сохранить все',
+  scrollTabsLeft: 'Прокрутить вкладки влево',
+  scrollTabsRight: 'Прокрутить вкладки вправо'
 } satisfies Messages
 
 export default ru

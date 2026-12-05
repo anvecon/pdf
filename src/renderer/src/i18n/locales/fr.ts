@@ -498,7 +498,21 @@ const fr = {
   annotateDeleteDel: 'Supprimer l’annotation (Suppr)',
   annotateSelected: 'Annotation',
   annotateReadOnly: 'Ce type d’annotation peut seulement être supprimé',
-  highlightSelection: 'Surligner le texte sélectionné'
+  highlightSelection: 'Surligner le texte sélectionné',
+
+  // Document tabs
+  tabsLabel: 'Documents ouverts',
+  closeTab: 'Fermer l’onglet',
+  shortcutCloseTab: 'Ctrl+W',
+  closeOtherTabs: 'Fermer les autres onglets',
+  closeAllTabs: 'Fermer tous les onglets',
+  copyPath: 'Copier le chemin du fichier',
+  showInFolder: 'Afficher dans le dossier',
+  pathCopied: 'Chemin du fichier copié',
+  unsavedManyMessage: { one: '{count} document contient des modifications non enregistrées :', other: '{count} documents contiennent des modifications non enregistrées :' },
+  saveAll: 'Tout enregistrer',
+  scrollTabsLeft: 'Faire défiler les onglets vers la gauche',
+  scrollTabsRight: 'Faire défiler les onglets vers la droite'
 } satisfies Messages
 
 export default fr

@@ -497,7 +497,21 @@ const kk = {
   annotateDeleteDel: 'Белгіні жою (Del)',
   annotateSelected: 'Белгі',
   annotateReadOnly: 'Бұл белгі түрін тек жоюға болады',
-  highlightSelection: 'Таңдалған мәтінді ерекшелеу'
+  highlightSelection: 'Таңдалған мәтінді ерекшелеу',
+
+  // Document tabs
+  tabsLabel: 'Ашық құжаттар',
+  closeTab: 'Қойындыны жабу',
+  shortcutCloseTab: 'Ctrl+W',
+  closeOtherTabs: 'Басқа қойындыларды жабу',
+  closeAllTabs: 'Барлық қойындыларды жабу',
+  copyPath: 'Файл жолын көшіру',
+  showInFolder: 'Қалтада көрсету',
+  pathCopied: 'Файл жолы көшірілді',
+  unsavedManyMessage: { other: '{count} құжатта сақталмаған өзгерістер бар:' },
+  saveAll: 'Барлығын сақтау',
+  scrollTabsLeft: 'Қойындыларды солға жылжыту',
+  scrollTabsRight: 'Қойындыларды оңға жылжыту'
 } satisfies Messages
 
 export default kk

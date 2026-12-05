@@ -497,7 +497,21 @@ const uz = {
   annotateDeleteDel: 'Belgini o‘chirish (Del)',
   annotateSelected: 'Belgi',
   annotateReadOnly: 'Bu turdagi belgini faqat o‘chirish mumkin',
-  highlightSelection: 'Tanlangan matnni ajratish'
+  highlightSelection: 'Tanlangan matnni ajratish',
+
+  // Document tabs
+  tabsLabel: 'Ochiq hujjatlar',
+  closeTab: 'Varaqni yopish',
+  shortcutCloseTab: 'Ctrl+W',
+  closeOtherTabs: 'Boshqa varaqlarni yopish',
+  closeAllTabs: 'Barcha varaqlarni yopish',
+  copyPath: 'Fayl yoʻlini nusxalash',
+  showInFolder: 'Jildda koʻrsatish',
+  pathCopied: 'Fayl yoʻli nusxalandi',
+  unsavedManyMessage: { other: '{count} ta hujjatda saqlanmagan oʻzgarishlar bor:' },
+  saveAll: 'Hammasini saqlash',
+  scrollTabsLeft: 'Varaqlarni chapga surish',
+  scrollTabsRight: 'Varaqlarni oʻngga surish'
 } satisfies Messages
 
 export default uz

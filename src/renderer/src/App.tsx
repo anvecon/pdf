@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react'
 // The module itself, not the core index: the index also pulls in fontkit (~1 MB) for addText.
 import { deletePages, extractPages, insertBlankPage, insertPagesFrom, movePages, rotatePages } from '@core/pdf-edit/pages'
 import { cropPages, cropPagesByMargins } from '@core/pdf-edit/crop'
@@ -6,14 +6,15 @@ import { addImage } from '@core/pdf-edit/image'
 import { getPageCount } from '@core/pdf-edit/info'
 import { addAnnotation, addHighlight, deleteAnnotation, listAnnotations, updateAnnotation, type AnnotationGeometry, type AnnotationPatch, type AnnotationStyle } from '@core/pdf-edit/annotations'
 import { useI18n, getI18n, errorText } from './i18n'
-import { documentStore, useDocumentState, fileNameOf, StaleEditError } from './state/documentStore'
+import { documentStore, useDocumentState, useDocumentTabs, fileNameOf, StaleEditError, type DocumentState } from './state/documentStore'
 import { selectionStore, useSelection } from './state/selectionStore'
 import { targetPages, type ClickModifiers } from './state/selection'
 import { settingsStore, useSettings } from './state/settingsStore'
 import { Toolbar } from './components/Toolbar'
 import { UnsavedChangesDialog, type UnsavedChoice } from './components/UnsavedChangesDialog'
+import { TabBar } from './components/TabBar'
 import { Icon } from './components/Icons'
-import { PdfViewer, type PdfViewerHandle } from './viewer/PdfViewer'
+import { PdfViewer, type PdfViewerHandle, type ViewAnchor } from './viewer/PdfViewer'
 import { ThumbnailPanel } from './viewer/ThumbnailPanel'
 import { FindBar } from './viewer/FindBar'
 import { SettingsDialog } from './components/SettingsDialog'
@@ -81,6 +82,32 @@ async function droppedFileBytes(file: File): Promise<Uint8Array> {
   return path && isPdfFile(file) ? window.api.readFile(path) : fileBytes(file)
 }
 
+/** View of a document that is restored when its tab becomes active again. */
+interface TabView {
+  scale: number
+  fitWidth: boolean
+  rotation: number
+  currentPage: number
+}
+
+/** Copies text to the clipboard (the async API first, then the classic fallback). */
+async function copyText(text: string): Promise<boolean> {
+  try {
+    await navigator.clipboard.writeText(text)
+    return true
+  } catch {
+    const area = document.createElement('textarea')
+    area.value = text
+    area.style.position = 'fixed'
+    area.style.opacity = '0'
+    document.body.appendChild(area)
+    area.select()
+    const ok = document.execCommand('copy')
+    area.remove()
+    return ok
+  }
+}
+
 /** Is the event target a text field (where Ctrl+Z, Esc etc. belong to the field)? */
 function isTextField(target: EventTarget | null): boolean {
   const el = target as HTMLElement | null
@@ -90,7 +117,9 @@ function isTextField(target: EventTarget | null): boolean {
 export default function App() {
   const { t } = useI18n()
   const docState = useDocumentState()
-  const { doc, pageSizes, loading, error } = usePdfDocument(docState.bytes, docState.revision)
+  const tabsState = useDocumentTabs()
+  // Only the active tab is parsed; inactive tabs keep just their bytes and history.
+  const { doc, pageSizes, loading, error } = usePdfDocument(docState.bytes, docState.revision, docState.id)
   const selection = useSelection()
   const settings = useSettings()
   const layoutOptions = useMemo<LayoutOptions>(
@@ -109,8 +138,10 @@ export default function App() {
   const [aboutOpen, setAboutOpen] = useState(false)
   const [printOpen, setPrintOpen] = useState(false)
   const [scanOpen, setScanOpen] = useState(false)
-  /** Resolves the open "unsaved changes" question; null when no question is shown. */
-  const [unsavedPrompt, setUnsavedPrompt] = useState<{ answer(choice: UnsavedChoice): void } | null>(null)
+  /** The open "unsaved changes" question (documents and how to answer); null when none is shown. */
+  const [unsavedPrompt, setUnsavedPrompt] = useState<{ names: string[]; answer(choice: UnsavedChoice): void } | null>(null)
+  /** Right click on a tab. */
+  const [tabMenu, setTabMenu] = useState<{ id: string; x: number; y: number } | null>(null)
 
   // Editing tools and dialogs
   const [crop, setCrop] = useState<CropState | null>(null)
@@ -146,6 +177,51 @@ export default function App() {
   const viewerRef = useRef<PdfViewerHandle>(null)
   const pageCount = doc?.numPages ?? 0
 
+  // ---- Per-tab view state ------------------------------------------------------------
+  // Page, zoom / fit, view rotation and scroll position belong to each tab. When
+  // another tab becomes active, the outgoing tab's view is saved and the incoming
+  // one restored before paint. The incoming tab's document is still being parsed
+  // then (usePdfDocument reports no document for a new owner), so the viewer is
+  // never drawn with the wrong view. Layout mode (1/2/4-up) and the thumbnail panel
+  // stay global (settings / UI).
+  const viewStates = useRef(new Map<string, TabView>())
+  /** Latest scroll position the viewer reported, per document. */
+  const anchors = useRef(new Map<string, ViewAnchor>())
+  /** The document whose view the view state holds; differs from docState.id only until the layout effect below ran. */
+  const [viewFor, setViewFor] = useState<string | null>(docState.id)
+  const [initialAnchor, setInitialAnchor] = useState<ViewAnchor | null>(null)
+  /** The active document was just opened (no saved view): tools start from the defaults. */
+  const freshDocRef = useRef(true)
+  const currentView: TabView = { scale, fitWidth, rotation, currentPage }
+  const currentViewRef = useRef(currentView)
+  currentViewRef.current = currentView
+  useLayoutEffect(() => {
+    if (viewFor === docState.id) return
+    if (viewFor && documentStore.getDocument(viewFor)) viewStates.current.set(viewFor, currentViewRef.current)
+    const saved = docState.id ? viewStates.current.get(docState.id) : undefined
+    if (saved) setScale(saved.scale)
+    setFitWidth(saved?.fitWidth ?? true)
+    setRotation(saved?.rotation ?? 0)
+    setCurrentPage(saved?.currentPage ?? 1)
+    setInitialAnchor((docState.id && anchors.current.get(docState.id)) || null)
+    freshDocRef.current = !saved
+    setViewFor(docState.id)
+  }, [docState.id, viewFor])
+  const viewReady = viewFor === docState.id
+  const activeDocId = docState.id
+  const onViewAnchor = useCallback(
+    (anchor: ViewAnchor) => {
+      if (activeDocId) anchors.current.set(activeDocId, anchor)
+    },
+    [activeDocId]
+  )
+  // Closed tabs: forget their views.
+  useEffect(() => {
+    const open = new Set(tabsState.tabs.map((tab) => tab.id))
+    for (const id of viewStates.current.keys()) if (!open.has(id)) viewStates.current.delete(id)
+    for (const id of anchors.current.keys()) if (!open.has(id)) anchors.current.delete(id)
+  }, [tabsState.tabs])
+
   // ---- Notifications -------------------------------------------------------
   const showToast = useCallback((kind: 'info' | 'error', text: string) => setToast({ kind, text }), [])
   useEffect(() => {
@@ -157,6 +233,9 @@ export default function App() {
   useEffect(() => {
     if (error === 'password') showToast('error', t('errorPassword'))
     else if (error === 'invalid') showToast('error', t('errorDetail', { message: t('errorOpen'), detail: t('errorInvalid') }))
+    // A file that cannot be shown at all gets no tab (unless it has changes to keep).
+    const failed = documentStore.getState()
+    if (error && failed.id && !failed.canUndo && !failed.dirty) documentStore.closeDocument(failed.id)
     // Only when a new error appears, not on language change.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [error, showToast])
@@ -168,23 +247,21 @@ export default function App() {
       : APP_NAME
   }, [docState.bytes, docState.name, docState.dirty, t])
 
-  // Reset view state when a different file is opened.
+  // Another tab (or none): find results belong to the previous document.
   useEffect(() => {
-    setCurrentPage(1)
-    setRotation(0)
-    setFitWidth(true)
     setFindMatches([])
     setFindIndex(0)
   }, [docState.openId])
 
   // ---- File operations ----------------------------------------------------------
-  /** Saves under a new name; resolves true when written. */
-  const saveAs = useCallback(async (): Promise<boolean> => {
-    const { bytes, name, path } = documentStore.getState()
-    if (!bytes) return false
+  /** Saves document `id` (default: the active one) under a new name; resolves true when written. */
+  const saveAs = useCallback(async (id: string | null = documentStore.getState().id): Promise<boolean> => {
+    const target = documentStore.getDocument(id)
+    if (!target?.bytes) return false
+    const { bytes, name, path } = target
     const res = await window.api.saveAsDialog(name || t('untitled'), bytes, t('saveAsDialogTitle'), path)
     if (res.ok && res.path) {
-      documentStore.markSaved(res.path, bytes)
+      documentStore.markSaved(res.path, bytes, target.id)
       showToast('info', t('saved', { name: fileNameOf(res.path) }))
       return true
     }
@@ -192,14 +269,15 @@ export default function App() {
     return false
   }, [showToast, t])
 
-  /** Saves to the current path (or asks for one); resolves true when written. */
-  const save = useCallback(async (): Promise<boolean> => {
-    const { bytes, path } = documentStore.getState()
-    if (!bytes) return false
-    if (!path) return saveAs()
+  /** Saves document `id` (default: the active one) to its path (or asks for one); resolves true when written. */
+  const save = useCallback(async (id: string | null = documentStore.getState().id): Promise<boolean> => {
+    const target = documentStore.getDocument(id)
+    if (!target?.bytes) return false
+    const { bytes, path } = target
+    if (!path) return saveAs(target.id)
     const res = await window.api.saveFile(path, bytes)
     if (res.ok) {
-      documentStore.markSaved(path, bytes)
+      documentStore.markSaved(path, bytes, target.id)
       showToast('info', t('saved', { name: fileNameOf(path) }))
       return true
     }
@@ -208,57 +286,97 @@ export default function App() {
   }, [saveAs, showToast, t])
 
   /**
-   * Resolves true when the current document may be replaced or closed: it has
-   * no unsaved changes, or the user chose "Save" (and it saved) or "Don't save".
-   * Concurrent callers (e.g. a close request while asking) share one question.
+   * Resolves true when documents `ids` may be closed: none has unsaved changes,
+   * or the user chose "Save" (and every save succeeded) or "Don't save". A
+   * single dirty document is asked about by name, with its tab activated; several
+   * are asked about once, listed (Save all / Don't save / Cancel). "Save all"
+   * activates and saves each in turn and stops at the first one not saved
+   * (Save As cancelled or failed). While a question is open, another close
+   * request is refused instead of stacking a second question.
    */
   const pendingConfirm = useRef<Promise<boolean> | null>(null)
-  const confirmDiscard = useCallback((): Promise<boolean> => {
-    if (!documentStore.getState().dirty) return Promise.resolve(true)
-    if (pendingConfirm.current) return pendingConfirm.current
-    const ask = new Promise<UnsavedChoice>((resolve) =>
-      setUnsavedPrompt({
-        answer: (choice) => {
-          setUnsavedPrompt(null)
-          resolve(choice)
+  const confirmClose = useCallback(
+    (ids: readonly string[]): Promise<boolean> => {
+      const dirty = ids.map((id) => documentStore.getDocument(id)).filter((d): d is DocumentState => !!d?.dirty)
+      if (dirty.length === 0) return Promise.resolve(true)
+      if (pendingConfirm.current) return Promise.resolve(false)
+      const run = async (): Promise<boolean> => {
+        if (dirty.length === 1) documentStore.activate(dirty[0]!.id!)
+        const choice = await new Promise<UnsavedChoice>((resolve) =>
+          setUnsavedPrompt({
+            names: dirty.map((d) => d.name || t('untitled')),
+            answer: (answer) => {
+              setUnsavedPrompt(null)
+              resolve(answer)
+            }
+          })
+        )
+        if (choice !== 'save') return choice === 'discard'
+        for (const d of dirty) {
+          if (!documentStore.getDocument(d.id)) continue
+          documentStore.activate(d.id!)
+          if (!(await save(d.id))) return false
         }
-      })
-    )
-    const result = ask
-      .then((choice) => (choice === 'save' ? save() : choice === 'discard'))
-      .finally(() => {
+        return true
+      }
+      const result = run().finally(() => {
         pendingConfirm.current = null
       })
-    pendingConfirm.current = result
-    return result
-  }, [save])
+      pendingConfirm.current = result
+      return result
+    },
+    [save, t]
+  )
   // Event subscriptions below read the latest version through this ref.
-  const confirmRef = useRef(confirmDiscard)
-  confirmRef.current = confirmDiscard
+  const confirmRef = useRef(confirmClose)
+  confirmRef.current = confirmClose
 
-  /** Opens a file after resolving unsaved changes of the current one. */
-  const openDocument = useCallback(async (bytes: Uint8Array, path: string | null, name?: string): Promise<void> => {
-    if (await confirmRef.current()) documentStore.open(bytes, path, name)
+  /** Closes tabs after resolving their unsaved changes; closing the last tab leaves the start screen. */
+  const closeTabs = useCallback(
+    async (ids: readonly string[]): Promise<void> => {
+      if (ids.length === 0 || !(await confirmClose(ids))) return
+      for (const id of ids) documentStore.closeDocument(id)
+    },
+    [confirmClose]
+  )
+  /** Closes tab `id` (default: the active one). */
+  const closeTab = useCallback(
+    (id: string | null = documentStore.getState().id) => {
+      if (id) void closeTabs([id])
+    },
+    [closeTabs]
+  )
+
+  /** Opens a file in a new tab, or switches to its tab when it is already open. */
+  const openDocument = useCallback((bytes: Uint8Array, path: string | null, name?: string): void => {
+    documentStore.open(bytes, path, name)
   }, [])
 
   const openFile = useCallback(async () => {
-    if (!(await confirmDiscard())) return
     try {
       const file = await window.api.openFileDialog(t('openDialogTitle'), documentStore.getState().path)
       if (file) documentStore.open(file.bytes, file.path)
     } catch (err) {
       showToast('error', t('errorDetail', { message: t('errorOpen'), detail: errorText(t, err) }))
     }
-  }, [confirmDiscard, showToast, t])
+  }, [showToast, t])
 
-  // Closing the window: the main process asks us while the document is dirty.
+  // Closing the window: the main process asks us while any tab is dirty.
   useEffect(() => {
-    window.api.setDocumentDirty(docState.dirty)
-  }, [docState.dirty])
+    window.api.setDocumentDirty(tabsState.dirtyCount > 0)
+  }, [tabsState.dirtyCount])
+  // Paths of the open tabs: "Show in folder" is allowed for these only.
+  const openPaths = tabsState.tabs
+    .map((tab) => tab.path)
+    .filter((p): p is string => !!p)
+    .join('\n')
+  useEffect(() => {
+    window.api.setOpenDocuments(openPaths ? openPaths.split('\n') : [])
+  }, [openPaths])
   useEffect(
     () =>
       window.api.onCloseRequest(() => {
-        void confirmRef.current().then((ok) => {
+        void confirmRef.current(documentStore.getTabs().tabs.map((tab) => tab.id)).then((ok) => {
           if (ok) window.api.closeWindow()
         })
       }),
@@ -283,7 +401,7 @@ export default function App() {
         if (!disposed) openError(err instanceof Error ? err.message : String(err))
       })
     const off = window.api.onOpenFile(
-      (file) => void openDocument(file.bytes, file.path),
+      (file) => openDocument(file.bytes, file.path),
       (failure) => openError(failure.error, failure.name)
     )
     return () => {
@@ -321,25 +439,28 @@ export default function App() {
       // Dropped on the thumbnails: the panel inserts the pages at the drop position.
       if ((e.target as Element | null)?.closest?.('.thumb-panel')) return
       const files = Array.from(e.dataTransfer?.files ?? [])
-      const file = files.find(isPdfFile)
+      const pdfs = files.filter(isPdfFile)
       const image = files.find(isImageFile)
-      if (!file && image && documentStore.getState().bytes) {
+      if (pdfs.length === 0 && image && documentStore.getState().bytes) {
         dropImageRef.current(image, e.clientX, e.clientY)
         return
       }
-      if (!file) {
+      if (pdfs.length === 0) {
         if (e.dataTransfer?.files.length) showToast('error', t('errorDropNotPdf'))
         return
       }
-      try {
-        const path = window.api.getPathForFile(file)
-        // With a path, main reads it and remembers its folder for the next Open dialog.
-        if (path) {
-          const opened = await window.api.openPath(path)
-          await openDocument(opened.bytes, opened.path)
-        } else await openDocument(await fileBytes(file), null, file.name)
-      } catch (err) {
-        showToast('error', t('errorDetail', { message: t('errorOpenNamed', { name: file.name }), detail: errorText(t, err) }))
+      // Each dropped PDF opens in its own tab, in drop order; the last one stays active.
+      for (const file of pdfs) {
+        try {
+          const path = window.api.getPathForFile(file)
+          // With a path, main reads it and remembers its folder for the next Open dialog.
+          if (path) {
+            const opened = await window.api.openPath(path)
+            openDocument(opened.bytes, opened.path)
+          } else openDocument(await fileBytes(file), null, file.name)
+        } catch (err) {
+          showToast('error', t('errorDetail', { message: t('errorOpenNamed', { name: file.name }), detail: errorText(t, err) }))
+        }
       }
     }
     window.addEventListener('dragenter', onEnter)
@@ -422,12 +543,15 @@ export default function App() {
    */
   const runEdit = useCallback(
     async (operation: (bytes: Uint8Array) => Promise<Uint8Array>, after: { select?: number[] | null; goTo?: number } = {}): Promise<boolean> => {
+      const editedId = documentStore.getState().id
       try {
         await documentStore.edit(operation)
       } catch (err) {
         editError(err)
         return false
       }
+      // The edit landed on its own document; if another tab is shown now, leave that tab's view alone.
+      if (documentStore.getState().id !== editedId) return true
       if (after.select === null) selectionStore.clear()
       else if (after.select) selectionStore.select(after.select)
       if (after.goTo) setPendingGoTo({ page: after.goTo, from: doc })
@@ -718,13 +842,18 @@ export default function App() {
     setCrop((c) => (c && c.page >= count ? null : c))
     setPlace((p) => (p && p.page >= count ? (releaseImage(p.image), null) : p))
   }, [doc])
+  // Another tab: unfinished tool work (crop frame, image being placed, armed stamp,
+  // selected annotation) ends. The chosen tool and markup style carry over, except
+  // that a newly opened document starts with the default tool, as before tabs.
   useEffect(() => {
     setCrop(null)
     setPlace((p) => (releaseImage(p?.image), null))
     setArmed(null)
     setAnnotSel(null)
     setTextMenu(null)
-    dispatchTool({ type: 'reset', tool: settingsStore.getState().defaultTool })
+    setContextMenu(null)
+    setPendingGoTo(null)
+    if (freshDocRef.current) dispatchTool({ type: 'reset', tool: settingsStore.getState().defaultTool })
   }, [docState.openId])
 
   // ---- Select / hand tool (see viewer/panTool.ts) ----------------------------------------
@@ -1135,6 +1264,43 @@ export default function App() {
     [pagesMenu, t, rotateSelectedPages, startCrop]
   )
 
+  /** Right click on a tab: close it / the others / all, copy its path, show it in Explorer. */
+  const tabMenuItems = useMemo<MenuItem[]>(() => {
+    const tab = tabMenu ? tabsState.tabs.find((x) => x.id === tabMenu.id) : undefined
+    if (!tab) return []
+    const all = tabsState.tabs.map((x) => x.id)
+    const others = all.filter((id) => id !== tab.id)
+    const path = tab.path
+    return [
+      {
+        label: t('closeTab'),
+        icon: Icon.close,
+        ...(tab.id === tabsState.activeId ? { shortcut: t('shortcutCloseTab') } : {}),
+        onSelect: () => closeTab(tab.id)
+      },
+      { label: t('closeOtherTabs'), disabled: others.length === 0, onSelect: () => void closeTabs(others) },
+      { label: t('closeAllTabs'), onSelect: () => void closeTabs(all) },
+      { kind: 'separator' },
+      {
+        label: t('copyPath'),
+        icon: Icon.clipboard,
+        disabled: !path,
+        onSelect: () => {
+          if (path) void copyText(path).then((ok) => ok && showToast('info', t('pathCopied')))
+        }
+      },
+      {
+        label: t('showInFolder'),
+        icon: Icon.folder,
+        disabled: !path,
+        onSelect: () => {
+          if (path) void window.api.showInFolder(path)
+        }
+      }
+    ]
+  }, [tabMenu, tabsState, t, closeTab, closeTabs, showToast])
+  const closeTabMenu = useCallback(() => setTabMenu(null), [])
+
   /** Right click on a page or thumbnail: an unselected page becomes the selection first. */
   const openContextMenu = useCallback((index: number, x: number, y: number) => {
     if (!selectionStore.getState().pages.includes(index)) selectionStore.click(index)
@@ -1152,7 +1318,6 @@ export default function App() {
       // Cleanup outcome (blank pages removed, cleanup failed…) follows the result.
       const report = (text: string): void => showToast(note?.important ? 'error' : 'info', note ? `${text} · ${note.text}` : text)
       if (target === 'new' || !documentStore.getState().bytes) {
-        if (!(await confirmRef.current())) return false
         documentStore.openUnsaved(pdf, scanFileName())
         report(t('scanDone', { count: pages.length }))
         return true
@@ -1173,7 +1338,7 @@ export default function App() {
     async (path: string): Promise<void> => {
       try {
         const opened = await window.api.openPath(path)
-        await openDocument(opened.bytes, opened.path)
+        openDocument(opened.bytes, opened.path)
       } catch (err) {
         showToast('error', t('errorDetail', { message: t('errorOpenNamed', { name: path }), detail: errorText(t, err) }))
       }
@@ -1213,6 +1378,22 @@ export default function App() {
       const ctrl = e.ctrlKey || e.metaKey
       if (ctrl) {
         const k = e.key.toLowerCase()
+        // Tabs: Ctrl+Tab / Ctrl+Shift+Tab, Ctrl+PageDown / PageUp, Ctrl+1..9, Ctrl+W.
+        if ((e.key === 'Tab' || e.key === 'PageDown' || e.key === 'PageUp') && !e.altKey) {
+          e.preventDefault()
+          documentStore.activateNext(e.key === 'PageUp' || (e.key === 'Tab' && e.shiftKey) ? -1 : 1)
+          return
+        }
+        if (!e.shiftKey && !e.altKey && /^Digit[1-9]$/.test(e.code)) {
+          e.preventDefault()
+          documentStore.activateNumber(Number(e.code.slice(5)))
+          return
+        }
+        if ((k === 'w' || e.code === 'KeyW') && !e.shiftKey && !e.altKey) {
+          e.preventDefault()
+          closeTab()
+          return
+        }
         if ((k === 'z' || k === 'y') && !e.altKey) {
           if (isTextField(e.target)) return // native text undo in inputs
           e.preventDefault()
@@ -1291,6 +1472,7 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKey)
   }, [
     doc,
+    closeTab,
     findOpen,
     goToPage,
     openFile,
@@ -1365,8 +1547,8 @@ export default function App() {
         coverAlone={layoutOptions.coverAlone}
         viewRotation={rotation}
         onOpen={openFile}
-        onSave={save}
-        onSaveAs={saveAs}
+        onSave={() => void save()}
+        onSaveAs={() => void saveAs()}
         onPrint={() => setPrintOpen(true)}
         onScan={() => setScanOpen(true)}
         onGoToPage={goToPage}
@@ -1391,6 +1573,18 @@ export default function App() {
         onFind={openFind}
         onSettings={() => setSettingsOpen(true)}
       />
+
+      {tabsState.tabs.length > 0 && (
+        <TabBar
+          tabs={tabsState.tabs}
+          activeId={tabsState.activeId}
+          onActivate={documentStore.activate}
+          onClose={closeTab}
+          onMove={documentStore.moveTab}
+          onContextMenu={(id, x, y) => setTabMenu({ id, x, y })}
+          onOpen={() => void openFile()}
+        />
+      )}
 
       <div className="workspace">
         {doc && thumbsOpen && (
@@ -1458,10 +1652,12 @@ export default function App() {
             />
           )}
 
-          {doc ? (
+          {doc && viewReady ? (
             <PdfViewer
-              key={docState.openId}
+              key={docState.id ?? ''}
               ref={viewerRef}
+              initialAnchor={initialAnchor}
+              onViewAnchor={onViewAnchor}
               doc={doc}
               pageSizes={pageSizes}
               scale={scale}
@@ -1621,7 +1817,10 @@ export default function App() {
           onCancel={() => setInsertSource(null)}
         />
       )}
-      {unsavedPrompt && <UnsavedChangesDialog name={docState.name || t('untitled')} onChoose={unsavedPrompt.answer} />}
+      {tabMenu && tabMenuItems.length > 0 && (
+        <ContextMenu x={tabMenu.x} y={tabMenu.y} items={tabMenuItems} label={t('tabsLabel')} onClose={closeTabMenu} />
+      )}
+      {unsavedPrompt && <UnsavedChangesDialog names={unsavedPrompt.names} onChoose={unsavedPrompt.answer} />}
     </div>
   )
 }

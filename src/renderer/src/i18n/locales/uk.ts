@@ -497,7 +497,21 @@ const uk = {
   annotateDeleteDel: 'Видалити позначку (Del)',
   annotateSelected: 'Позначка',
   annotateReadOnly: 'Позначку цього типу можна лише видалити',
-  highlightSelection: 'Виділити текст маркером'
+  highlightSelection: 'Виділити текст маркером',
+
+  // Document tabs
+  tabsLabel: 'Відкриті документи',
+  closeTab: 'Закрити вкладку',
+  shortcutCloseTab: 'Ctrl+W',
+  closeOtherTabs: 'Закрити інші вкладки',
+  closeAllTabs: 'Закрити всі вкладки',
+  copyPath: 'Копіювати шлях до файлу',
+  showInFolder: 'Показати в папці',
+  pathCopied: 'Шлях до файлу скопійовано',
+  unsavedManyMessage: { one: 'Незбережені зміни в {count} документі:', few: 'Незбережені зміни в {count} документах:', many: 'Незбережені зміни в {count} документах:', other: 'Незбережені зміни в {count} документах:' },
+  saveAll: 'Зберегти все',
+  scrollTabsLeft: 'Прокрутити вкладки ліворуч',
+  scrollTabsRight: 'Прокрутити вкладки праворуч'
 } satisfies Messages
 
 export default uk

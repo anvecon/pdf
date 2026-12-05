@@ -497,7 +497,21 @@ const zhCN = {
   annotateDeleteDel: '删除批注 (Del)',
   annotateSelected: '批注',
   annotateReadOnly: '此类批注只能删除',
-  highlightSelection: '高亮所选文本'
+  highlightSelection: '高亮所选文本',
+
+  // Document tabs
+  tabsLabel: '打开的文档',
+  closeTab: '关闭标签页',
+  shortcutCloseTab: 'Ctrl+W',
+  closeOtherTabs: '关闭其他标签页',
+  closeAllTabs: '关闭所有标签页',
+  copyPath: '复制文件路径',
+  showInFolder: '在文件夹中显示',
+  pathCopied: '已复制文件路径',
+  unsavedManyMessage: { other: '{count} 个文档有未保存的更改：' },
+  saveAll: '全部保存',
+  scrollTabsLeft: '向左滚动标签页',
+  scrollTabsRight: '向右滚动标签页'
 } satisfies Messages
 
 export default zhCN

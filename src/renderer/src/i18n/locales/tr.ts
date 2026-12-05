@@ -499,7 +499,21 @@ const tr = {
   annotateDeleteDel: 'İşareti sil (Del)',
   annotateSelected: 'İşaret',
   annotateReadOnly: 'Bu işaret türü yalnızca silinebilir',
-  highlightSelection: 'Seçili metni vurgula'
+  highlightSelection: 'Seçili metni vurgula',
+
+  // Document tabs
+  tabsLabel: 'Açık belgeler',
+  closeTab: 'Sekmeyi kapat',
+  shortcutCloseTab: 'Ctrl+W',
+  closeOtherTabs: 'Diğer sekmeleri kapat',
+  closeAllTabs: 'Tüm sekmeleri kapat',
+  copyPath: 'Dosya yolunu kopyala',
+  showInFolder: 'Klasörde göster',
+  pathCopied: 'Dosya yolu kopyalandı',
+  unsavedManyMessage: { other: '{count} belgede kaydedilmemiş değişiklik var:' },
+  saveAll: 'Tümünü kaydet',
+  scrollTabsLeft: 'Sekmeleri sola kaydır',
+  scrollTabsRight: 'Sekmeleri sağa kaydır'
 } as const
 
 export default tr

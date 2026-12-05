@@ -18,6 +18,13 @@ export interface PdfViewerHandle {
   clientRectToPage(rect: { left: number; top: number; right: number; bottom: number }): { index: number; rect: Rect } | null
 }
 
+/** Scroll position as a document position: page index, fraction of its row above the viewport top, horizontal scroll. */
+export interface ViewAnchor {
+  index: number
+  fraction: number
+  left: number
+}
+
 interface Props {
   doc: PDFDocumentProxy
   pageSizes: PageSize[]
@@ -51,6 +58,10 @@ interface Props {
   handTool?: boolean
   /** A pan gesture started (left button in hand mode or middle button). */
   onPanPress?(): void
+  /** Position to show first (a tab switched back to); read on mount only. */
+  initialAnchor?: ViewAnchor | null
+  /** Reports the scroll position whenever it changes (to restore it later). */
+  onViewAnchor?(anchor: ViewAnchor): void
 }
 
 interface PanGesture {
@@ -91,7 +102,9 @@ export const PdfViewer = forwardRef<PdfViewerHandle, Props>(function PdfViewer(
     textSelectable = false,
     renderOverlay,
     handTool = false,
-    onPanPress
+    onPanPress,
+    initialAnchor,
+    onViewAnchor
   },
   ref
 ) {
@@ -99,8 +112,12 @@ export const PdfViewer = forwardRef<PdfViewerHandle, Props>(function PdfViewer(
   /** Inclusive range of page indices near the viewport. */
   const [range, setRange] = useState<[number, number]>([0, 2])
   /** Scroll anchor: a page and the fraction of its row above the top of the viewport. */
-  const anchorRef = useRef({ index: 0, fraction: 0 })
+  const anchorRef = useRef({ index: initialAnchor?.index ?? 0, fraction: initialAnchor?.fraction ?? 0 })
+  /** Horizontal scroll to restore once the content is laid out (zoomed-in tab switched back to). */
+  const initialLeftRef = useRef(initialAnchor?.left ?? 0)
   const currentRef = useRef(1)
+  const onViewAnchorRef = useRef(onViewAnchor)
+  onViewAnchorRef.current = onViewAnchor
 
   const layout = useMemo(() => computeLayout(pageSizes, scale, rotation, layoutOptions), [pageSizes, scale, rotation, layoutOptions])
   const layoutRef = useRef(layout)
@@ -128,6 +145,7 @@ export const PdfViewer = forwardRef<PdfViewerHandle, Props>(function PdfViewer(
 
     const anchorRow = rows[rowIndexAt(rows, top)]!
     anchorRef.current = { index: anchorRow.first, fraction: anchorRow.height ? (top - anchorRow.top) / anchorRow.height : 0 }
+    onViewAnchorRef.current?.({ ...anchorRef.current, left: el.scrollLeft })
 
     // The current page is in the row a third down the viewport; a page already
     // current in that row stays current (e.g. after jumping to a right-hand page).
@@ -143,6 +161,10 @@ export const PdfViewer = forwardRef<PdfViewerHandle, Props>(function PdfViewer(
     const { index, fraction } = anchorRef.current
     const row = rowOfPage(layout, Math.min(index, layout.boxes.length - 1) + 1)
     if (row) el.scrollTop = index === 0 && fraction <= 0 ? 0 : row.top + fraction * row.height
+    if (initialLeftRef.current > 0 && el.scrollWidth > el.clientWidth) {
+      el.scrollLeft = initialLeftRef.current
+      initialLeftRef.current = 0
+    }
     update()
   }, [layout, update])
 

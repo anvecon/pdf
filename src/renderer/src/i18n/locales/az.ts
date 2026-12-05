@@ -497,7 +497,21 @@ const az = {
   annotateDeleteDel: 'Qeydi sil (Del)',
   annotateSelected: 'Qeyd',
   annotateReadOnly: 'Bu qeyd növü yalnız silinə bilər',
-  highlightSelection: 'Seçilmiş mətni vurğula'
+  highlightSelection: 'Seçilmiş mətni vurğula',
+
+  // Document tabs
+  tabsLabel: 'Açıq sənədlər',
+  closeTab: 'Tabı bağla',
+  shortcutCloseTab: 'Ctrl+W',
+  closeOtherTabs: 'Digər tabları bağla',
+  closeAllTabs: 'Bütün tabları bağla',
+  copyPath: 'Fayl yolunu kopyala',
+  showInFolder: 'Qovluqda göstər',
+  pathCopied: 'Fayl yolu kopyalandı',
+  unsavedManyMessage: { other: '{count} sənəddə yadda saxlanılmamış dəyişikliklər var:' },
+  saveAll: 'Hamısını yadda saxla',
+  scrollTabsLeft: 'Tabları sola sürüşdür',
+  scrollTabsRight: 'Tabları sağa sürüşdür'
 } satisfies Messages
 
 export default az

@@ -17,15 +17,24 @@ function pageSize(page: PDFPageProxy): PageSize {
 }
 
 const EMPTY: PdfDocumentState = { doc: null, pageSizes: [], loading: false, error: null }
+const LOADING: PdfDocumentState = { ...EMPTY, loading: true }
 
 /**
  * Parses `bytes` with PDF.js whenever `revision` changes and collects page sizes
  * (CSS px at scale 1, including the page's own /Rotate).
+ *
+ * `owner` is the id of the document (tab) the bytes belong to. While the
+ * parsed document belongs to another owner (just after a tab switch) the hook
+ * reports "loading" instead of showing the previous tab's pages; after an edit
+ * of the same document the previous version stays on screen until the new one
+ * is ready.
  */
-export function usePdfDocument(bytes: Uint8Array | null, revision: number): PdfDocumentState {
-  const [state, setState] = useState<PdfDocumentState>(EMPTY)
+export function usePdfDocument(bytes: Uint8Array | null, revision: number, owner: string | null = null): PdfDocumentState {
+  const [current, setState] = useState<PdfDocumentState & { owner: string | null }>({ ...EMPTY, owner: null })
   /** Previous document: destroyed only once its replacement is on screen (no blank flash on edits). */
   const retiredRef = useRef<PDFDocumentProxy | null>(null)
+  /** Owner of the document being shown or loaded. */
+  const loadedOwner = useRef<string | null>(null)
   const retire = (): void => {
     void retiredRef.current?.loadingTask.destroy()
     retiredRef.current = null
@@ -33,14 +42,22 @@ export function usePdfDocument(bytes: Uint8Array | null, revision: number): PdfD
 
   useEffect(() => {
     if (!bytes) {
-      setState(EMPTY)
+      loadedOwner.current = owner
+      setState({ ...EMPTY, owner })
       retire()
       return
     }
     let cancelled = false
     const task = loadPdf(bytes)
     let loaded: PDFDocumentProxy | null = null
-    setState((s) => ({ ...s, loading: true, error: null }))
+    if (loadedOwner.current === owner) {
+      setState((s) => ({ ...s, loading: true, error: null }))
+    } else {
+      // Another document: the previous one is not shown any more, so free it now.
+      loadedOwner.current = owner
+      setState({ ...LOADING, owner })
+      retire()
+    }
 
     task.promise
       .then(async (doc) => {
@@ -59,7 +76,7 @@ export function usePdfDocument(bytes: Uint8Array | null, revision: number): PdfD
         }
         const guess = sizes[0] as PageSize
         while (sizes.length < doc.numPages) sizes.push(guess)
-        setState({ doc, pageSizes: sizes, loading: false, error: null })
+        setState({ doc, pageSizes: sizes, loading: false, error: null, owner })
         retire()
 
         if (next <= doc.numPages) {
@@ -77,7 +94,7 @@ export function usePdfDocument(bytes: Uint8Array | null, revision: number): PdfD
       .catch((err: unknown) => {
         if (cancelled) return
         console.error('PDF yüklenemedi', err)
-        setState({ ...EMPTY, error: isPasswordError(err) ? 'password' : 'invalid' })
+        setState({ ...EMPTY, error: isPasswordError(err) ? 'password' : 'invalid', owner })
         retire()
       })
 
@@ -94,5 +111,6 @@ export function usePdfDocument(bytes: Uint8Array | null, revision: number): PdfD
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [revision])
 
-  return state
+  if (current.owner !== owner) return bytes ? LOADING : EMPTY
+  return current
 }

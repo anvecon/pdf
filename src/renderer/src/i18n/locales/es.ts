@@ -497,7 +497,21 @@ const es = {
   annotateDeleteDel: 'Eliminar anotación (Supr)',
   annotateSelected: 'Anotación',
   annotateReadOnly: 'Este tipo de anotación solo se puede eliminar',
-  highlightSelection: 'Resaltar el texto seleccionado'
+  highlightSelection: 'Resaltar el texto seleccionado',
+
+  // Document tabs
+  tabsLabel: 'Documentos abiertos',
+  closeTab: 'Cerrar pestaña',
+  shortcutCloseTab: 'Ctrl+W',
+  closeOtherTabs: 'Cerrar las demás pestañas',
+  closeAllTabs: 'Cerrar todas las pestañas',
+  copyPath: 'Copiar la ruta del archivo',
+  showInFolder: 'Mostrar en la carpeta',
+  pathCopied: 'Ruta del archivo copiada',
+  unsavedManyMessage: { one: '{count} documento tiene cambios sin guardar:', other: '{count} documentos tienen cambios sin guardar:' },
+  saveAll: 'Guardar todo',
+  scrollTabsLeft: 'Desplazar pestañas a la izquierda',
+  scrollTabsRight: 'Desplazar pestañas a la derecha'
 } satisfies Messages
 
 export default es

@@ -497,7 +497,21 @@ const it = {
   annotateDeleteDel: 'Elimina annotazione (Canc)',
   annotateSelected: 'Annotazione',
   annotateReadOnly: 'Questo tipo di annotazione può solo essere eliminato',
-  highlightSelection: 'Evidenzia il testo selezionato'
+  highlightSelection: 'Evidenzia il testo selezionato',
+
+  // Document tabs
+  tabsLabel: 'Documenti aperti',
+  closeTab: 'Chiudi scheda',
+  shortcutCloseTab: 'Ctrl+W',
+  closeOtherTabs: 'Chiudi le altre schede',
+  closeAllTabs: 'Chiudi tutte le schede',
+  copyPath: 'Copia percorso del file',
+  showInFolder: 'Mostra nella cartella',
+  pathCopied: 'Percorso del file copiato',
+  unsavedManyMessage: { one: '{count} documento ha modifiche non salvate:', other: '{count} documenti hanno modifiche non salvate:' },
+  saveAll: 'Salva tutto',
+  scrollTabsLeft: 'Scorri le schede a sinistra',
+  scrollTabsRight: 'Scorri le schede a destra'
 } satisfies Messages
 
 export default it

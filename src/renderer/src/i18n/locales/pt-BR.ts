@@ -497,7 +497,21 @@ const ptBR = {
   annotateDeleteDel: 'Excluir anotação (Del)',
   annotateSelected: 'Anotação',
   annotateReadOnly: 'Este tipo de anotação só pode ser excluído',
-  highlightSelection: 'Realçar o texto selecionado'
+  highlightSelection: 'Realçar o texto selecionado',
+
+  // Document tabs
+  tabsLabel: 'Documentos abertos',
+  closeTab: 'Fechar aba',
+  shortcutCloseTab: 'Ctrl+W',
+  closeOtherTabs: 'Fechar outras abas',
+  closeAllTabs: 'Fechar todas as abas',
+  copyPath: 'Copiar caminho do arquivo',
+  showInFolder: 'Mostrar na pasta',
+  pathCopied: 'Caminho do arquivo copiado',
+  unsavedManyMessage: { one: '{count} documento tem alterações não salvas:', other: '{count} documentos têm alterações não salvas:' },
+  saveAll: 'Salvar tudo',
+  scrollTabsLeft: 'Rolar abas para a esquerda',
+  scrollTabsRight: 'Rolar abas para a direita'
 } satisfies Messages
 
 export default ptBR

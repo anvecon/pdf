@@ -497,7 +497,21 @@ const ja = {
   annotateDeleteDel: '注釈を削除 (Del)',
   annotateSelected: '注釈',
   annotateReadOnly: 'この種類の注釈は削除のみできます',
-  highlightSelection: '選択したテキストをハイライト'
+  highlightSelection: '選択したテキストをハイライト',
+
+  // Document tabs
+  tabsLabel: '開いているドキュメント',
+  closeTab: 'タブを閉じる',
+  shortcutCloseTab: 'Ctrl+W',
+  closeOtherTabs: '他のタブを閉じる',
+  closeAllTabs: 'すべてのタブを閉じる',
+  copyPath: 'ファイルパスをコピー',
+  showInFolder: 'フォルダーに表示',
+  pathCopied: 'ファイルパスをコピーしました',
+  unsavedManyMessage: { other: '{count} 件のドキュメントに未保存の変更があります:' },
+  saveAll: 'すべて保存',
+  scrollTabsLeft: 'タブを左にスクロール',
+  scrollTabsRight: 'タブを右にスクロール'
 } satisfies Messages
 
 export default ja

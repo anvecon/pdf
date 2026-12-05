@@ -494,7 +494,21 @@ const en = {
   annotateDeleteDel: 'Delete markup (Del)',
   annotateSelected: 'Markup',
   annotateReadOnly: 'This kind of markup can only be deleted',
-  highlightSelection: 'Highlight selected text'
+  highlightSelection: 'Highlight selected text',
+
+  // Document tabs
+  tabsLabel: 'Open documents',
+  closeTab: 'Close tab',
+  shortcutCloseTab: 'Ctrl+W',
+  closeOtherTabs: 'Close other tabs',
+  closeAllTabs: 'Close all tabs',
+  copyPath: 'Copy file path',
+  showInFolder: 'Show in folder',
+  pathCopied: 'File path copied',
+  unsavedManyMessage: { one: '{count} document has unsaved changes:', other: '{count} documents have unsaved changes:' },
+  saveAll: 'Save all',
+  scrollTabsLeft: 'Scroll tabs left',
+  scrollTabsRight: 'Scroll tabs right'
 } satisfies Messages
 
 export default en
