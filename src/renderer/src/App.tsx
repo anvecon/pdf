@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 // The module itself, not the core index: the index also pulls in fontkit (~1 MB) for addText.
-import { rotatePages } from '@core/pdf-edit/pages'
+import { insertPagesFrom, rotatePages } from '@core/pdf-edit/pages'
+import { getPageCount } from '@core/pdf-edit/info'
 import { useI18n, getI18n, errorText } from './i18n'
 import { documentStore, useDocumentState, fileNameOf, StaleEditError } from './state/documentStore'
 import { selectionStore, useSelection } from './state/selectionStore'
@@ -14,6 +15,10 @@ import { ThumbnailPanel } from './viewer/ThumbnailPanel'
 import { FindBar } from './viewer/FindBar'
 import { SettingsDialog } from './components/SettingsDialog'
 import { PrintDialog } from './print/PrintDialog'
+import { ScanDialog } from './scan/ScanDialog'
+import { insertIndex, scanFileName } from './scan/options'
+import { scannedPagesToPdf } from './scan/scanDocument'
+import type { ScannedPageData, ScanTarget } from '../../shared/scan'
 import { usePdfDocument } from './viewer/usePdfDocument'
 import { findInDocument, type FindMatch } from './viewer/find'
 import { clampScale, nextZoom, type LayoutOptions, type PageLayoutMode } from './viewer/layout'
@@ -49,6 +54,7 @@ export default function App() {
   const [toast, setToast] = useState<Toast>(null)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [printOpen, setPrintOpen] = useState(false)
+  const [scanOpen, setScanOpen] = useState(false)
   /** Resolves the open "unsaved changes" question; null when no question is shown. */
   const [unsavedPrompt, setUnsavedPrompt] = useState<{ answer(choice: UnsavedChoice): void } | null>(null)
 
@@ -309,6 +315,30 @@ export default function App() {
     [doc, currentPage, showToast, t]
   )
 
+  /**
+   * Puts scanned pages into a new unsaved document or into the open one (one
+   * undo step). Resolves false when the user keeps the current document.
+   */
+  const placeScannedPages = useCallback(
+    async (pages: ScannedPageData[], target: ScanTarget): Promise<boolean> => {
+      const pdf = await scannedPagesToPdf(pages)
+      if (target === 'new' || !documentStore.getState().bytes) {
+        if (!(await confirmRef.current())) return false
+        documentStore.openUnsaved(pdf, scanFileName(t('scanDocumentName'), new Date()))
+        showToast('info', t('scanDone', { count: pages.length }))
+        return true
+      }
+      const current = currentPage - 1
+      await documentStore.edit(async (bytes) => {
+        const at = insertIndex(target, await getPageCount(bytes), current) ?? 0
+        return insertPagesFrom(bytes, pdf, 'all', at)
+      })
+      showToast('info', t('scanAdded', { count: pages.length }))
+      return true
+    },
+    [currentPage, showToast, t]
+  )
+
   // Ctrl + mouse wheel zoom
   useEffect(() => {
     const el = viewerRef.current?.element()
@@ -428,6 +458,7 @@ export default function App() {
         onSave={save}
         onSaveAs={saveAs}
         onPrint={() => setPrintOpen(true)}
+        onScan={() => setScanOpen(true)}
         onGoToPage={goToPage}
         onZoomIn={() => zoom(1)}
         onZoomOut={() => zoom(-1)}
@@ -547,6 +578,17 @@ export default function App() {
             showToast('info', t('printSent', { printer: printer.displayName }))
           }}
           onClose={() => setPrintOpen(false)}
+        />
+      )}
+      {scanOpen && (
+        <ScanDialog
+          api={window.api}
+          prefs={settings.scan}
+          hasDocument={!!docState.bytes}
+          currentPage={currentPage}
+          onPrefsChange={(scan) => settingsStore.update({ scan })}
+          onScanned={placeScannedPages}
+          onClose={() => setScanOpen(false)}
         />
       )}
       {unsavedPrompt && <UnsavedChangesDialog name={docState.name || t('untitled')} onChoose={unsavedPrompt.answer} />}

@@ -6,22 +6,16 @@
  * job (201 + Location); GET {job}/NextDocument returns one page per call
  * (404 = no more pages, 503 = not ready yet); DELETE {job} cancels.
  *
- * Not wired to IPC yet. Every failure is a ScanError with a typed code.
+ * Used by the scan IPC handlers (ipc.ts). Every failure is a ScanError with a typed code.
  */
 import http from 'node:http'
 import https from 'node:https'
-import {
-  type ResolvedScanSettings,
-  ScanError,
-  type ScanErrorCode,
-  type ScannerCapabilities,
-  type ScannerStatus,
-  type ScanSettings,
-  buildScanRequest,
-  parseCapabilities,
-  parseStatus,
-  statusErrorCode
-} from '../../core/scan'
+// Module paths, not the core index: the index also pulls in pdf-lib (imagesToPdf),
+// which the main process does not need.
+import { parseCapabilities, parseStatus, statusErrorCode } from '../../core/scan/capabilities'
+import { ScanError, type ScanErrorCode } from '../../core/scan/errors'
+import { buildScanRequest } from '../../core/scan/request'
+import type { ResolvedScanSettings, ScannerCapabilities, ScannerStatus, ScanSettings } from '../../core/scan/types'
 import { type HttpResponse, httpRequest } from './http'
 
 export interface EsclClientOptions {
@@ -31,6 +25,12 @@ export interface EsclClientOptions {
   documentTimeoutMs?: number
   /** Total time NextDocument may keep answering 503 for one page before giving up. Default 90 s. */
   warmupTimeoutMs?: number
+  /**
+   * Total time job creation may keep answering 503 before giving up. Devices
+   * refuse a new job for a few seconds after the previous one (the carriage
+   * is still returning). Default 20 s.
+   */
+  jobRetryTimeoutMs?: number
   /** First retry delay after a 503; grows by 1.5x up to `maxRetryDelayMs`. Default 500 ms. */
   retryDelayMs?: number
   /** Default 3 s. */
@@ -127,6 +127,7 @@ export class EsclClient {
       timeoutMs: options.timeoutMs ?? 15_000,
       documentTimeoutMs: options.documentTimeoutMs ?? 120_000,
       warmupTimeoutMs: options.warmupTimeoutMs ?? 90_000,
+      jobRetryTimeoutMs: options.jobRetryTimeoutMs ?? 20_000,
       retryDelayMs: options.retryDelayMs ?? 500,
       maxRetryDelayMs: options.maxRetryDelayMs ?? 3_000,
       allowSelfSigned: options.allowSelfSigned ?? false,
@@ -222,14 +223,29 @@ export class EsclClient {
     if (!built.ok) throw new ScanError(built.code, built.detail)
     const feeder = built.resolved.inputSource === 'Feeder'
 
-    const res = await this.request(this.url('ScanJobs'), 'POST', { body: built.xml, signal })
+    const deadline = Date.now() + this.opts.jobRetryTimeoutMs
+    let delay = this.opts.retryDelayMs
+    let res: HttpResponse
+    for (;;) {
+      res = await this.request(this.url('ScanJobs'), 'POST', { body: built.xml, signal })
+      // 503: not ready yet, typically right after the previous job. Retry for a bounded time.
+      if (res.status !== 503 || Date.now() + delay > deadline) break
+      await sleep(delay, signal)
+      delay = Math.min(Math.round(delay * 1.5), this.opts.maxRetryDelayMs)
+    }
     if (res.status >= 200 && res.status < 300) {
       const location = header(res, 'location')
       if (!location) throw new ScanError('scan.protocol', `ScanJobs: HTTP ${res.status} without Location`)
       return { jobUri: this.resolveJobUri(location), resolved: built.resolved }
     }
-    if (res.status === 409 || res.status === 503) {
+    if (res.status === 503) {
       throw await this.explain(feeder, 'scan.busy', `ScanJobs: HTTP ${res.status}`, false)
+    }
+    if (res.status === 409) {
+      // Conflict: the status explains it (feeder empty, jam, another job). An idle,
+      // healthy device answering 409 rejects the settings themselves, e.g. a color
+      // mode it lists but cannot deliver in the requested document format.
+      throw await this.explain(feeder, 'scan.unsupported', `ScanJobs: HTTP ${res.status}`, false)
     }
     if (res.status === 400 || res.status === 415 || res.status === 501) {
       throw new ScanError('scan.unsupported', `ScanJobs: HTTP ${res.status}`)

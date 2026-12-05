@@ -1,7 +1,8 @@
 /**
- * Scanner backend for the main process (eSCL over HTTP/HTTPS). Not wired to
- * IPC yet; the renderer will reach it through a narrow preload API later.
+ * Scanner backend for the main process (eSCL over HTTP/HTTPS). The renderer
+ * reaches it through the scan IPC handlers (`registerScanIpc`, see ipc.ts).
  */
+export { registerScanIpc } from './ipc'
 export {
   type CreatedJob,
   EsclClient,

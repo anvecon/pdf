@@ -21,6 +21,8 @@ interface Props {
   onSave(): void
   onSaveAs(): void
   onPrint(): void
+  /** Scanning works without an open document (scan to a new document). */
+  onScan(): void
   onGoToPage(page: number): void
   onZoomIn(): void
   onZoomOut(): void
@@ -76,6 +78,10 @@ export function Toolbar(p: Props) {
         <button className="tb-btn labeled" title={t('printTooltip')} onClick={p.onPrint} disabled={d}>
           <Icon.print />
           <span className="tb-label">{t('print')}</span>
+        </button>
+        <button className="tb-btn labeled" title={t('scanTooltip')} onClick={p.onScan}>
+          <Icon.scan />
+          <span className="tb-label">{t('scan')}</span>
         </button>
         <span className="tb-sep" />
         <button className="tb-btn" title={t('undo')} aria-label={t('undo')} onClick={p.onUndo} disabled={d || !p.canUndo}>

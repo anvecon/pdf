@@ -117,6 +117,17 @@ export const documentStore = {
     })
   },
 
+  /**
+   * Opens a document that exists only in memory (e.g. a scan): no path, an
+   * empty history, and marked as unsaved until it is saved with Save As.
+   */
+  openUnsaved(bytes: Uint8Array, name: string): void {
+    history.clear()
+    version = nextVersion++
+    savedVersion = NO_VERSION
+    set({ bytes, path: null, name, revision: state.revision + 1, openId: state.openId + 1 })
+  },
+
   /** Replaces the document content (after an edit) and records an undo step. */
   replaceBytes(bytes: Uint8Array): void {
     if (state.bytes) history.record({ bytes: state.bytes, version })

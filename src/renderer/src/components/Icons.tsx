@@ -132,6 +132,12 @@ export const Icon = {
       <path d="M7 14h10v7H7z" />
     </Svg>
   ),
+  scan: () => (
+    <Svg>
+      <path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3" />
+      <path d="M3 12h18" />
+    </Svg>
+  ),
   search: () => (
     <Svg>
       <circle cx="11" cy="11" r="7" />

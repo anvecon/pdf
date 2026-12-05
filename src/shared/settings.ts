@@ -7,6 +7,7 @@
  */
 
 import { DEFAULT_PRINT_SETTINGS, sanitizePrintSettings, type PrintSettings } from './print'
+import { DEFAULT_SCAN_PREFS, sanitizeScanPrefs, type ScanPrefs } from './scan'
 
 export interface AppSettings {
   /** UI language: 'system' (follow the OS) or a supported locale code such as 'de' or 'pt-BR'. */
@@ -17,6 +18,8 @@ export interface AppSettings {
   coverPage: boolean
   /** Last used print dialog options. */
   print: PrintSettings
+  /** Last used scanner address and scan dialog options. */
+  scan: ScanPrefs
 }
 
 export const PAGE_LAYOUTS = ['single', 'two', 'four'] as const
@@ -26,7 +29,8 @@ export const DEFAULT_SETTINGS: Readonly<AppSettings> = Object.freeze({
   language: 'system',
   pageLayout: 'single',
   coverPage: false,
-  print: DEFAULT_PRINT_SETTINGS
+  print: DEFAULT_PRINT_SETTINGS,
+  scan: DEFAULT_SCAN_PREFS
 })
 
 /** BCP 47-ish tag ('de', 'pt-BR', 'zh-CN') or 'system'. */
@@ -48,5 +52,6 @@ export function sanitizeSettings(input: unknown): Partial<AppSettings> {
   }
   if (typeof src.coverPage === 'boolean') out.coverPage = src.coverPage
   if (src.print && typeof src.print === 'object') out.print = { ...DEFAULT_PRINT_SETTINGS, ...sanitizePrintSettings(src.print) }
+  if (src.scan && typeof src.scan === 'object') out.scan = { ...DEFAULT_SCAN_PREFS, ...sanitizeScanPrefs(src.scan) }
   return out
 }

@@ -1,6 +1,7 @@
 /** Types and IPC channel names shared by main, preload and renderer. */
 import type { AppSettings } from './settings'
 import type { PrintApi } from './print'
+import type { ScanApi } from './scan'
 
 export type { AppSettings } from './settings'
 
@@ -39,8 +40,8 @@ export interface OpenFileError {
   error: string
 }
 
-/** `window.api`; printing members come from {@link PrintApi} (see print.ts). */
-export interface AnveconApi extends PrintApi {
+/** `window.api`; printing and scanning members come from {@link PrintApi} (print.ts) and {@link ScanApi} (scan.ts). */
+export interface AnveconApi extends PrintApi, ScanApi {
   /** Shows the native "open" dialog; resolves to null when cancelled. */
   openFileDialog(title: string): Promise<OpenedFile | null>
   /** Reads a PDF file from disk. */

@@ -8,7 +8,7 @@
  */
 import http from 'node:http'
 import https from 'node:https'
-import { ScanError } from '../../core/scan'
+import { ScanError } from '../../core/scan/errors'
 
 export interface HttpResponse {
   status: number

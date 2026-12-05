@@ -1,5 +1,6 @@
 import { contextBridge, ipcRenderer, webUtils, type IpcRendererEvent } from 'electron'
 import { PRINT_IPC } from '../shared/print'
+import { SCAN_IPC, type ScanProgress } from '../shared/scan'
 import { IPC, type AnveconApi, type OpenedFile, type OpenFileError } from '../shared/api'
 
 const api: AnveconApi = {
@@ -39,7 +40,18 @@ const api: AnveconApi = {
   closeWindow: () => ipcRenderer.send(IPC.closeWindow),
   listPrinters: () => ipcRenderer.invoke(PRINT_IPC.listPrinters),
   getPrinterDetails: (name) => ipcRenderer.invoke(PRINT_IPC.printerDetails, name),
-  printPdf: (request) => ipcRenderer.invoke(PRINT_IPC.printPdf, request)
+  printPdf: (request) => ipcRenderer.invoke(PRINT_IPC.printPdf, request),
+  getScannerCapabilities: (deviceUrl) => ipcRenderer.invoke(SCAN_IPC.capabilities, deviceUrl),
+  getScannerStatus: (deviceUrl) => ipcRenderer.invoke(SCAN_IPC.status, deviceUrl),
+  startScan: (deviceUrl, settings) => ipcRenderer.invoke(SCAN_IPC.start, deviceUrl, settings),
+  cancelScan: () => ipcRenderer.invoke(SCAN_IPC.cancel),
+  onScanProgress: (callback) => {
+    const listener = (_event: IpcRendererEvent, progress: ScanProgress): void => callback(progress)
+    ipcRenderer.on(SCAN_IPC.progress, listener)
+    return () => {
+      ipcRenderer.removeListener(SCAN_IPC.progress, listener)
+    }
+  }
 }
 
 contextBridge.exposeInMainWorld('api', api)

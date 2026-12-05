@@ -7,7 +7,7 @@ import { ScanError, type ScanErrorCode, type ScanSettings, imagesToPdf, parseXml
 import { EsclClient, type EsclClientOptions } from '../../src/main/scan/index.ts';
 import { JOB_PATH, PAGE_JPEG, type FakeScanner, closedPort, fixture, startFakeScanner } from './fake-escl.ts';
 
-const FAST: EsclClientOptions = { timeoutMs: 2_000, documentTimeoutMs: 2_000, warmupTimeoutMs: 2_000, retryDelayMs: 10, maxRetryDelayMs: 30 };
+const FAST: EsclClientOptions = { timeoutMs: 2_000, documentTimeoutMs: 2_000, warmupTimeoutMs: 2_000, jobRetryTimeoutMs: 150, retryDelayMs: 10, maxRetryDelayMs: 30 };
 const PLATEN: ScanSettings = { source: 'platen', colorMode: 'RGB24', resolution: 300, region: { pageSize: 'A4' }, intent: 'Document' };
 const ADF: ScanSettings = { source: 'adf', colorMode: 'Grayscale8', resolution: 200 };
 
@@ -139,6 +139,23 @@ test('client: busy scanner (503 on job create, status Processing) → scan.busy'
       await rejectsWith(c.scan(PLATEN), 'scan.busy');
     },
   );
+});
+
+test('client: 503 on job create right after a previous job is retried, then the scan runs', async () => {
+  await withScanner(
+    { handler: (r, log) => (r.method === 'POST' && log.filter((x) => x.method === 'POST').length <= 2 ? { status: 503 } : undefined) },
+    async (s, c) => {
+      const res = await c.scan(PLATEN);
+      assert.equal(res.pages.length, 1);
+      assert.equal(s.log.filter((r) => r.method === 'POST').length, 3);
+    },
+  );
+});
+
+test('client: 409 on job create from an idle device → scan.unsupported', async () => {
+  await withScanner({ handler: (r) => (r.method === 'POST' ? { status: 409 } : undefined) }, async (_s, c) => {
+    await rejectsWith(c.scan(PLATEN), 'scan.unsupported');
+  });
 });
 
 test('client: cancel mid-job deletes the job and rejects with scan.cancelled', async () => {

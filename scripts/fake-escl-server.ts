@@ -1,0 +1,112 @@
+/**
+ * Standalone fake eSCL scanner on 127.0.0.1 for manual checks of the scan
+ * dialog (never a real device). Capabilities: test/fixtures/scan (glass,
+ * feeder, duplex feeder).
+ *
+ *   node --import tsx scripts/fake-escl-server.ts [--port 18080] [--adf-pages 3]
+ *        [--delay 1500] [--images <dir with .jpg files>] [--adf-empty]
+ *
+ * Device address for the app: http://127.0.0.1:<port>/eSCL
+ * Glass jobs yield one page, feeder jobs --adf-pages pages (twice as many
+ * duplex), each after --delay ms, so a scan can be cancelled midway.
+ * Pages are the JPEGs from --images in turn (default: the 48x32 test JPEG).
+ *
+ * Runtime switches (no restart): GET /control?adfEmpty=1|0&delay=ms&adfPages=n
+ * With adfEmpty=1 the status reports ScannerAdfEmpty and feeder jobs get 409.
+ */
+import http from 'node:http';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { PAGE_JPEG, fixture } from '../test/scan/fake-escl.ts';
+
+function arg(name: string): string | undefined {
+  const i = process.argv.indexOf(`--${name}`);
+  return i >= 0 ? process.argv[i + 1] : undefined;
+}
+
+const port = Number(arg('port') ?? 18080);
+const state = {
+  adfPages: Number(arg('adf-pages') ?? 3),
+  delay: Number(arg('delay') ?? 1500),
+  adfEmpty: process.argv.includes('--adf-empty'),
+};
+const imageDir = arg('images');
+const images = imageDir
+  ? readdirSync(resolve(imageDir))
+      .filter((f) => /\.jpe?g$/i.test(f))
+      .sort()
+      .map((f) => new Uint8Array(readFileSync(join(resolve(imageDir), f))))
+  : [PAGE_JPEG];
+if (!images.length) throw new Error(`no .jpg files in ${imageDir}`);
+let nextImage = 0;
+
+const CAPS = fixture('capabilities-laser-mfp.xml');
+const status = (): string => `<?xml version="1.0" encoding="UTF-8"?>
+<scan:ScannerStatus xmlns:scan="http://schemas.hp.com/imaging/escl/2011/05/03" xmlns:pwg="http://www.pwg.org/schemas/2010/12/sm">
+  <pwg:Version>2.63</pwg:Version>
+  <pwg:State>Idle</pwg:State>
+  <scan:AdfState>${state.adfEmpty ? 'ScannerAdfEmpty' : 'ScannerAdfLoaded'}</scan:AdfState>
+</scan:ScannerStatus>
+`;
+
+interface Job {
+  remaining: number;
+  deleted: boolean;
+}
+const jobs = new Map<string, Job>();
+let jobCounter = 0;
+
+const server = http.createServer((req, res) => {
+  const chunks: Buffer[] = [];
+  req.on('data', (c: Buffer) => chunks.push(c));
+  req.on('end', () => {
+    const url = new URL(req.url ?? '/', `http://127.0.0.1:${port}`);
+    const body = Buffer.concat(chunks).toString('utf8');
+    const reply = (code: number, headers: Record<string, string> = {}, data?: string | Uint8Array): void => {
+      console.log(`${new Date().toISOString().slice(11, 23)} ${req.method} ${url.pathname}${url.search} -> ${code}`);
+      res.writeHead(code, headers);
+      res.end(data === undefined ? undefined : Buffer.from(data));
+    };
+    const path = url.pathname;
+
+    if (path === '/control') {
+      const q = url.searchParams;
+      if (q.has('adfEmpty')) state.adfEmpty = q.get('adfEmpty') === '1';
+      if (q.has('delay')) state.delay = Number(q.get('delay'));
+      if (q.has('adfPages')) state.adfPages = Number(q.get('adfPages'));
+      return reply(200, { 'Content-Type': 'application/json' }, JSON.stringify(state));
+    }
+    if (req.method === 'GET' && path === '/eSCL/ScannerCapabilities') return reply(200, { 'Content-Type': 'text/xml' }, CAPS);
+    if (req.method === 'GET' && path === '/eSCL/ScannerStatus') return reply(200, { 'Content-Type': 'text/xml' }, status());
+    if (req.method === 'POST' && path === '/eSCL/ScanJobs') {
+      const feeder = /<pwg:InputSource>Feeder<\/pwg:InputSource>/.test(body);
+      const duplex = /<scan:Duplex>true<\/scan:Duplex>/.test(body);
+      if (feeder && state.adfEmpty) return reply(409);
+      const id = `job-${++jobCounter}`;
+      jobs.set(id, { remaining: feeder ? state.adfPages * (duplex ? 2 : 1) : 1, deleted: false });
+      console.log(`  new ${id}: ${feeder ? (duplex ? 'feeder duplex' : 'feeder') : 'glass'}, ${jobs.get(id)!.remaining} page(s)`);
+      return reply(201, { Location: `/eSCL/ScanJobs/${id}` });
+    }
+    const m = /^\/eSCL\/ScanJobs\/([^/]+)(\/NextDocument)?$/.exec(path);
+    const job = m ? jobs.get(m[1]!) : undefined;
+    if (m && job && req.method === 'GET' && m[2]) {
+      if (job.deleted || job.remaining <= 0) return reply(404);
+      setTimeout(() => {
+        if (job.deleted) return reply(404);
+        job.remaining--;
+        const img = images[nextImage++ % images.length]!;
+        reply(200, { 'Content-Type': 'image/jpeg' }, img);
+      }, state.delay);
+      return;
+    }
+    if (m && job && req.method === 'DELETE' && !m[2]) {
+      job.deleted = true;
+      return reply(200);
+    }
+    return reply(404);
+  });
+});
+
+server.listen(port, '127.0.0.1', () => {
+  console.log(`fake eSCL scanner: http://127.0.0.1:${port}/eSCL  (${images.length} page image(s), delay ${state.delay} ms, feeder ${state.adfPages} page(s)${state.adfEmpty ? ', feeder EMPTY' : ''})`);
+});

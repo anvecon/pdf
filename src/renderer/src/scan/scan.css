@@ -1,0 +1,93 @@
+/* ---- Scan dialog (extends .settings-dialog) ----------------------------------------- */
+.settings-dialog.scan-dialog {
+  width: min(560px, 92vw);
+}
+.scan-device {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+.scan-device > label,
+.scan-fields > label {
+  color: var(--muted);
+  white-space: nowrap;
+}
+.scan-inline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.scan-inline input {
+  flex: 1;
+}
+.scan-fields {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px 12px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.scan-dialog select,
+.scan-dialog input[type='url'] {
+  height: 30px;
+  min-width: 0;
+  padding: 0 6px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font: inherit;
+  color: var(--text);
+  background: var(--panel);
+}
+.scan-dialog select {
+  width: 100%;
+}
+.scan-dialog select:focus-visible,
+.scan-dialog input:focus-visible,
+.scan-dialog .btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.scan-hint {
+  color: var(--muted);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.scan-status,
+.scan-review,
+.scan-error {
+  margin-top: 12px;
+}
+.scan-review {
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: var(--panel-2);
+}
+.scan-error {
+  color: var(--danger);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.scan-progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+.scan-progress progress {
+  flex: 1;
+}
+.scan-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
+.scan-dialog .btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
