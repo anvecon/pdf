@@ -21,6 +21,7 @@ Planned and open work for ANVECON PDF. Items move to the changelog / release not
 - [ ] Form filling UI.
 - [ ] OCR for scanned documents (tesseract.js, Apache-2.0).
 - [ ] Code signing certificate (removes the SmartScreen warning).
+- [ ] Installer texts (license intro, upgrade notice, shortcut/PDF options page) in all 14 app languages; today tr/en/ru, others fall back to English. Check NSIS support for az/kk/uz.
 - [ ] Native-speaker review of machine-translated locales (uk, az, kk, uz, de, fr, es, it, pt-BR, zh-CN, ja).
 
 ## Out of scope
