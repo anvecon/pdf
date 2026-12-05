@@ -36,8 +36,11 @@ import { SCAN_FILE_NAME_PRESETS, effectiveTemplate, expandScanTemplate, plannedS
 import { jpegToPng } from './imageConvert'
 import { availableSources, availableTargets, canScanFrom, reconcileChoice, resolveTarget, sourceOptions, toScanSettings, type ScanChoice } from './options'
 import { applyProfile, canAddProfile, choiceOf, cleanupOf, isProfileModified, layoutOf, makeProfile, newProfileId, sameDevice, seedProfiles, type ScanState } from './profiles'
-import { composeDocPage, extractDocItem, releaseDocItems, type DocItem } from './scanDocCanvas'
-import { docLayout, docPrompt, docResolution, docResolutions, docScanChoice, reducedPages, reviewAfterScan, turn } from './scanDocFlow'
+import { analysePreview, composeDocPage, detectPageObject, extractDocItem, releaseDocItems, type DocItem } from './scanDocCanvas'
+import { DOC_MAX_DPI, docLayout, docPrompt, docResolution, docResolutions, docScanChoice, reducedPages, reviewAfterScan, turn } from './scanDocFlow'
+import { EMPTY_PREVIEW, acceptScanResult, freshFrame, previewAvailability, previewChoice, previewReducer, releasedImage, type PreviewEvent, type PreviewState } from './scanPreview'
+import { classifyObject, firstItemSuggestion, shouldCheckFirstItem, suggestDocType, type DocSuggestion, type FirstItemContext, type SuggestedKind } from './scanSuggest'
+import { ScanPreviewPane } from './ScanPreviewPane'
 import { DocReview } from './DocReview'
 import { layoutModeOf } from './scanLayout'
 import { cleanupEnabled, type CleanupResult } from './scanCleanup'
@@ -76,6 +79,8 @@ type Phase =
   | { kind: 'idle' }
   | { kind: 'connecting' }
   | { kind: 'scanning'; received: number; cancelling: boolean }
+  /** A low-resolution scan of the whole glass for the preview pane (never a pending page). */
+  | { kind: 'previewing'; cancelling: boolean }
   | { kind: 'cleaning'; done: number; total: number }
   /** Pages judged blank are shown before they are left out; `keep` = removed pages the user keeps. */
   | { kind: 'review'; list: ScannedPageData[]; result: CleanupResult; keep: ReadonlySet<number> }
@@ -169,6 +174,27 @@ const FORMAT_KEYS = {
   png: 'scanFormatPng'
 } as const satisfies Record<ScanFileFormat, MessageKey>
 
+/** "Looks like …" line of a suggestion, by the class of the item. */
+const SUGGEST_KEYS = {
+  card: 'scanSuggestCard',
+  passportPage: 'scanSuggestPassportPage',
+  passportSpread: 'scanSuggestPassportSpread',
+  sheet: 'scanSuggestSheet'
+} as const satisfies Record<SuggestedKind, MessageKey>
+
+/** Button that applies a suggestion (switches the document type only). */
+const SUGGEST_USE_KEYS = {
+  standard: 'scanSuggestUseStandard',
+  idCard: 'scanSuggestUseIdCard',
+  passport: 'scanSuggestUsePassport'
+} as const satisfies Record<ScanDocType, MessageKey>
+
+/** Button that switches the type and keeps the page just scanned as the first item. */
+const SUGGEST_KEEP_KEYS = {
+  idCard: 'scanSuggestKeepIdCard',
+  passport: 'scanSuggestKeepPassport'
+} as const satisfies Record<Exclude<ScanDocType, 'standard'>, MessageKey>
+
 /** Destination fields other than the target. */
 type FolderOptions = Omit<ScanDestination, 'target'>
 
@@ -260,6 +286,11 @@ export function ScanDialog(props: ScanDialogProps) {
   const [notice, setNotice] = useState<string | null>(null)
   /** Pages that came from the glass (never removed as blank). */
   const glassPages = useRef(new WeakSet<ScannedPageData>())
+  /** Preview of the glass (object URL in memory only; freed when replaced or when the dialog closes). */
+  const [previewState, setPreviewState] = useState<PreviewState<string>>(EMPTY_PREVIEW)
+  const previewRef = useRef(previewState)
+  /** Standard glass job: the first page looks like an ID card or passport (offered until it is finished). */
+  const [itemSuggestion, setItemSuggestion] = useState<{ page: ScannedPageData; suggestion: DocSuggestion } | null>(null)
 
   const phaseRef = useRef(phase)
   phaseRef.current = phase
@@ -276,8 +307,10 @@ export function ScanDialog(props: ScanDialogProps) {
   const mounted = useRef(true)
   const busy = phase.kind !== 'idle'
   const scanning = phase.kind === 'scanning'
+  /** A device job runs (a scan or a preview): Cancel / Esc / closing cancel it. */
+  const jobRunning = scanning || phase.kind === 'previewing'
   /** The device cannot change while pages are being received or delivered. */
-  const locked = scanning || phase.kind === 'finishing' || phase.kind === 'cleaning' || phase.kind === 'review' || phase.kind === 'analysing' || phase.kind === 'layout'
+  const locked = jobRunning || phase.kind === 'finishing' || phase.kind === 'cleaning' || phase.kind === 'review' || phase.kind === 'analysing' || phase.kind === 'layout'
   const docMode = layout.docType !== 'standard'
   const docType = layout.docType === 'standard' ? null : layout.docType
 
@@ -297,12 +330,30 @@ export function ScanDialog(props: ScanDialogProps) {
     // Closing (or unmounting) while a scan runs cancels the device job.
     return () => {
       mounted.current = false
-      if (phaseRef.current.kind === 'scanning') void api.cancelScan()
+      if (phaseRef.current.kind === 'scanning' || phaseRef.current.kind === 'previewing') void api.cancelScan()
     }
   }, [api])
 
-  // Extracted item images are released when the dialog goes away.
-  useEffect(() => () => releaseDocItems(docItemsRef.current), [])
+  // Extracted item images and the preview image are released when the dialog goes away.
+  useEffect(
+    () => () => {
+      releaseDocItems(docItemsRef.current)
+      dispatchPreview({ type: 'closed' })
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    []
+  )
+
+  /** Updates the preview state and frees an image that is no longer shown. */
+  function dispatchPreview(event: PreviewEvent<string>): void {
+    const prev = previewRef.current
+    const next = previewReducer(prev, event)
+    if (next === prev) return
+    previewRef.current = next
+    const gone = releasedImage(prev, next)
+    if (gone) URL.revokeObjectURL(gone)
+    if (mounted.current) setPreviewState(next)
+  }
 
   useEffect(
     () =>
@@ -345,6 +396,15 @@ export function ScanDialog(props: ScanDialogProps) {
   // Keep the target valid if the document is closed or opened meanwhile.
   useEffect(() => setTarget((tg) => resolveTarget(tg, hasDocument)), [hasDocument])
 
+  // The first-page suggestion goes with its page (finished, saved or delivered).
+  useEffect(() => {
+    if (itemSuggestion && !pages.includes(itemSuggestion.page)) setItemSuggestion(null)
+  }, [pages, itemSuggestion])
+
+  // A preview belongs to the scanner it was taken on: another scanner (or none) drops it.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => dispatchPreview({ type: 'device', deviceUrl: connectedUrl }), [connectedUrl])
+
   /**
    * Loads the capabilities of `address`. A newer connect supersedes a running
    * one (e.g. the remembered address is unreachable and the search found the
@@ -352,7 +412,7 @@ export function ScanDialog(props: ScanDialogProps) {
    */
   async function connect(address: string, device: DeviceRef): Promise<void> {
     const kind = phaseRef.current.kind
-    if (kind === 'scanning' || kind === 'finishing' || kind === 'cleaning' || kind === 'review' || kind === 'analysing' || kind === 'layout') return
+    if (kind === 'scanning' || kind === 'previewing' || kind === 'finishing' || kind === 'cleaning' || kind === 'review' || kind === 'analysing' || kind === 'layout') return
     const gen = ++connectGen.current
     setError(null)
     setNotice(null)
@@ -684,6 +744,8 @@ export function ScanDialog(props: ScanDialogProps) {
       return
     }
     const used = choice
+    /** The first item of a Standard glass job may look like an ID card or passport (unless a fresh preview offered that already). */
+    const firstItem: FirstItemContext = { docType: layout.docType, source: used.source, pendingBefore: pages.length, hadFreshPreview: freshFrame(previewRef.current) !== null }
     setPhase({ kind: 'scanning', received: 0, cancelling: false })
     let collected = pages
     try {
@@ -695,8 +757,11 @@ export function ScanDialog(props: ScanDialogProps) {
         return
       }
       if (used.source === 'platen') for (const p of res.value.pages) glassPages.current.add(p)
-      collected = [...pages, ...res.value.pages]
+      collected = acceptScanResult('pages', pages, res.value).pending
       setPages(collected)
+      dispatchPreview({ type: 'scanned' })
+      const first = res.value.pages[0]
+      if (first && res.value.pages.length === 1 && shouldCheckFirstItem(firstItem)) void checkFirstItem(first, firstItem)
     } catch {
       setError(t('scanErrProtocol'))
       setPhase({ kind: 'idle' })
@@ -727,6 +792,7 @@ export function ScanDialog(props: ScanDialogProps) {
         return
       }
       received = res.value.pages
+      dispatchPreview({ type: 'scanned' })
     } catch {
       setError(t('scanErrProtocol'))
       setPhase({ kind: 'idle' })
@@ -906,14 +972,118 @@ export function ScanDialog(props: ScanDialogProps) {
     if (mounted.current) setPhase({ kind: 'idle' })
   }
 
+  // ---- Preview and document-type suggestion ---------------------------------------------
+
+  /**
+   * Fast low-resolution scan of the whole glass for the preview pane. Goes
+   * through the normal scan IPC (cancellable like a scan); the page is only
+   * shown, never added to the pending pages, never written anywhere.
+   */
+  async function runPreview(): Promise<void> {
+    if (!caps || !connectedUrl || !connected || phaseRef.current.kind !== 'idle') return
+    const pc = previewChoice(caps)
+    if (!pc || previewAvailability(caps, scanSource) !== 'ok') return
+    const device = connectedUrl
+    setError(null)
+    setNotice(null)
+    const started = performance.now()
+    const running: Phase = { kind: 'previewing', cancelling: false }
+    setPhase(running)
+    phaseRef.current = running
+    dispatchPreview({ type: 'start' })
+    try {
+      const res = await api.startScan(device, toScanSettings(caps, pc))
+      if (!mounted.current) return
+      if (!res.ok) {
+        dispatchPreview({ type: res.error === 'scan.cancelled' ? 'cancelled' : 'failed' })
+        if (res.error === 'scan.cancelled') setNotice(t('scanPreviewCancelled'))
+        else setError(errorText(res.error))
+        return
+      }
+      const { preview: page } = acceptScanResult('preview', pages, res.value)
+      if (!page) {
+        dispatchPreview({ type: 'failed' })
+        setError(errorText('scan.unsupported'))
+        return
+      }
+      const shown = await analysePreview(page)
+      if (!mounted.current) {
+        URL.revokeObjectURL(shown.url)
+        return
+      }
+      dispatchPreview({
+        type: 'done',
+        frame: { image: shown.url, width: shown.width, height: shown.height, dpi: page.dpi, detection: shown.detection, deviceUrl: device, ms: performance.now() - started }
+      })
+    } catch (err) {
+      console.error('scan preview failed', err)
+      if (!mounted.current) return
+      dispatchPreview({ type: 'failed' })
+      const code = (err as { code?: unknown } | null)?.code
+      setError(errorText(isScanErrorCode(code) ? code : 'scan.protocol'))
+    } finally {
+      if (mounted.current) setPhase({ kind: 'idle' })
+    }
+  }
+
+  /** Standard glass job: looks at the first page in the background and offers ID card / passport when it fits. */
+  async function checkFirstItem(page: ScannedPageData, ctx: FirstItemContext): Promise<void> {
+    // Pages finer than the document modes accept could not become an item.
+    if (page.dpi > DOC_MAX_DPI) return
+    try {
+      const suggestion = firstItemSuggestion(ctx, classifyObject(await detectPageObject(page)))
+      if (suggestion && mounted.current) setItemSuggestion({ page, suggestion })
+    } catch {
+      // not a JPEG or too large: nothing to suggest
+    }
+  }
+
+  /** Applies a suggestion: the same path as choosing the document type by hand. */
+  function applySuggestion(s: DocSuggestion): void {
+    changeLayout({ ...layout, docType: s.docType })
+  }
+
+  /**
+   * Switches a Standard glass job to ID card / passport and keeps its only
+   * page as the first item (cut out like a document-mode scan). On failure
+   * nothing changes: the page stays pending as a standard page.
+   */
+  async function keepAsDocItem(page: ScannedPageData, s: DocSuggestion): Promise<void> {
+    if (s.docType === 'standard' || phaseRef.current.kind !== 'idle' || pages.length !== 1 || pages[0] !== page) return
+    setError(null)
+    setNotice(null)
+    setPhase({ kind: 'analysing' })
+    let item: DocItem
+    try {
+      item = await extractDocItem(page)
+    } catch (err) {
+      const code = (err as { code?: unknown } | null)?.code
+      if (mounted.current) {
+        setError(errorText(isScanErrorCode(code) ? code : undefined))
+        setPhase({ kind: 'idle' })
+      }
+      return
+    }
+    if (!mounted.current) {
+      releaseDocItems([item])
+      return
+    }
+    setItemSuggestion(null)
+    setPages([])
+    applySuggestion(s)
+    docItemsRef.current = [item]
+    setDocItems([item])
+    setPhase({ kind: 'idle' })
+  }
+
   function cancelScan(): void {
-    if (phase.kind !== 'scanning' || phase.cancelling) return
+    if ((phase.kind !== 'scanning' && phase.kind !== 'previewing') || phase.cancelling) return
     setPhase({ ...phase, cancelling: true })
     void api.cancelScan()
   }
 
   function close(): void {
-    if (scanning) cancelScan()
+    if (jobRunning) cancelScan()
     else if (!busy) dialogRef.current?.close()
   }
 
@@ -936,8 +1106,24 @@ export function ScanDialog(props: ScanDialogProps) {
           : pending && platen
             ? t('scanAnother')
             : t('scanButton')
+  /** The preview pane: for a connected scanner that has a glass. */
+  const showPreviewPane = connected && !!opts && !!caps?.sources.platen
+  const previewAvail = caps ? previewAvailability(caps, scanSource) : 'noGlass'
+  const glassCaps = caps?.sources.platen
+  const glassSize = glassCaps && glassCaps.maxWidth > 0 && glassCaps.maxHeight > 0 ? { width: glassCaps.maxWidth, height: glassCaps.maxHeight } : { width: 216, height: 297 }
+  const fresh = freshFrame(previewState)
+  /** From a fresh preview, while the type can still be changed. */
+  const previewSuggestion = fresh && !pending ? suggestDocType(classifyObject(fresh.detection), layout.docType) : null
+  /** From the first page of a Standard glass job, while it is the only page. */
+  const pageSuggestion =
+    itemSuggestion && layout.docType === 'standard' && docItems.length === 0 && pages.length === 1 && pages[0] === itemSuggestion.page ? itemSuggestion.suggestion : null
+  const suggestText = (s: DocSuggestion): string => t(SUGGEST_KEYS[s.kind], { width: s.longMm, height: s.shortMm })
   const progressText =
-    phase.kind === 'analysing'
+    phase.kind === 'previewing'
+      ? phase.cancelling
+        ? t('scanCancelling')
+        : t('scanPreviewRunning')
+      : phase.kind === 'analysing'
       ? t('scanAnalysing')
       : phase.kind === 'cleaning'
       ? t('scanCleaning', { done: Math.min(phase.done + 1, phase.total), total: phase.total })
@@ -956,14 +1142,14 @@ export function ScanDialog(props: ScanDialogProps) {
   return (
     <dialog
       ref={dialogRef}
-      className="settings-dialog scan-dialog"
+      className={showPreviewPane ? 'settings-dialog scan-dialog with-preview' : 'settings-dialog scan-dialog'}
       aria-labelledby={ids.title}
       onClose={onClose}
       onCancel={(e) => {
-        // Esc cancels a running scan; it never drops scanned pages silently.
+        // Esc cancels a running scan or preview; it never drops scanned pages silently.
         if (busy || pending) {
           e.preventDefault()
-          if (scanning) cancelScan()
+          if (jobRunning) cancelScan()
         }
       }}
     >
@@ -976,11 +1162,12 @@ export function ScanDialog(props: ScanDialogProps) {
       >
         <header className="settings-header">
           <h2 id={ids.title}>{t('scanDialogTitle')}</h2>
-          <button type="button" className="tb-btn" title={t('close')} aria-label={t('close')} disabled={busy && !scanning} onClick={close}>
+          <button type="button" className="tb-btn" title={t('close')} aria-label={t('close')} disabled={busy && !jobRunning} onClick={close}>
             <Icon.close />
           </button>
         </header>
 
+        <div className="scan-main">
         <div className="scan-body">
         <div className="scan-profile">
           <label htmlFor={ids.profile}>{t('scanProfile')}</label>
@@ -1169,6 +1356,14 @@ export function ScanDialog(props: ScanDialogProps) {
                 ))}
               </select>
               {docMode && <div className="scan-hint">{caps?.sources.platen ? t('scanDocHint') : t('scanDocNoGlass')}</div>}
+              {previewSuggestion && (
+                <div className="scan-suggest" role="status">
+                  <span>{suggestText(previewSuggestion)}</span>
+                  <button type="button" className="btn" onClick={() => applySuggestion(previewSuggestion)}>
+                    {t(SUGGEST_USE_KEYS[previewSuggestion.docType])}
+                  </button>
+                </div>
+              )}
             </div>
 
             {layout.docType === 'passport' && (
@@ -1405,6 +1600,16 @@ export function ScanDialog(props: ScanDialogProps) {
           </fieldset>
         )}
         </div>
+        {showPreviewPane && (
+          <ScanPreviewPane
+            state={previewState}
+            availability={previewAvail}
+            canRun={!busy}
+            glass={glassSize}
+            onPreview={() => void runPreview()}
+          />
+        )}
+        </div>
 
         <div className="scan-bottom">
 
@@ -1424,6 +1629,15 @@ export function ScanDialog(props: ScanDialogProps) {
                     : toFolder
                       ? t('scanPagesReadyFolder', { count: pages.length })
                       : t('scanPagesReady', { count: pages.length })}
+          </div>
+        )}
+
+        {pageSuggestion && itemSuggestion && pageSuggestion.docType !== 'standard' && !busy && (
+          <div className="scan-suggest scan-suggest-page" role="status">
+            <span>{suggestText(pageSuggestion)}</span>
+            <button type="button" className="btn" onClick={() => void keepAsDocItem(itemSuggestion.page, pageSuggestion)}>
+              {t(SUGGEST_KEEP_KEYS[pageSuggestion.docType])}
+            </button>
           </div>
         )}
 
@@ -1506,7 +1720,7 @@ export function ScanDialog(props: ScanDialogProps) {
                 {t('scanBlankContinue')}
               </button>
             </>
-          ) : phase.kind === 'scanning' ? (
+          ) : phase.kind === 'scanning' || phase.kind === 'previewing' ? (
             <button type="button" className="btn" disabled={phase.cancelling} onClick={cancelScan}>
               {t('scanCancel')}
             </button>

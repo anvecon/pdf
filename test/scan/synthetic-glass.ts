@@ -97,6 +97,14 @@ export class Glass {
     });
   }
 
+  /** Text-like rows (dashes 1.2 mm high every `pitchMm`) in an axis-aligned block, e.g. the print of a sheet on the glass. */
+  textLines(xMm: number, yMm: number, wMm: number, hMm: number, level = 40, pitchMm = 5): void {
+    for (let row = yMm; row + 1.2 <= yMm + hMm; row += pitchMm)
+      for (let y = Math.floor(row * this.px); y < Math.min(this.h, Math.ceil((row + 1.2) * this.px)); y++)
+        for (let x = Math.floor(xMm * this.px); x < Math.min(this.w, Math.ceil((xMm + wMm) * this.px)); x++)
+          if ((x / this.px) % 4 < 3) this.v[y * this.w + x] = level;
+  }
+
   specks(count: number, seed = 5, level = 60): void {
     const r = rng(seed);
     for (let n = 0; n < count; n++) {

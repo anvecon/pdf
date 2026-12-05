@@ -36,24 +36,48 @@ const jpegBlob = (bytes: Uint8Array): Blob => new Blob([bytes as Uint8Array<Arra
 
 let nextId = 1
 
-/** Finds the item on one scanned page and cuts out its upright copy. Throws ScanError-like errors for unusable pages. */
-export async function extractDocItem(page: ScannedPageData): Promise<DocItem> {
+/** A full-glass JPEG page that can be analysed: its pixel size. Throws ScanError-like errors for unusable pages. */
+function checkedSize(page: ScannedPageData): { width: number; height: number } {
   if (scannedPageKind(page) !== 'jpeg') throw Object.assign(new Error('scan: not a JPEG page'), { code: 'scan.unsupported' })
   const size = getImageSize(page.bytes)
   if (size.width * size.height > MAX_SOURCE_PIXELS) throw Object.assign(new Error('scan: page too large'), { code: 'scan.unsupported' })
+  return size
+}
+
+/** Finds the item on a page, on a copy of at most OBJECT_ANALYSIS_MAX_SIDE pixels; the result is in pixels of that copy. */
+async function detectOnCopy(page: ScannedPageData, size: { width: number; height: number }): Promise<{ det: ObjectDetection; aw: number; ah: number }> {
   const scale = Math.min(1, OBJECT_ANALYSIS_MAX_SIDE / Math.max(size.width, size.height))
   const aw = Math.max(1, Math.round(size.width * scale))
   const ah = Math.max(1, Math.round(size.height * scale))
   const small = await createImageBitmap(jpegBlob(page.bytes), { resizeWidth: aw, resizeHeight: ah, resizeQuality: 'medium' })
-  let det: ObjectDetection
   try {
     const canvas = new OffscreenCanvas(aw, ah)
     const ctx = context(canvas)
     ctx.drawImage(small, 0, 0)
-    det = detectObject(minChannelGray(ctx.getImageData(0, 0, aw, ah)), page.dpi * (aw / size.width))
+    return { det: detectObject(minChannelGray(ctx.getImageData(0, 0, aw, ah)), page.dpi * (aw / size.width)), aw, ah }
   } finally {
     small.close()
   }
+}
+
+/** The item on a scanned full-glass page (for the document-type suggestion; nothing is cut out). */
+export async function detectPageObject(page: ScannedPageData): Promise<ObjectDetection> {
+  return (await detectOnCopy(page, checkedSize(page))).det
+}
+
+/** A preview frame: an in-memory object URL of the JPEG (the caller revokes it) and the item found on it, in pixels of the image. */
+export async function analysePreview(page: ScannedPageData): Promise<{ url: string; width: number; height: number; detection: ObjectDetection }> {
+  const size = checkedSize(page)
+  const { det, aw } = await detectOnCopy(page, size)
+  const k = size.width / aw
+  const detection = k === 1 ? det : { ...det, rect: { ...det.rect, cx: det.rect.cx * k, cy: det.rect.cy * k, width: det.rect.width * k, height: det.rect.height * k } }
+  return { url: URL.createObjectURL(jpegBlob(page.bytes)), width: size.width, height: size.height, detection }
+}
+
+/** Finds the item on one scanned page and cuts out its upright copy. Throws ScanError-like errors for unusable pages. */
+export async function extractDocItem(page: ScannedPageData): Promise<DocItem> {
+  const size = checkedSize(page)
+  const { det, aw, ah } = await detectOnCopy(page, size)
   const plan = extractionPlan(det, { width: aw, height: ah }, size)
   const full = await createImageBitmap(jpegBlob(page.bytes))
   try {
