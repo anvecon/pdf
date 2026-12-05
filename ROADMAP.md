@@ -17,7 +17,7 @@ Planned and open work for ANVECON PDF. Items move to the changelog / release not
 
 ## Later
 
-- [ ] Annotations: highlight, comment, arrow, box.
+- [x] Annotations: highlight, rectangle, ellipse, arrow, line, pen (0.4.0). Comment text UI still open.
 - [ ] Form filling UI.
 - [ ] OCR for scanned documents (tesseract.js, Apache-2.0).
 - [ ] Code signing certificate (removes the SmartScreen warning).
