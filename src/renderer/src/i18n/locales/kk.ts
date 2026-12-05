@@ -446,7 +446,39 @@ const kk = {
   stampRemoveWhiteHint: 'Сканерленген қолтаңбалар үшін: ақшыл пикселдер мөлдір болады',
   stampFileDialogTitle: 'Қолтаңба немесе мөр суретін таңдаңыз',
   stampError: 'Мөрлер кітапханасындағы әрекет сәтсіз аяқталды',
-  errorStampNotFound: 'Мөр табылмады.'
+  errorStampNotFound: 'Мөр табылмады.',
+
+  // Markup (annotation) tools
+  annotateMenu: 'Белгілеу',
+  annotateHighlight: 'Ерекшелеу',
+  annotateRectangle: 'Тіктөртбұрыш',
+  annotateEllipse: 'Эллипс',
+  annotateArrow: 'Нұсқар',
+  annotateLine: 'Сызық',
+  annotatePen: 'Қалам',
+  annotateHintHighlight: 'Мәтінді таңдаңыз немесе аумақты сүйреңіз',
+  annotateHintShape: 'Бетте сүйреңіз · Shift: шаршы / шеңбер',
+  annotateHintLine: 'Бетте сүйреңіз · Shift: 45° қадам',
+  annotateHintPen: 'Еркін сызыңыз',
+  annotateColor: 'Түс',
+  annotateCustomColor: 'Таңдамалы түс',
+  colorRed: 'Қызыл',
+  colorBlue: 'Көк',
+  colorGreen: 'Жасыл',
+  colorYellow: 'Сары',
+  colorBlack: 'Қара',
+  annotateWidth: 'Қалыңдық',
+  unitPt: '{value} пт',
+  annotateFill: 'Жартылай мөлдір бояу',
+  annotateArrowHead: 'Нұсқар ұшы',
+  arrowOpen: 'Ашық',
+  arrowClosed: 'Толық',
+  annotateDone: 'Дайын',
+  annotateDoneEsc: 'Дайын (Esc)',
+  annotateDeleteDel: 'Белгіні жою (Del)',
+  annotateSelected: 'Белгі',
+  annotateReadOnly: 'Бұл белгі түрін тек жоюға болады',
+  highlightSelection: 'Таңдалған мәтінді ерекшелеу'
 } satisfies Messages
 
 export default kk

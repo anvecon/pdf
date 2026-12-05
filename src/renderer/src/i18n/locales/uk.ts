@@ -446,7 +446,39 @@ const uk = {
   stampRemoveWhiteHint: 'Для відсканованих підписів: майже білі пікселі стануть прозорими',
   stampFileDialogTitle: 'Виберіть зображення підпису або печатки',
   stampError: 'Помилка бібліотеки печаток',
-  errorStampNotFound: 'Печатку не знайдено.'
+  errorStampNotFound: 'Печатку не знайдено.',
+
+  // Markup (annotation) tools
+  annotateMenu: 'Позначки',
+  annotateHighlight: 'Маркер',
+  annotateRectangle: 'Прямокутник',
+  annotateEllipse: 'Еліпс',
+  annotateArrow: 'Стрілка',
+  annotateLine: 'Лінія',
+  annotatePen: 'Перо',
+  annotateHintHighlight: 'Виділіть текст або обведіть область',
+  annotateHintShape: 'Протягніть по сторінці · Shift: квадрат / коло',
+  annotateHintLine: 'Протягніть по сторінці · Shift: крок 45°',
+  annotateHintPen: 'Малюйте від руки',
+  annotateColor: 'Колір',
+  annotateCustomColor: 'Власний колір',
+  colorRed: 'Червоний',
+  colorBlue: 'Синій',
+  colorGreen: 'Зелений',
+  colorYellow: 'Жовтий',
+  colorBlack: 'Чорний',
+  annotateWidth: 'Товщина',
+  unitPt: '{value} пт',
+  annotateFill: 'Напівпрозора заливка',
+  annotateArrowHead: 'Наконечник',
+  arrowOpen: 'Відкритий',
+  arrowClosed: 'Зафарбований',
+  annotateDone: 'Готово',
+  annotateDoneEsc: 'Готово (Esc)',
+  annotateDeleteDel: 'Видалити позначку (Del)',
+  annotateSelected: 'Позначка',
+  annotateReadOnly: 'Позначку цього типу можна лише видалити',
+  highlightSelection: 'Виділити текст маркером'
 } satisfies Messages
 
 export default uk

@@ -446,7 +446,39 @@ const uz = {
   stampRemoveWhiteHint: 'Skanerlangan imzolar uchun: oqqa yaqin piksellar shaffof bo‘ladi',
   stampFileDialogTitle: 'Imzo yoki muhr rasmini tanlang',
   stampError: 'Muhrlar kutubxonasida amal bajarilmadi',
-  errorStampNotFound: 'Muhr topilmadi.'
+  errorStampNotFound: 'Muhr topilmadi.',
+
+  // Markup (annotation) tools
+  annotateMenu: 'Belgilash',
+  annotateHighlight: 'Ajratish',
+  annotateRectangle: 'To‘rtburchak',
+  annotateEllipse: 'Ellips',
+  annotateArrow: 'Strelka',
+  annotateLine: 'Chiziq',
+  annotatePen: 'Qalam',
+  annotateHintHighlight: 'Matnni tanlang yoki maydonni torting',
+  annotateHintShape: 'Sahifada torting · Shift: kvadrat / doira',
+  annotateHintLine: 'Sahifada torting · Shift: 45° qadam',
+  annotateHintPen: 'Erkin chizing',
+  annotateColor: 'Rang',
+  annotateCustomColor: 'Maxsus rang',
+  colorRed: 'Qizil',
+  colorBlue: 'Ko‘k',
+  colorGreen: 'Yashil',
+  colorYellow: 'Sariq',
+  colorBlack: 'Qora',
+  annotateWidth: 'Qalinlik',
+  unitPt: '{value} pt',
+  annotateFill: 'Yarim shaffof bo‘yoq',
+  annotateArrowHead: 'Strelka uchi',
+  arrowOpen: 'Ochiq',
+  arrowClosed: 'To‘la',
+  annotateDone: 'Tayyor',
+  annotateDoneEsc: 'Tayyor (Esc)',
+  annotateDeleteDel: 'Belgini o‘chirish (Del)',
+  annotateSelected: 'Belgi',
+  annotateReadOnly: 'Bu turdagi belgini faqat o‘chirish mumkin',
+  highlightSelection: 'Tanlangan matnni ajratish'
 } satisfies Messages
 
 export default uz

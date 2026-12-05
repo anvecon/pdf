@@ -443,7 +443,39 @@ const en = {
   stampRemoveWhiteHint: 'For scanned signatures: near-white pixels become transparent',
   stampFileDialogTitle: 'Choose a signature or stamp image',
   stampError: 'Stamp library action failed',
-  errorStampNotFound: 'Stamp not found.'
+  errorStampNotFound: 'Stamp not found.',
+
+  // Markup (annotation) tools
+  annotateMenu: 'Annotate',
+  annotateHighlight: 'Highlight',
+  annotateRectangle: 'Rectangle',
+  annotateEllipse: 'Ellipse',
+  annotateArrow: 'Arrow',
+  annotateLine: 'Line',
+  annotatePen: 'Pen',
+  annotateHintHighlight: 'Select text or drag an area',
+  annotateHintShape: 'Drag on the page · Shift: square / circle',
+  annotateHintLine: 'Drag on the page · Shift: 45° steps',
+  annotateHintPen: 'Draw freehand',
+  annotateColor: 'Color',
+  annotateCustomColor: 'Custom color',
+  colorRed: 'Red',
+  colorBlue: 'Blue',
+  colorGreen: 'Green',
+  colorYellow: 'Yellow',
+  colorBlack: 'Black',
+  annotateWidth: 'Width',
+  unitPt: '{value} pt',
+  annotateFill: 'Translucent fill',
+  annotateArrowHead: 'Arrowhead',
+  arrowOpen: 'Open',
+  arrowClosed: 'Filled',
+  annotateDone: 'Done',
+  annotateDoneEsc: 'Done (Esc)',
+  annotateDeleteDel: 'Delete markup (Del)',
+  annotateSelected: 'Markup',
+  annotateReadOnly: 'This kind of markup can only be deleted',
+  highlightSelection: 'Highlight selected text'
 } satisfies Messages
 
 export default en

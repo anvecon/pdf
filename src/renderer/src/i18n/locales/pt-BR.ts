@@ -446,7 +446,39 @@ const ptBR = {
   stampRemoveWhiteHint: 'Para assinaturas digitalizadas: pixels quase brancos ficam transparentes',
   stampFileDialogTitle: 'Escolha a imagem de uma assinatura ou carimbo',
   stampError: 'Falha na biblioteca de carimbos',
-  errorStampNotFound: 'Carimbo não encontrado.'
+  errorStampNotFound: 'Carimbo não encontrado.',
+
+  // Markup (annotation) tools
+  annotateMenu: 'Anotar',
+  annotateHighlight: 'Realçar',
+  annotateRectangle: 'Retângulo',
+  annotateEllipse: 'Elipse',
+  annotateArrow: 'Seta',
+  annotateLine: 'Linha',
+  annotatePen: 'Caneta',
+  annotateHintHighlight: 'Selecione texto ou arraste uma área',
+  annotateHintShape: 'Arraste na página · Shift: quadrado / círculo',
+  annotateHintLine: 'Arraste na página · Shift: passos de 45°',
+  annotateHintPen: 'Desenhe à mão livre',
+  annotateColor: 'Cor',
+  annotateCustomColor: 'Cor personalizada',
+  colorRed: 'Vermelho',
+  colorBlue: 'Azul',
+  colorGreen: 'Verde',
+  colorYellow: 'Amarelo',
+  colorBlack: 'Preto',
+  annotateWidth: 'Espessura',
+  unitPt: '{value} pt',
+  annotateFill: 'Preenchimento translúcido',
+  annotateArrowHead: 'Ponta da seta',
+  arrowOpen: 'Aberta',
+  arrowClosed: 'Cheia',
+  annotateDone: 'Concluir',
+  annotateDoneEsc: 'Concluir (Esc)',
+  annotateDeleteDel: 'Excluir anotação (Del)',
+  annotateSelected: 'Anotação',
+  annotateReadOnly: 'Este tipo de anotação só pode ser excluído',
+  highlightSelection: 'Realçar o texto selecionado'
 } satisfies Messages
 
 export default ptBR

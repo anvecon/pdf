@@ -446,7 +446,39 @@ const ja = {
   stampRemoveWhiteHint: 'スキャンした署名向け: 白に近いピクセルを透明にします',
   stampFileDialogTitle: '署名またはスタンプの画像を選択',
   stampError: 'スタンプライブラリの操作に失敗しました',
-  errorStampNotFound: 'スタンプが見つかりません。'
+  errorStampNotFound: 'スタンプが見つかりません。',
+
+  // Markup (annotation) tools
+  annotateMenu: '注釈',
+  annotateHighlight: 'ハイライト',
+  annotateRectangle: '四角形',
+  annotateEllipse: '楕円',
+  annotateArrow: '矢印',
+  annotateLine: '線',
+  annotatePen: 'ペン',
+  annotateHintHighlight: 'テキストを選択するか範囲をドラッグ',
+  annotateHintShape: 'ページ上でドラッグ · Shift: 正方形 / 円',
+  annotateHintLine: 'ページ上でドラッグ · Shift: 45° 単位',
+  annotateHintPen: 'フリーハンドで描画',
+  annotateColor: '色',
+  annotateCustomColor: 'カスタム色',
+  colorRed: '赤',
+  colorBlue: '青',
+  colorGreen: '緑',
+  colorYellow: '黄',
+  colorBlack: '黒',
+  annotateWidth: '太さ',
+  unitPt: '{value} pt',
+  annotateFill: '半透明の塗りつぶし',
+  annotateArrowHead: '矢印の先端',
+  arrowOpen: '開いた矢印',
+  arrowClosed: '塗りつぶし矢印',
+  annotateDone: '完了',
+  annotateDoneEsc: '完了 (Esc)',
+  annotateDeleteDel: '注釈を削除 (Del)',
+  annotateSelected: '注釈',
+  annotateReadOnly: 'この種類の注釈は削除のみできます',
+  highlightSelection: '選択したテキストをハイライト'
 } satisfies Messages
 
 export default ja

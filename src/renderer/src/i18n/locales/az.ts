@@ -446,7 +446,39 @@ const az = {
   stampRemoveWhiteHint: 'Skan edilmiş imzalar üçün: ağa yaxın piksellər şəffaf olur',
   stampFileDialogTitle: 'İmza və ya möhür şəkli seçin',
   stampError: 'Möhür kitabxanası əməliyyatı alınmadı',
-  errorStampNotFound: 'Möhür tapılmadı.'
+  errorStampNotFound: 'Möhür tapılmadı.',
+
+  // Markup (annotation) tools
+  annotateMenu: 'Qeyd et',
+  annotateHighlight: 'Vurğula',
+  annotateRectangle: 'Düzbucaqlı',
+  annotateEllipse: 'Ellips',
+  annotateArrow: 'Ox',
+  annotateLine: 'Xətt',
+  annotatePen: 'Qələm',
+  annotateHintHighlight: 'Mətni seçin və ya sahəni dartın',
+  annotateHintShape: 'Səhifədə dartın · Shift: kvadrat / dairə',
+  annotateHintLine: 'Səhifədə dartın · Shift: 45° addım',
+  annotateHintPen: 'Sərbəst çəkin',
+  annotateColor: 'Rəng',
+  annotateCustomColor: 'Xüsusi rəng',
+  colorRed: 'Qırmızı',
+  colorBlue: 'Mavi',
+  colorGreen: 'Yaşıl',
+  colorYellow: 'Sarı',
+  colorBlack: 'Qara',
+  annotateWidth: 'Qalınlıq',
+  unitPt: '{value} pt',
+  annotateFill: 'Yarımşəffaf doldurma',
+  annotateArrowHead: 'Ox ucu',
+  arrowOpen: 'Açıq',
+  arrowClosed: 'Dolu',
+  annotateDone: 'Hazır',
+  annotateDoneEsc: 'Hazır (Esc)',
+  annotateDeleteDel: 'Qeydi sil (Del)',
+  annotateSelected: 'Qeyd',
+  annotateReadOnly: 'Bu qeyd növü yalnız silinə bilər',
+  highlightSelection: 'Seçilmiş mətni vurğula'
 } satisfies Messages
 
 export default az

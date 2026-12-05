@@ -446,7 +446,39 @@ const zhCN = {
   stampRemoveWhiteHint: '适用于扫描的签名:接近白色的像素将变为透明',
   stampFileDialogTitle: '选择签名或印章图像',
   stampError: '印章库操作失败',
-  errorStampNotFound: '未找到印章。'
+  errorStampNotFound: '未找到印章。',
+
+  // Markup (annotation) tools
+  annotateMenu: '批注',
+  annotateHighlight: '高亮',
+  annotateRectangle: '矩形',
+  annotateEllipse: '椭圆',
+  annotateArrow: '箭头',
+  annotateLine: '直线',
+  annotatePen: '画笔',
+  annotateHintHighlight: '选择文本或拖出一个区域',
+  annotateHintShape: '在页面上拖动 · Shift:正方形 / 圆形',
+  annotateHintLine: '在页面上拖动 · Shift:45° 步进',
+  annotateHintPen: '自由绘制',
+  annotateColor: '颜色',
+  annotateCustomColor: '自定义颜色',
+  colorRed: '红色',
+  colorBlue: '蓝色',
+  colorGreen: '绿色',
+  colorYellow: '黄色',
+  colorBlack: '黑色',
+  annotateWidth: '粗细',
+  unitPt: '{value} pt',
+  annotateFill: '半透明填充',
+  annotateArrowHead: '箭头样式',
+  arrowOpen: '开放',
+  arrowClosed: '实心',
+  annotateDone: '完成',
+  annotateDoneEsc: '完成 (Esc)',
+  annotateDeleteDel: '删除批注 (Del)',
+  annotateSelected: '批注',
+  annotateReadOnly: '此类批注只能删除',
+  highlightSelection: '高亮所选文本'
 } satisfies Messages
 
 export default zhCN

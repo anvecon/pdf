@@ -446,7 +446,39 @@ const de = {
   stampRemoveWhiteHint: 'Für gescannte Unterschriften: fast weiße Pixel werden transparent',
   stampFileDialogTitle: 'Bild einer Unterschrift oder eines Stempels wählen',
   stampError: 'Aktion in der Stempelbibliothek fehlgeschlagen',
-  errorStampNotFound: 'Stempel nicht gefunden.'
+  errorStampNotFound: 'Stempel nicht gefunden.',
+
+  // Markup (annotation) tools
+  annotateMenu: 'Markieren',
+  annotateHighlight: 'Hervorheben',
+  annotateRectangle: 'Rechteck',
+  annotateEllipse: 'Ellipse',
+  annotateArrow: 'Pfeil',
+  annotateLine: 'Linie',
+  annotatePen: 'Stift',
+  annotateHintHighlight: 'Text auswählen oder einen Bereich aufziehen',
+  annotateHintShape: 'Auf der Seite ziehen · Umschalt: Quadrat / Kreis',
+  annotateHintLine: 'Auf der Seite ziehen · Umschalt: 45°-Schritte',
+  annotateHintPen: 'Freihand zeichnen',
+  annotateColor: 'Farbe',
+  annotateCustomColor: 'Eigene Farbe',
+  colorRed: 'Rot',
+  colorBlue: 'Blau',
+  colorGreen: 'Grün',
+  colorYellow: 'Gelb',
+  colorBlack: 'Schwarz',
+  annotateWidth: 'Stärke',
+  unitPt: '{value} pt',
+  annotateFill: 'Halbtransparente Füllung',
+  annotateArrowHead: 'Pfeilspitze',
+  arrowOpen: 'Offen',
+  arrowClosed: 'Gefüllt',
+  annotateDone: 'Fertig',
+  annotateDoneEsc: 'Fertig (Esc)',
+  annotateDeleteDel: 'Markierung löschen (Entf)',
+  annotateSelected: 'Markierung',
+  annotateReadOnly: 'Diese Markierungsart kann nur gelöscht werden',
+  highlightSelection: 'Ausgewählten Text hervorheben'
 } satisfies Messages
 
 export default de

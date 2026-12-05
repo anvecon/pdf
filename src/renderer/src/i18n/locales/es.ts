@@ -446,7 +446,39 @@ const es = {
   stampRemoveWhiteHint: 'Para firmas escaneadas: los píxeles casi blancos se vuelven transparentes',
   stampFileDialogTitle: 'Elija la imagen de una firma o un sello',
   stampError: 'Error en la biblioteca de sellos',
-  errorStampNotFound: 'No se encontró el sello.'
+  errorStampNotFound: 'No se encontró el sello.',
+
+  // Markup (annotation) tools
+  annotateMenu: 'Anotar',
+  annotateHighlight: 'Resaltar',
+  annotateRectangle: 'Rectángulo',
+  annotateEllipse: 'Elipse',
+  annotateArrow: 'Flecha',
+  annotateLine: 'Línea',
+  annotatePen: 'Lápiz',
+  annotateHintHighlight: 'Seleccione texto o arrastre un área',
+  annotateHintShape: 'Arrastre en la página · Mayús: cuadrado / círculo',
+  annotateHintLine: 'Arrastre en la página · Mayús: pasos de 45°',
+  annotateHintPen: 'Dibuje a mano alzada',
+  annotateColor: 'Color',
+  annotateCustomColor: 'Color personalizado',
+  colorRed: 'Rojo',
+  colorBlue: 'Azul',
+  colorGreen: 'Verde',
+  colorYellow: 'Amarillo',
+  colorBlack: 'Negro',
+  annotateWidth: 'Grosor',
+  unitPt: '{value} pt',
+  annotateFill: 'Relleno translúcido',
+  annotateArrowHead: 'Punta de flecha',
+  arrowOpen: 'Abierta',
+  arrowClosed: 'Rellena',
+  annotateDone: 'Listo',
+  annotateDoneEsc: 'Listo (Esc)',
+  annotateDeleteDel: 'Eliminar anotación (Supr)',
+  annotateSelected: 'Anotación',
+  annotateReadOnly: 'Este tipo de anotación solo se puede eliminar',
+  highlightSelection: 'Resaltar el texto seleccionado'
 } satisfies Messages
 
 export default es

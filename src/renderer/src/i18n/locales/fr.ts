@@ -447,7 +447,39 @@ const fr = {
   stampRemoveWhiteHint: 'Pour les signatures numérisées : les pixels presque blancs deviennent transparents',
   stampFileDialogTitle: 'Choisir l’image d’une signature ou d’un tampon',
   stampError: 'Échec de l’opération dans la bibliothèque de tampons',
-  errorStampNotFound: 'Tampon introuvable.'
+  errorStampNotFound: 'Tampon introuvable.',
+
+  // Markup (annotation) tools
+  annotateMenu: 'Annoter',
+  annotateHighlight: 'Surligner',
+  annotateRectangle: 'Rectangle',
+  annotateEllipse: 'Ellipse',
+  annotateArrow: 'Flèche',
+  annotateLine: 'Ligne',
+  annotatePen: 'Crayon',
+  annotateHintHighlight: 'Sélectionnez du texte ou tracez une zone',
+  annotateHintShape: 'Faites glisser sur la page · Maj : carré / cercle',
+  annotateHintLine: 'Faites glisser sur la page · Maj : pas de 45°',
+  annotateHintPen: 'Dessinez à main levée',
+  annotateColor: 'Couleur',
+  annotateCustomColor: 'Couleur personnalisée',
+  colorRed: 'Rouge',
+  colorBlue: 'Bleu',
+  colorGreen: 'Vert',
+  colorYellow: 'Jaune',
+  colorBlack: 'Noir',
+  annotateWidth: 'Épaisseur',
+  unitPt: '{value} pt',
+  annotateFill: 'Remplissage translucide',
+  annotateArrowHead: 'Pointe de flèche',
+  arrowOpen: 'Ouverte',
+  arrowClosed: 'Pleine',
+  annotateDone: 'Terminé',
+  annotateDoneEsc: 'Terminé (Échap)',
+  annotateDeleteDel: 'Supprimer l’annotation (Suppr)',
+  annotateSelected: 'Annotation',
+  annotateReadOnly: 'Ce type d’annotation peut seulement être supprimé',
+  highlightSelection: 'Surligner le texte sélectionné'
 } satisfies Messages
 
 export default fr

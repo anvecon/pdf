@@ -448,7 +448,39 @@ const tr = {
   stampRemoveWhiteHint: 'Taranmış imzalar için: beyaza yakın pikseller saydam olur',
   stampFileDialogTitle: 'İmza ya da kaşe görseli seçin',
   stampError: 'Kaşe kitaplığı işlemi başarısız',
-  errorStampNotFound: 'Kaşe bulunamadı.'
+  errorStampNotFound: 'Kaşe bulunamadı.',
+
+  // İşaretleme (annotation) araçları
+  annotateMenu: 'İşaretle',
+  annotateHighlight: 'Vurgula',
+  annotateRectangle: 'Dikdörtgen',
+  annotateEllipse: 'Elips',
+  annotateArrow: 'Ok',
+  annotateLine: 'Çizgi',
+  annotatePen: 'Kalem',
+  annotateHintHighlight: 'Metni seçin ya da bir alan sürükleyin',
+  annotateHintShape: 'Sayfada sürükleyin · Shift: kare / daire',
+  annotateHintLine: 'Sayfada sürükleyin · Shift: 45° adım',
+  annotateHintPen: 'Serbest çizin',
+  annotateColor: 'Renk',
+  annotateCustomColor: 'Özel renk',
+  colorRed: 'Kırmızı',
+  colorBlue: 'Mavi',
+  colorGreen: 'Yeşil',
+  colorYellow: 'Sarı',
+  colorBlack: 'Siyah',
+  annotateWidth: 'Kalınlık',
+  unitPt: '{value} pt',
+  annotateFill: 'Yarı saydam dolgu',
+  annotateArrowHead: 'Ok ucu',
+  arrowOpen: 'Açık uç',
+  arrowClosed: 'Dolu uç',
+  annotateDone: 'Bitti',
+  annotateDoneEsc: 'Bitti (Esc)',
+  annotateDeleteDel: 'İşareti sil (Del)',
+  annotateSelected: 'İşaret',
+  annotateReadOnly: 'Bu işaret türü yalnızca silinebilir',
+  highlightSelection: 'Seçili metni vurgula'
 } as const
 
 export default tr

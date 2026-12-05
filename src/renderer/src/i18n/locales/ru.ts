@@ -448,7 +448,39 @@ const ru = {
   stampRemoveWhiteHint: 'Для отсканированных подписей: почти белые пиксели станут прозрачными',
   stampFileDialogTitle: 'Выберите изображение подписи или печати',
   stampError: 'Ошибка библиотеки печатей',
-  errorStampNotFound: 'Печать не найдена.'
+  errorStampNotFound: 'Печать не найдена.',
+
+  // Markup (annotation) tools
+  annotateMenu: 'Пометки',
+  annotateHighlight: 'Маркер',
+  annotateRectangle: 'Прямоугольник',
+  annotateEllipse: 'Эллипс',
+  annotateArrow: 'Стрелка',
+  annotateLine: 'Линия',
+  annotatePen: 'Перо',
+  annotateHintHighlight: 'Выделите текст или обведите область',
+  annotateHintShape: 'Протяните по странице · Shift: квадрат / круг',
+  annotateHintLine: 'Протяните по странице · Shift: шаг 45°',
+  annotateHintPen: 'Рисуйте от руки',
+  annotateColor: 'Цвет',
+  annotateCustomColor: 'Свой цвет',
+  colorRed: 'Красный',
+  colorBlue: 'Синий',
+  colorGreen: 'Зелёный',
+  colorYellow: 'Жёлтый',
+  colorBlack: 'Чёрный',
+  annotateWidth: 'Толщина',
+  unitPt: '{value} пт',
+  annotateFill: 'Полупрозрачная заливка',
+  annotateArrowHead: 'Наконечник',
+  arrowOpen: 'Открытый',
+  arrowClosed: 'Закрашенный',
+  annotateDone: 'Готово',
+  annotateDoneEsc: 'Готово (Esc)',
+  annotateDeleteDel: 'Удалить пометку (Del)',
+  annotateSelected: 'Пометка',
+  annotateReadOnly: 'Пометку этого типа можно только удалить',
+  highlightSelection: 'Выделить текст маркером'
 } satisfies Messages
 
 export default ru

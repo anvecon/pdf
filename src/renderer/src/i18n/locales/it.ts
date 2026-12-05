@@ -446,7 +446,39 @@ const it = {
   stampRemoveWhiteHint: 'Per firme scansionate: i pixel quasi bianchi diventano trasparenti',
   stampFileDialogTitle: 'Scegli l’immagine di una firma o di un timbro',
   stampError: 'Operazione nella libreria dei timbri non riuscita',
-  errorStampNotFound: 'Timbro non trovato.'
+  errorStampNotFound: 'Timbro non trovato.',
+
+  // Markup (annotation) tools
+  annotateMenu: 'Annota',
+  annotateHighlight: 'Evidenzia',
+  annotateRectangle: 'Rettangolo',
+  annotateEllipse: 'Ellisse',
+  annotateArrow: 'Freccia',
+  annotateLine: 'Linea',
+  annotatePen: 'Penna',
+  annotateHintHighlight: 'Seleziona del testo o trascina un’area',
+  annotateHintShape: 'Trascina sulla pagina · Maiusc: quadrato / cerchio',
+  annotateHintLine: 'Trascina sulla pagina · Maiusc: passi di 45°',
+  annotateHintPen: 'Disegna a mano libera',
+  annotateColor: 'Colore',
+  annotateCustomColor: 'Colore personalizzato',
+  colorRed: 'Rosso',
+  colorBlue: 'Blu',
+  colorGreen: 'Verde',
+  colorYellow: 'Giallo',
+  colorBlack: 'Nero',
+  annotateWidth: 'Spessore',
+  unitPt: '{value} pt',
+  annotateFill: 'Riempimento traslucido',
+  annotateArrowHead: 'Punta della freccia',
+  arrowOpen: 'Aperta',
+  arrowClosed: 'Piena',
+  annotateDone: 'Fine',
+  annotateDoneEsc: 'Fine (Esc)',
+  annotateDeleteDel: 'Elimina annotazione (Canc)',
+  annotateSelected: 'Annotazione',
+  annotateReadOnly: 'Questo tipo di annotazione può solo essere eliminato',
+  highlightSelection: 'Evidenzia il testo selezionato'
 } satisfies Messages
 
 export default it
