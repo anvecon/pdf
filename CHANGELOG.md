@@ -1,0 +1,71 @@
+# Changelog
+
+All notable changes to Anvecon PDF. Versions follow [Semantic Versioning](https://semver.org/);
+planned work is in [ROADMAP.md](ROADMAP.md).
+
+## 0.5.1
+
+- The product name is now written **Anvecon PDF** (was "ANVECON PDF") in the app, the
+  installer, shortcuts and file names. Settings, stamps and scan profiles are kept; Windows
+  treats both spellings as the same folder and registry key.
+- Repository prepared for publishing: README with screenshots, changelog, contributing and
+  security notes, issue templates, package metadata.
+
+## 0.5.0
+
+- **Document tabs:** open several PDFs at once, switch with the tab bar, close with Ctrl+W.
+- "Show in folder" for the open document.
+- File dialogs start in the document's folder, otherwise in the last chosen folder (not
+  Downloads).
+
+## 0.4.4
+
+- NOTICE lists every bundled component, including the pdf.js runtime assets.
+
+## 0.4.3
+
+- **About dialog** (F1): version, license text, third-party components, website and contact.
+- Installer: Apache-2.0 license page before the install mode page.
+
+## 0.4.2
+
+- Installer: the directory page says when a version is already installed (upgrade, reinstall
+  or downgrade, with both versions).
+
+## 0.4.1
+
+- Scan dialog: scanned pages are shown in the preview pane; fixed page rotation option.
+
+## 0.4.0
+
+- **Markup tools:** highlight text, rectangle, ellipse, line, arrow and freehand pen; select,
+  move and edit annotations afterwards.
+- **Hand tool** and drag-to-scroll panning.
+- Scan: **ID card and passport layouts** on A4 at real size, with a review step.
+- Scan dialog: preview on the glass and a document type suggestion; scanner frame strips and
+  stray fibres are treated as empty glass.
+
+## 0.3.0
+
+- Installer: page with desktop shortcut, Start menu shortcut and "open PDF files with" options;
+  the choices are remembered for upgrades.
+
+## 0.2.0
+
+- App version shown in Settings; ROADMAP.md added.
+
+## 0.1.0
+
+First version.
+
+- PDF viewer on PDF.js: thumbnails, find, zoom, single / two-page / 2×2 layouts.
+- Page operations: select, rotate, delete, reorder, insert from PDF, save pages as a new PDF,
+  crop; undo and redo.
+- Images from the clipboard or a file; a library of signatures and stamps with white
+  background removal.
+- Printing: own print dialog with preview, page ranges, layout, driver two-sided and
+  **manual two-sided** printing.
+- **Network scanning** over eSCL with mDNS discovery: glass and feeder, profiles,
+  save to folder as PDF, JPEG or PNG; skip blank pages, straighten, crop to content.
+- 14 UI languages and persistent settings.
+- Windows installer (NSIS) with app and .pdf file icons.
