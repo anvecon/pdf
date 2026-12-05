@@ -27,6 +27,7 @@ const fr = {
   rotate: 'Faire pivoter la vue',
   find: 'Rechercher (Ctrl+F)',
   settings: 'Paramètres',
+  toolbarMore: 'Plus d’outils',
 
   // Thumbnail sidebar
   thumbnails: 'Miniatures',

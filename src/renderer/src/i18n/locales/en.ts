@@ -23,6 +23,7 @@ const en = {
   rotate: 'Rotate view',
   find: 'Find (Ctrl+F)',
   settings: 'Settings',
+  toolbarMore: 'More tools',
 
   // Thumbnail sidebar
   thumbnails: 'Thumbnails',

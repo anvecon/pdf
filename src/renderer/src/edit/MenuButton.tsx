@@ -9,6 +9,10 @@ export interface MenuEntry {
   icon?: () => ReactNode
   disabled?: boolean
   danger?: boolean
+  /** Toggle state; shown as a check mark and exposed as a menu checkbox. */
+  checked?: boolean
+  /** Tooltip. */
+  title?: string
   onSelect(): void
 }
 export type MenuItem = MenuEntry | { kind: 'separator' } | { kind: 'heading'; label: string }
@@ -45,7 +49,9 @@ export function MenuItems({ items, onDone }: { items: readonly MenuItem[]; onDon
           <button
             key={i}
             className={item.danger ? 'menu-item danger' : 'menu-item'}
-            role="menuitem"
+            role={item.checked === undefined ? 'menuitem' : 'menuitemcheckbox'}
+            aria-checked={item.checked}
+            title={item.title}
             disabled={item.disabled}
             onClick={() => {
               onDone()
@@ -55,6 +61,7 @@ export function MenuItems({ items, onDone }: { items: readonly MenuItem[]; onDon
             <span className="menu-icon">{item.icon?.()}</span>
             <span className="menu-label">{item.label}</span>
             {item.shortcut && <span className="menu-shortcut">{item.shortcut}</span>}
+            {item.checked !== undefined && <span className="menu-checkmark">{item.checked && <Icon.check />}</span>}
           </button>
         )
       })}
@@ -67,10 +74,14 @@ interface Props {
   icon: () => ReactNode
   disabled?: boolean
   items: readonly MenuItem[]
+  /** Show the dropdown chevron after the icon (default true). */
+  chevron?: boolean
+  /** Extra classes for the dropdown (e.g. `menu-end` to align it to the button's end). */
+  menuClassName?: string
 }
 
 /** Icon toolbar button with a dropdown menu (same look as the View menu). */
-export function MenuButton({ label, icon, disabled, items }: Props) {
+export function MenuButton({ label, icon, disabled, items, chevron = true, menuClassName }: Props) {
   const [open, setOpen] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
@@ -84,7 +95,7 @@ export function MenuButton({ label, icon, disabled, items }: Props) {
     const onBlur = (): void => setOpen(false)
     window.addEventListener('pointerdown', onPointerDown, true)
     window.addEventListener('blur', onBlur)
-    menuRef.current?.querySelector<HTMLElement>('[role="menuitem"]:not(:disabled)')?.focus()
+    menuRef.current?.querySelector<HTMLElement>('[role^="menuitem"]:not(:disabled)')?.focus()
     return () => {
       window.removeEventListener('pointerdown', onPointerDown, true)
       window.removeEventListener('blur', onBlur)
@@ -104,7 +115,7 @@ export function MenuButton({ label, icon, disabled, items }: Props) {
     <div className="menu-root" ref={rootRef}>
       <button
         ref={buttonRef}
-        className="tb-btn menu-button"
+        className={chevron ? 'tb-btn menu-button' : 'tb-btn menu-button icon-only'}
         title={label}
         aria-label={label}
         aria-haspopup="menu"
@@ -113,10 +124,10 @@ export function MenuButton({ label, icon, disabled, items }: Props) {
         onClick={() => setOpen((v) => !v)}
       >
         {icon()}
-        <Icon.chevronDown />
+        {chevron && <Icon.chevronDown />}
       </button>
       {open && (
-        <div ref={menuRef} className="menu" role="menu" aria-label={label} onKeyDown={(e) => menuKeyDown(e, menuRef.current, close)}>
+        <div ref={menuRef} className={menuClassName ? `menu ${menuClassName}` : 'menu'} role="menu" aria-label={label} onKeyDown={(e) => menuKeyDown(e, menuRef.current, close)}>
           <MenuItems items={items} onDone={() => setOpen(false)} />
         </div>
       )}

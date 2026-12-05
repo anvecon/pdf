@@ -26,6 +26,7 @@ const kk = {
   rotate: 'Көріністі бұру',
   find: 'Іздеу (Ctrl+F)',
   settings: 'Баптаулар',
+  toolbarMore: 'Басқа құралдар',
 
   // Thumbnail sidebar
   thumbnails: 'Нобайлар',

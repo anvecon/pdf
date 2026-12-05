@@ -23,6 +23,7 @@ const ru = {
   rotate: 'Повернуть вид',
   find: 'Найти (Ctrl+F)',
   settings: 'Настройки',
+  toolbarMore: 'Другие инструменты',
 
   // Thumbnail sidebar
   thumbnails: 'Миниатюры',

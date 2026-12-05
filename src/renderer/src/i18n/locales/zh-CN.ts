@@ -26,6 +26,7 @@ const zhCN = {
   rotate: '旋转视图',
   find: '查找 (Ctrl+F)',
   settings: '设置',
+  toolbarMore: '更多工具',
 
   // Thumbnail sidebar
   thumbnails: '缩略图',

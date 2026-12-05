@@ -26,6 +26,7 @@ const ptBR = {
   rotate: 'Girar visualização',
   find: 'Localizar (Ctrl+F)',
   settings: 'Configurações',
+  toolbarMore: 'Mais ferramentas',
 
   // Thumbnail sidebar
   thumbnails: 'Miniaturas',

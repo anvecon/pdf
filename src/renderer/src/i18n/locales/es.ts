@@ -26,6 +26,7 @@ const es = {
   rotate: 'Girar vista',
   find: 'Buscar (Ctrl+F)',
   settings: 'Configuración',
+  toolbarMore: 'Más herramientas',
 
   // Thumbnail sidebar
   thumbnails: 'Miniaturas',

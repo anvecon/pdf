@@ -26,6 +26,7 @@ const az = {
   rotate: 'Görünüşü döndər',
   find: 'Axtar (Ctrl+F)',
   settings: 'Parametrlər',
+  toolbarMore: 'Digər alətlər',
 
   // Thumbnail sidebar
   thumbnails: 'Miniatürlər',

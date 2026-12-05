@@ -28,6 +28,7 @@ const tr = {
   rotate: 'Görünümü döndür',
   find: 'Bul (Ctrl+F)',
   settings: 'Ayarlar',
+  toolbarMore: 'Diğer araçlar',
 
   // Thumbnail sidebar
   thumbnails: 'Küçük resimler',

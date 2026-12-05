@@ -26,6 +26,7 @@ const ja = {
   rotate: '表示を回転',
   find: '検索 (Ctrl+F)',
   settings: '設定',
+  toolbarMore: 'その他のツール',
 
   // Thumbnail sidebar
   thumbnails: 'サムネイル',

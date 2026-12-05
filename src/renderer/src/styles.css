@@ -63,15 +63,22 @@ button {
   padding: 0 10px;
   background: var(--panel);
   border-bottom: 1px solid var(--border);
+  position: relative;
   z-index: 10;
+}
+/* Set by useToolbarFit when the centre group no longer fits centred in the window:
+   it is then centred between the left and right groups. */
+.toolbar.uncentered {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+.toolbar.uncentered .tb-group.center {
+  justify-content: safe center;
 }
 
 .tb-group {
   display: flex;
   align-items: center;
   gap: 2px;
-  /* Groups may shrink to their grid track; their items never shrink, so
-     overflowing labels are detectable (scrollWidth) and switch to icon-only. */
   min-width: 0;
 }
 .tb-group > * {
@@ -98,12 +105,22 @@ button {
   padding: 0 10px 0 8px;
   white-space: nowrap;
 }
-/* Icon-only buttons when the labels do not fit (see useCompactLabels); tooltips keep the text. */
-.toolbar.compact .tb-btn.labeled {
-  padding: 0 7px;
+/* Hidden row with every toolbar item at full size; useToolbarFit reads the widths and
+   moves items that do not fit into the More menu. Clipped so it never adds scroll overflow. */
+.tb-measure {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
 }
-.toolbar.compact .tb-label {
-  display: none;
+.tb-measure-row {
+  width: max-content;
+}
+.tb-measure-row > * {
+  display: flex;
+  align-items: center;
+  gap: inherit;
 }
 .tb-btn:hover:not(:disabled) {
   background: var(--panel-2);
@@ -364,6 +381,9 @@ button {
 .tb-btn.menu-button {
   gap: 2px;
   padding: 0 5px 0 7px;
+}
+.tb-btn.menu-button.icon-only {
+  padding: 0 7px;
 }
 .tb-btn.menu-button[aria-expanded='true'] {
   background: var(--panel-2);
@@ -732,6 +752,23 @@ button {
 .menu-item.danger .menu-icon,
 .menu-item.danger .menu-label {
   color: var(--danger);
+}
+/* Toolbar More menu: aligned to the button's end, scrolls when taller than the window. */
+.menu.menu-end {
+  left: auto;
+  right: 0;
+  transform: none;
+}
+.menu.tb-overflow-menu {
+  max-width: min(380px, calc(100vw - 16px));
+  max-height: calc(100vh - var(--toolbar-h) - 12px);
+  overflow-y: auto;
+}
+.menu-checkmark {
+  display: inline-flex;
+  width: 18px;
+  margin-inline-start: 8px;
+  color: var(--accent);
 }
 .menu.context-menu {
   position: fixed;
@@ -1133,16 +1170,4 @@ button {
   height: 26px;
   min-width: 26px;
   padding: 0 4px;
-}
-
-/* Narrow windows: the right group only needs its own width (the centre group is no longer
-   centred) and the zoom percentage is hidden. Depends on the window width only, so it does
-   not interfere with the label collapse in useCompactLabels. */
-@media (max-width: 1060px) {
-  .toolbar {
-    grid-template-columns: minmax(0, 1fr) auto auto;
-  }
-  .tb-zoom {
-    display: none;
-  }
 }

@@ -26,6 +26,7 @@ const de = {
   rotate: 'Ansicht drehen',
   find: 'Suchen (Strg+F)',
   settings: 'Einstellungen',
+  toolbarMore: 'Weitere Werkzeuge',
 
   // Thumbnail sidebar
   thumbnails: 'Miniaturansichten',

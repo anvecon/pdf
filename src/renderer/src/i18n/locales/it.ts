@@ -26,6 +26,7 @@ const it = {
   rotate: 'Ruota vista',
   find: 'Trova (Ctrl+F)',
   settings: 'Impostazioni',
+  toolbarMore: 'Altri strumenti',
 
   // Thumbnail sidebar
   thumbnails: 'Miniature',

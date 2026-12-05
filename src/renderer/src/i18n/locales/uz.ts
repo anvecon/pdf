@@ -26,6 +26,7 @@ const uz = {
   rotate: 'Koʻrinishni burish',
   find: 'Qidirish (Ctrl+F)',
   settings: 'Sozlamalar',
+  toolbarMore: 'Boshqa vositalar',
 
   // Thumbnail sidebar
   thumbnails: 'Eskizlar',

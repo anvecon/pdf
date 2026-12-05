@@ -26,6 +26,7 @@ const uk = {
   rotate: 'Повернути вигляд',
   find: 'Знайти (Ctrl+F)',
   settings: 'Налаштування',
+  toolbarMore: 'Інші інструменти',
 
   // Thumbnail sidebar
   thumbnails: 'Мініатюри',
