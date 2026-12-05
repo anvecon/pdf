@@ -29,6 +29,7 @@ Before every commit: `npm run typecheck`, `npm test` and `npm run build` must pa
 | `src/renderer/src/viewer/` | PDF.js viewer: pages, thumbnails, layout, find |
 | `src/renderer/src/state/` | Document store (bytes, dirty, history) and UI state |
 | `src/renderer/src/i18n/` | Built-in i18n; see its README |
+| `src/renderer/src/edit/` | Editing UI: page operations, crop tool, image placement, stamps panel |
 | `src/core/pdf-edit/` | Pure editing core on pdf-lib; see its README |
 | `test/` | Unit tests; `test/fixtures/` generated fixtures; `test/.out/` ignored outputs |
 | `resources/fonts/` | Bundled fonts (Noto Sans, OFL) |
