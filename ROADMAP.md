@@ -4,7 +4,8 @@ Planned and open work for Anvecon PDF. Items move to the changelog / release not
 
 ## Next
 
-- [ ] **Automatic updates** — check for a new version on start, download in the background, offer "Restart to update". Use electron-updater (MIT) with a release feed (GitHub Releases of `github.com/anvecon` or anvecon.com). Needs a decision on where installers are published; unsigned builds work but show SmartScreen.
+- [ ] **Automatic updates, stage 2** — electron-updater: download in the background (differential via .blockmap), verify SHA-512, "Restart to update". Feed from update.anvecon.com (generic provider) with GitHub as fallback. Stage 1 (0.6.0): update notice banner, check via update.anvecon.com → GitHub fallback.
+- [ ] **Automatic updates** (original note) — check for a new version on start, download in the background, offer "Restart to update". Use electron-updater (MIT) with a release feed (GitHub Releases of `github.com/anvecon` or anvecon.com). Needs a decision on where installers are published; unsigned builds work but show SmartScreen.
 - [ ] **Version shown in "Installed apps"** — verify after the first upgrade install (0.1.0 → 0.2.0) that settings, stamps and scan profiles in `%APPDATA%\Anvecon PDF` survive.
 
 - [ ] **Usage statistics (opt-in, anonymous)** — asked once at first run / install, default off, changeable in Settings. Sends a random install id, app version, Windows version and UI language; country is derived server-side (Cloudflare `CF-IPCountry`), the IP is never stored. Shares the endpoint with the update check (Cloudflare Worker + D1/KV on anvecon.com, free tier). Requires a privacy policy page on anvecon.com linked from About.
