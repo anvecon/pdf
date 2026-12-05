@@ -1,12 +1,15 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
-// Layout and range modules only: the composer (pdf-lib work) runs in the worker.
+// Layout, range and duplex planning only: the composer (pdf-lib work) runs in the worker.
+import { MAX_MANUAL_DUPLEX_SHEETS, manualDuplexSheetCount } from '@core/print/duplex'
 import { MAX_CUSTOM_SCALE, MIN_CUSTOM_SCALE, PAPER_SIZES, type LayoutOptions } from '@core/print/layout'
 import { formatPageRange, resolvePrintPages } from '@core/print/range'
 import {
   DEFAULT_PRINT_SETTINGS,
+  isManualDuplex,
   MAX_COPIES,
   PAPER_CHOICES,
   PRINT_ERROR_CODES,
+  type DuplexMode,
   type PaperId,
   type PrintApi,
   type PrintErrorCode,
@@ -17,8 +20,9 @@ import {
 import { Icon } from '../components/Icons'
 import type { PDFDocumentProxy } from '../viewer/pdfjs'
 import { useI18n } from '../i18n'
+import { ManualDuplexPrompt } from './ManualDuplexPrompt'
 import { PrintPreview } from './PrintPreview'
-import { printDocument } from './printDocument'
+import { printDocument, printManualDuplex } from './printDocument'
 import './print.css'
 
 export interface PrintDialogProps {
@@ -38,7 +42,12 @@ export interface PrintDialogProps {
   onClose(): void
 }
 
-type Phase = { kind: 'idle' } | { kind: 'preparing'; done: number; total: number } | { kind: 'sending' }
+type Phase =
+  | { kind: 'idle' }
+  | { kind: 'preparing'; done: number; total: number }
+  | { kind: 'sending'; pass?: 'fronts' | 'backs' }
+  /** Manual two-sided: waiting for the user to turn the stack over. */
+  | { kind: 'flip'; blankBack: boolean }
 
 /** Fallback when the printer's default paper is unknown. */
 function localeDefaultPaper(): PaperId {
@@ -76,13 +85,17 @@ export function PrintDialog(props: PrintDialogProps) {
   const [phase, setPhase] = useState<Phase>({ kind: 'idle' })
   const [error, setError] = useState<string | null>(null)
   const abortRef = useRef<AbortController | null>(null)
+  const flipRef = useRef<((go: boolean) => void) | null>(null)
   const printButtonRef = useRef<HTMLButtonElement>(null)
   const set = <K extends keyof PrintSettings>(key: K, value: PrintSettings[K]) => setSettings((s) => ({ ...s, [key]: value }))
 
   useEffect(() => {
     const dialog = dialogRef.current
     if (dialog && !dialog.open) dialog.showModal()
-    return () => abortRef.current?.abort()
+    return () => {
+      abortRef.current?.abort()
+      flipRef.current?.(false)
+    }
   }, [])
 
   // Printers: keep the remembered one if it still exists, else the system default.
@@ -132,7 +145,12 @@ export function PrintDialog(props: PrintDialogProps) {
   const layout: LayoutOptions = { scaleMode: settings.scaleMode, customScale: settings.customScale, orientation: settings.orientation }
   const busy = phase.kind !== 'idle'
   const printer = printers?.find((p) => p.name === settings.deviceName)
-  const canPrint = !busy && range.ok && !!printer
+  const manual = isManualDuplex(settings.duplex)
+  const manualSheets = manual && range.ok ? manualDuplexSheetCount(range.indices.length, settings.copies) : 0
+  const manualTooMany = manualSheets > MAX_MANUAL_DUPLEX_SHEETS
+  const canPrint = !busy && range.ok && !!printer && !manualTooMany
+  // The driver would drop two-sided printing (see src/main/print/index.ts).
+  const driverDuplexMissing = details?.duplex === false && (settings.duplex === 'longEdge' || settings.duplex === 'shortEdge')
 
   const rangeError = range.ok
     ? null
@@ -155,6 +173,7 @@ export function PrintDialog(props: PrintDialogProps) {
     const ac = new AbortController()
     abortRef.current = ac
     setPhase({ kind: 'preparing', done: 0, total: range.indices.length })
+    if (manual) return startManual(ac)
     try {
       const result = await printDocument(
         api,
@@ -169,7 +188,7 @@ export function PrintDialog(props: PrintDialogProps) {
           copies: settings.copies,
           collate: settings.collate,
           color: settings.color,
-          duplex: settings.duplex,
+          duplex: settings.duplex as DuplexMode,
           systemDialog
         },
         (done, total) => setPhase({ kind: 'preparing', done, total }),
@@ -193,7 +212,64 @@ export function PrintDialog(props: PrintDialogProps) {
     }
   }
 
+  async function startManual(ac: AbortController): Promise<void> {
+    if (!range.ok || !printer) return
+    try {
+      const result = await printManualDuplex(
+        api,
+        {
+          bytes,
+          indices: range.indices,
+          deviceName: printer.name,
+          paper: paperId,
+          scaleMode: settings.scaleMode,
+          customScale: settings.customScale,
+          orientation: settings.orientation,
+          copies: settings.copies,
+          collate: settings.collate,
+          color: settings.color
+        },
+        {
+          edge: settings.duplex === 'manualShort' ? 'short' : 'long',
+          reverseBacks: settings.manualReverseBacks,
+          rotateBacks: settings.manualRotateBacks
+        },
+        {
+          onProgress: (done, total) => setPhase({ kind: 'preparing', done, total }),
+          onSending: (pass) => setPhase({ kind: 'sending', pass }),
+          waitForFlip: ({ blankBack }) =>
+            new Promise<boolean>((resolve) => {
+              flipRef.current = (go) => {
+                flipRef.current = null
+                resolve(go)
+              }
+              setPhase({ kind: 'flip', blankBack })
+            }),
+          signal: ac.signal
+        }
+      )
+      if (ac.signal.aborted) return
+      if (result.ok || (result.cancelled && result.frontsSent)) {
+        props.onPrinted?.(settings, printer)
+        dialogRef.current?.close()
+        return
+      }
+      setPhase({ kind: 'idle' })
+      if (!result.cancelled) setError(errorText(result.error ?? 'ERR_PRINT_FAILED'))
+    } catch (err) {
+      setPhase({ kind: 'idle' })
+      if (err instanceof DOMException && err.name === 'AbortError') return
+      setError(errorText(err instanceof Error ? err.message : String(err)))
+    } finally {
+      if (abortRef.current === ac) abortRef.current = null
+    }
+  }
+
   function cancel(): void {
+    if (phase.kind === 'flip') {
+      flipRef.current?.(false)
+      return
+    }
     if (phase.kind === 'preparing') {
       abortRef.current?.abort()
       setPhase({ kind: 'idle' })
@@ -202,7 +278,7 @@ export function PrintDialog(props: PrintDialogProps) {
     }
   }
 
-  const sheetCount = range.ok ? range.indices.length : 0
+  const sheetCount = range.ok ? (manual ? manualDuplexSheetCount(range.indices.length, 1) : range.indices.length) : 0
   const percent = phase.kind === 'preparing' && phase.total > 0 ? Math.round((phase.done / phase.total) * 100) : 0
 
   return (
@@ -228,12 +304,21 @@ export function PrintDialog(props: PrintDialogProps) {
       >
         <header className="settings-header">
           <h2 id={ids.title}>{t('printDialogTitle')}</h2>
-          <button type="button" className="tb-btn" title={t('close')} aria-label={t('close')} disabled={busy} onClick={cancel}>
+          <button type="button" className="tb-btn" title={t('close')} aria-label={t('close')} disabled={busy && phase.kind !== 'flip'} onClick={cancel}>
             <Icon.close />
           </button>
         </header>
 
-        <div className="print-body">
+        {phase.kind === 'flip' && (
+          <ManualDuplexPrompt
+            edge={settings.duplex === 'manualShort' ? 'short' : 'long'}
+            blankBack={phase.blankBack}
+            onContinue={() => flipRef.current?.(true)}
+            onCancel={() => flipRef.current?.(false)}
+          />
+        )}
+
+        <div className="print-body" hidden={phase.kind === 'flip'}>
           <fieldset className="print-fields" disabled={busy}>
             <label htmlFor={ids.printer}>{t('printPrinter')}</label>
             <select
@@ -351,14 +436,43 @@ export function PrintDialog(props: PrintDialogProps) {
               <option value="gray">{t('printGrayscale')}</option>
             </select>
 
-            <label htmlFor={ids.duplex}>{t('printDuplex')}</label>
+            <label htmlFor={ids.duplex} className="print-label-top">
+              {t('printDuplex')}
+            </label>
             <div>
               <select id={ids.duplex} value={settings.duplex} onChange={(e) => set('duplex', e.target.value as PrintSettings['duplex'])}>
                 <option value="simplex">{t('printDuplexSimplex')}</option>
                 <option value="longEdge">{t('printDuplexLong')}</option>
                 <option value="shortEdge">{t('printDuplexShort')}</option>
+                <option value="manualLong">{t('printDuplexManualLong')}</option>
+                <option value="manualShort">{t('printDuplexManualShort')}</option>
               </select>
-              {details?.duplex === false && settings.duplex !== 'simplex' && <div className="print-hint">{t('printDuplexUnsupported')}</div>}
+              {driverDuplexMissing && (
+                <div className="print-warning" role="status">
+                  <span>{t('printDuplexUnsupported')}</span>
+                  <button
+                    type="button"
+                    className="btn"
+                    onClick={() => set('duplex', settings.duplex === 'shortEdge' ? 'manualShort' : 'manualLong')}
+                  >
+                    {t('printDuplexUseManual')}
+                  </button>
+                </div>
+              )}
+              {manual && (
+                <div className="print-manual">
+                  <div className="print-hint">{t('printManualInfo')}</div>
+                  <label className="print-check">
+                    <input type="checkbox" checked={settings.manualReverseBacks} onChange={(e) => set('manualReverseBacks', e.target.checked)} />
+                    {t('printManualReverse')}
+                  </label>
+                  <label className="print-check">
+                    <input type="checkbox" checked={settings.manualRotateBacks} onChange={(e) => set('manualRotateBacks', e.target.checked)} />
+                    {t('printManualRotate')}
+                  </label>
+                  {manualTooMany && <div className="print-error">{t('printManualTooMany', { count: manualSheets })}</div>}
+                </div>
+              )}
             </div>
           </fieldset>
 
@@ -385,15 +499,21 @@ export function PrintDialog(props: PrintDialogProps) {
           </div>
         )}
 
-        {busy && (
+        {busy && phase.kind !== 'flip' && (
           <div className="print-progress" role="status" aria-live="polite">
             <progress max={100} value={phase.kind === 'preparing' ? percent : undefined} />
-            <span>{phase.kind === 'preparing' ? t('printPreparing', { current: phase.done, total: phase.total }) : t('printSending')}</span>
+            <span>
+              {phase.kind === 'preparing'
+                ? t('printPreparing', { current: phase.done, total: phase.total })
+                : phase.kind === 'sending' && phase.pass
+                  ? t(phase.pass === 'fronts' ? 'printManualSendingFronts' : 'printManualSendingBacks')
+                  : t('printSending')}
+            </span>
           </div>
         )}
 
-        <footer className="print-buttons">
-          <button type="button" className="btn print-system" disabled={!canPrint} title={t('printSystemDialogTooltip')} onClick={() => void start(true)}>
+        <footer className="print-buttons" hidden={phase.kind === 'flip'}>
+          <button type="button" className="btn print-system" disabled={!canPrint || manual} title={t('printSystemDialogTooltip')} onClick={() => void start(true)}>
             {t('printSystemDialog')}
           </button>
           <button type="button" className="btn" disabled={phase.kind === 'sending'} onClick={cancel}>

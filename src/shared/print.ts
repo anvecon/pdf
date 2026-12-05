@@ -15,11 +15,23 @@ export type PaperId = Exclude<PaperChoice, 'printer'>
 export const RANGE_MODES = ['all', 'current', 'selection', 'custom'] as const
 export const SCALE_MODES = ['fit', 'shrink', 'actual', 'custom'] as const
 export const ORIENTATIONS = ['auto', 'portrait', 'landscape'] as const
+/** Two-sided modes the printer driver handles (sent with a print job). */
 export const DUPLEX_MODES = ['simplex', 'longEdge', 'shortEdge'] as const
+/**
+ * Dialog choices: the driver modes plus manual two-sided printing, where the
+ * app prints the fronts, asks the user to turn the stack over and prints the
+ * backs (works on any printer; see src/core/print/duplex.ts).
+ */
+export const DUPLEX_CHOICES = [...DUPLEX_MODES, 'manualLong', 'manualShort'] as const
 export type PrintRangeModeSetting = (typeof RANGE_MODES)[number]
 export type PrintScaleModeSetting = (typeof SCALE_MODES)[number]
 export type PrintOrientationSetting = (typeof ORIENTATIONS)[number]
 export type DuplexMode = (typeof DUPLEX_MODES)[number]
+export type DuplexChoice = (typeof DUPLEX_CHOICES)[number]
+
+export function isManualDuplex(choice: DuplexChoice): choice is 'manualLong' | 'manualShort' {
+  return choice === 'manualLong' || choice === 'manualShort'
+}
 
 export const MAX_COPIES = 999
 
@@ -35,7 +47,11 @@ export interface PrintSettings {
   customScale: number
   orientation: PrintOrientationSetting
   color: boolean
-  duplex: DuplexMode
+  duplex: DuplexChoice
+  /** Manual two-sided: print the backs last-to-first. */
+  manualReverseBacks: boolean
+  /** Manual two-sided: turn the backs 180° (relative to what the binding edge needs). */
+  manualRotateBacks: boolean
   paper: PaperChoice
 }
 
@@ -49,6 +65,8 @@ export const DEFAULT_PRINT_SETTINGS: Readonly<PrintSettings> = Object.freeze({
   orientation: 'auto',
   color: true,
   duplex: 'simplex',
+  manualReverseBacks: false,
+  manualRotateBacks: false,
   paper: 'printer'
 })
 
@@ -69,7 +87,9 @@ export function sanitizePrintSettings(input: unknown): Partial<PrintSettings> {
   if (typeof src.customScale === 'number' && src.customScale >= 10 && src.customScale <= 400) out.customScale = Math.round(src.customScale)
   if (oneOf(ORIENTATIONS, src.orientation)) out.orientation = src.orientation
   if (typeof src.color === 'boolean') out.color = src.color
-  if (oneOf(DUPLEX_MODES, src.duplex)) out.duplex = src.duplex
+  if (oneOf(DUPLEX_CHOICES, src.duplex)) out.duplex = src.duplex
+  if (typeof src.manualReverseBacks === 'boolean') out.manualReverseBacks = src.manualReverseBacks
+  if (typeof src.manualRotateBacks === 'boolean') out.manualRotateBacks = src.manualRotateBacks
   if (oneOf(PAPER_CHOICES, src.paper)) out.paper = src.paper
   return out
 }

@@ -17,3 +17,14 @@ test('app settings carry print options with defaults filled in', () => {
   assert.deepEqual(s.print, { ...DEFAULT_PRINT_SETTINGS, copies: 2 });
   assert.equal(sanitizeSettings({ print: 'x' }).print, undefined);
 });
+
+test('sanitizePrintSettings: manual two-sided choices and toggles', () => {
+  assert.deepEqual(sanitizePrintSettings({ duplex: 'manualShort', manualReverseBacks: true, manualRotateBacks: false }), {
+    duplex: 'manualShort',
+    manualReverseBacks: true,
+    manualRotateBacks: false,
+  });
+  assert.deepEqual(sanitizePrintSettings({ duplex: 'manual', manualReverseBacks: 1, manualRotateBacks: 'yes' }), {});
+  assert.equal(DEFAULT_PRINT_SETTINGS.manualReverseBacks, false);
+  assert.equal(DEFAULT_PRINT_SETTINGS.manualRotateBacks, false);
+});

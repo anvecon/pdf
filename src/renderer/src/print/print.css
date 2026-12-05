@@ -27,6 +27,11 @@
   align-self: start;
   padding-top: 4px;
 }
+/* Rows whose control can grow (warning, manual options): keep the label next to the select. */
+.print-fields > .print-label-top {
+  align-self: start;
+  padding-top: 6px;
+}
 .print-dialog select,
 .print-dialog input[type='number'],
 .print-dialog input[type='text'] {
@@ -159,4 +164,95 @@
   .print-body {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+/* ---- Driver duplex warning and manual two-sided ------------------------------------ */
+.print-warning {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+  margin-top: 6px;
+  padding: 8px 10px;
+  border: 1px solid var(--danger);
+  border-radius: 6px;
+  font-size: 12px;
+  color: var(--text);
+  background: color-mix(in srgb, var(--danger) 8%, transparent);
+}
+.print-manual {
+  display: grid;
+  gap: 4px;
+  margin-top: 6px;
+}
+.print-flip {
+  display: grid;
+  gap: 10px;
+}
+.print-flip h3 {
+  margin: 0;
+  font-size: 15px;
+}
+.print-flip p {
+  margin: 0;
+}
+.print-flip-diagrams {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.print-flip-diagrams figure {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 10px;
+  border-radius: 6px;
+  background: var(--bg);
+}
+.print-flip-diagrams figcaption {
+  color: var(--muted);
+  font-size: 12px;
+  text-align: center;
+}
+.print-flip-svg {
+  width: 100%;
+  max-width: 280px;
+  height: auto;
+  color: var(--text);
+}
+.print-flip-svg .sheet {
+  stroke: var(--border);
+  stroke-width: 1.5;
+}
+.print-flip-svg .sheet-front {
+  fill: #fff;
+}
+.print-flip-svg .sheet-back {
+  fill: var(--accent-soft);
+  stroke-dasharray: 4 3;
+}
+.print-flip-svg .sheet-num {
+  font-size: 28px;
+  text-anchor: middle;
+  fill: #333;
+}
+.print-flip-svg .sheet-label {
+  font-size: 11px;
+  fill: var(--muted);
+}
+.print-flip-svg .edge-arrow,
+.print-flip-svg .flip-arrow {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+.print-flip-svg .flip-arrow {
+  stroke: var(--accent);
+  color: var(--accent);
+}
+.print-flip-svg .axis,
+.print-flip-svg .hinge {
+  stroke: var(--muted);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
 }
