@@ -36,6 +36,7 @@ Before every commit: `npm run typecheck`, `npm test` and `npm run build` must pa
 | `resources/icons/` | Window icon (`app.ico`, `app-256.png`); masters in `_shared/brand/anvecon-pdf` |
 | `build/` | electron-builder resources: `icon.ico` (app), `file-pdf.ico` (.pdf association), `installer.nsh` (NSIS hooks: license page, upgrade notice on the directory page, shortcut / PDF options page, remembered choices, uninstall cleanup) |
 | `samples/` | Generated sample PDFs only |
+| `docs/screenshots/` | README screenshots: English UI, 1280×800, generated demo documents only, no real printer or scanner names |
 
 ## Rules
 

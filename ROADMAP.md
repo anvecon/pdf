@@ -13,7 +13,7 @@ Planned and open work for Anvecon PDF. Items move to the changelog / release not
 ## To verify on real hardware
 
 - [ ] Upgrade 0.5.0 → 0.5.1 (rename to "Anvecon PDF"): shortcuts, Installed apps entry and Default apps show the new name; settings, stamps and scan profiles kept.
-- [ ] Manual two-sided printing on the HP M478f (3-page job, long edge; then short edge).
+- [ ] Manual two-sided printing on a real printer (3-page job, long edge; then short edge).
 - [ ] Copies, grayscale and driver two-sided after the printer is re-added as an IPP device / with the HP driver.
 - [ ] "System dialog…" print path.
 - [ ] Native file dialogs: insert pages from PDF, save pages as new PDF, stamp/image from file.
