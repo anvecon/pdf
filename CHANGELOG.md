@@ -10,6 +10,13 @@ planned work is in [ROADMAP.md](ROADMAP.md).
   The Store version keeps its own settings and is updated only by the Store.
 - **Privacy policy** (PRIVACY.md), linked from the README and the About dialog.
 
+## 0.5.2
+
+- **Microsoft Store package** (MSIX) next to the installer; Store listing in English, Turkish and
+  Russian (the app itself keeps all 14 languages).
+- **Privacy policy** (PRIVACY.md), linked from the README and the About dialog.
+- Taskbar grouping fixed for the Store build.
+
 ## 0.5.1
 
 - The product name is now written **Anvecon PDF** (was "ANVECON PDF") in the app, the

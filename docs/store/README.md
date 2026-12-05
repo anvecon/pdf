@@ -52,7 +52,7 @@ public (every installed package shows them), so the file is committed.
 - `Identity`: Name / Publisher from the file above, `ProcessorArchitecture="x64"`, version
   `0.5.1.0` (package.json version + `.0`; the Store needs the last part to be 0).
 - `Properties`: DisplayName "Anvecon PDF", PublisherDisplayName, description from package.json.
-- `Resources`: 14 languages, en-US first: en-US, tr-TR, ru-RU, uk-UA, az-Latn-AZ, kk-KZ,
+- `Resources`: 3 Store listing languages (en-US, tr-TR, ru-RU) since 0.5.2; the app UI keeps all 14. Before 0.5.2: en-US, tr-TR, ru-RU, uk-UA, az-Latn-AZ, kk-KZ,
   uz-Latn-UZ, de-DE, fr-FR, es-ES, it-IT, pt-BR, zh-Hans-CN, ja-JP.
 - `TargetDeviceFamily`: Windows.Desktop, MinVersion 10.0.17763.0, MaxVersionTested 10.0.26100.0.
 - `Capabilities`: `runFullTrust` only. The app is a full-trust desktop process, so
