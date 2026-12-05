@@ -34,7 +34,7 @@ Before every commit: `npm run typecheck`, `npm test` and `npm run build` must pa
 | `test/` | Unit tests; `test/fixtures/` generated fixtures; `test/.out/` ignored outputs |
 | `resources/fonts/` | Bundled fonts (Noto Sans, OFL) |
 | `resources/icons/` | Window icon (`app.ico`, `app-256.png`); masters in `_shared/brand/anvecon-pdf` |
-| `build/` | electron-builder resources: `icon.ico` (app), `file-pdf.ico` (.pdf association), `installer.nsh` (NSIS hooks: shortcut / PDF options page, remembered choices, uninstall cleanup) |
+| `build/` | electron-builder resources: `icon.ico` (app), `file-pdf.ico` (.pdf association), `installer.nsh` (NSIS hooks: upgrade notice on the directory page, shortcut / PDF options page, remembered choices, uninstall cleanup) |
 | `samples/` | Generated sample PDFs only |
 
 ## Rules

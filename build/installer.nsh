@@ -20,6 +20,9 @@
 ; off is not recreated. The PDF option is not remembered: re-opening Settings on every upgrade
 ; would be noise.
 ;
+; Upgrade notice: when a version is installed, the directory page says so (upgrade, reinstall or
+; downgrade, with both versions) in its top text and header subtitle; see anvDetectInstalled.
+;
 ; Silent install (/S): no page, no Settings window; shortcuts from the remembered choices or
 ; the defaults (desktop + Start menu) on a fresh install.
 ;
@@ -29,6 +32,7 @@
 !include LogicLib.nsh
 !include WinVer.nsh
 !include nsDialogs.nsh
+!include WordFunc.nsh
 
 !define ANV_APP_KEY "Software\ANVECON PDF"
 !define ANV_OPTIONS_KEY "${ANV_APP_KEY}\InstallerOptions"
@@ -49,6 +53,26 @@ Var anvDialog
 Var anvCbDesktop
 Var anvCbStartMenu
 Var anvCbOpenPdf
+Var anvOldVersion        ; DisplayVersion of the installation this setup replaces, "" if none
+Var anvUpgradeText       ; directory page top text
+Var anvUpgradeSubtitle   ; directory page header subtitle
+
+; Upgrade notice on the directory page. MUI_PAGE_DIRECTORY (assistedInstaller.nsh) takes its top
+; text and header subtitle from these defines; this file is included before it, and no earlier
+; page uses them. The variables are filled by anvDetectInstalled: the stock texts when nothing
+; is installed, the upgrade / reinstall / downgrade notice otherwise.
+!ifdef allowToChangeInstallationDirectory
+  !define MUI_DIRECTORYPAGE_TEXT_TOP "$anvUpgradeText"
+  !define MUI_PAGE_HEADER_SUBTEXT "$anvUpgradeSubtitle"
+!endif
+
+; The install mode page (per user / per machine, multiUserUi.nsh) is the first MUI page and calls
+; MUI_PAGE_CUSTOMFUNCTION_LEAVE after it has applied the user's choice: detect again for that
+; mode before the directory page. (An elevated inner instance skips that page and always installs
+; per machine; anvDetectInstalled treats it so when customInit calls it.)
+!ifndef INSTALL_MODE_PER_ALL_USERS
+  !define MUI_PAGE_CUSTOMFUNCTION_LEAVE anvDetectInstalled
+!endif
 
 ; ---------------------------------------------------------------------------------------------
 ; Labels. tr, en and ru are translated; every other language electron-builder bundles gets the
@@ -57,6 +81,12 @@ Var anvCbOpenPdf
 ; nsis.installerLanguages is ever restricted, keep this list in step with it.
 
 !macro anvEnglishStrings LANGID
+  LangString anvTopUpgrade ${LANGID} "${PRODUCT_NAME} $anvOldVersion is installed. Setup will upgrade it to ${VERSION}. Your settings, signatures, stamps and scan profiles are kept."
+  LangString anvTopSame ${LANGID} "${PRODUCT_NAME} ${VERSION} is already installed. Setup will reinstall it (repair). Your settings, signatures, stamps and scan profiles are kept."
+  LangString anvTopDowngrade ${LANGID} "A newer version, ${PRODUCT_NAME} $anvOldVersion, is installed. Setup will replace it with the older version ${VERSION}. Your settings, signatures, stamps and scan profiles are kept, but some settings may not work in the older version."
+  LangString anvSubUpgrade ${LANGID} "Upgrade $anvOldVersion → ${VERSION}"
+  LangString anvSubSame ${LANGID} "Reinstall ${VERSION}"
+  LangString anvSubDowngrade ${LANGID} "Downgrade $anvOldVersion → ${VERSION} (older version)"
   LangString anvOptTitle ${LANGID} "Shortcuts and PDF files"
   LangString anvOptSubtitle ${LANGID} "Choose which shortcuts to create and how PDF files open."
   LangString anvOptDesktop ${LANGID} "Create a desktop shortcut"
@@ -93,6 +123,12 @@ Var anvCbOpenPdf
 !insertmacro anvEnglishStrings 1066
 
 ; tr_TR
+LangString anvTopUpgrade 1055 "${PRODUCT_NAME} $anvOldVersion yüklü. Kurulum bunu ${VERSION} sürümüne yükseltecek. Ayarlarınız, imzalarınız, kaşeleriniz ve tarama profilleriniz korunur."
+LangString anvTopSame 1055 "${PRODUCT_NAME} ${VERSION} zaten yüklü. Kurulum aynı sürümü yeniden yükleyecek (onarım). Ayarlarınız, imzalarınız, kaşeleriniz ve tarama profilleriniz korunur."
+LangString anvTopDowngrade 1055 "Daha yeni bir sürüm yüklü: ${PRODUCT_NAME} $anvOldVersion. Kurulum bunu eski ${VERSION} sürümüyle değiştirecek. Ayarlarınız, imzalarınız, kaşeleriniz ve tarama profilleriniz korunur; ancak bazı ayarlar eski sürümde çalışmayabilir."
+LangString anvSubUpgrade 1055 "Yükseltme: $anvOldVersion → ${VERSION}"
+LangString anvSubSame 1055 "Yeniden yükleme: ${VERSION}"
+LangString anvSubDowngrade 1055 "Sürüm düşürme: $anvOldVersion → ${VERSION} (eski sürüm)"
 LangString anvOptTitle 1055 "Kısayollar ve PDF dosyaları"
 LangString anvOptSubtitle 1055 "Oluşturulacak kısayolları ve PDF dosyalarının nasıl açılacağını seçin."
 LangString anvOptDesktop 1055 "Masaüstü kısayolu oluştur"
@@ -101,12 +137,32 @@ LangString anvOptOpenPdf 1055 "PDF dosyalarını ANVECON PDF ile aç"
 LangString anvOptOpenPdfNote 1055 "Varsayılan uygulamayı Windows'ta yalnızca siz seçebilirsiniz. Kurulumdan sonra Windows'un Varsayılan uygulamalar ayarları açılır: orada .pdf için ANVECON PDF'i seçin."
 
 ; ru_RU
+LangString anvTopUpgrade 1049 "Установлена версия ${PRODUCT_NAME} $anvOldVersion. Программа установки обновит её до ${VERSION}. Ваши настройки, подписи, печати и профили сканирования сохранятся."
+LangString anvTopSame 1049 "Версия ${PRODUCT_NAME} ${VERSION} уже установлена. Программа установки переустановит её (восстановление). Ваши настройки, подписи, печати и профили сканирования сохранятся."
+LangString anvTopDowngrade 1049 "Установлена более новая версия ${PRODUCT_NAME} $anvOldVersion. Она будет заменена более старой версией ${VERSION}. Настройки, подписи, печати и профили сканирования сохранятся, но часть настроек может не работать."
+LangString anvSubUpgrade 1049 "Обновление: $anvOldVersion → ${VERSION}"
+LangString anvSubSame 1049 "Переустановка: ${VERSION}"
+LangString anvSubDowngrade 1049 "Понижение версии: $anvOldVersion → ${VERSION} (старая версия)"
 LangString anvOptTitle 1049 "Ярлыки и PDF-файлы"
 LangString anvOptSubtitle 1049 "Выберите, какие ярлыки создать и чем открывать PDF-файлы."
 LangString anvOptDesktop 1049 "Создать ярлык на рабочем столе"
 LangString anvOptStartMenu 1049 "Создать ярлык в меню «Пуск»"
 LangString anvOptOpenPdf 1049 "Открывать PDF-файлы в ANVECON PDF"
 LangString anvOptOpenPdfNote 1049 "Приложение по умолчанию в Windows выбирает только пользователь. После установки откроются параметры Windows «Приложения по умолчанию»: выберите там ANVECON PDF для .pdf."
+
+; Used by anvDetectInstalled (customHeader). Reads DisplayVersion from the uninstall key
+; electron-builder writes (UNINSTALL_APP_KEY, or the older APP_GUID form) under ROOT into
+; $anvOldVersion, if it is still empty.
+!macro anvReadInstalledVersion ROOT
+  ${If} $anvOldVersion == ""
+    ReadRegStr $anvOldVersion ${ROOT} "${UNINSTALL_REGISTRY_KEY}" DisplayVersion
+  ${EndIf}
+  !ifdef UNINSTALL_REGISTRY_KEY_2
+    ${If} $anvOldVersion == ""
+      ReadRegStr $anvOldVersion ${ROOT} "${UNINSTALL_REGISTRY_KEY_2}" DisplayVersion
+    ${EndIf}
+  !endif
+!macroend
 
 !endif ; !BUILD_UNINSTALLER
 
@@ -116,6 +172,50 @@ LangString anvOptOpenPdfNote 1049 "Приложение по умолчанию 
 
 !macro customHeader
   !ifndef BUILD_UNINSTALLER
+
+    ; Finds the installation this setup will replace and sets the directory page texts.
+    ; Same rule as installSection.nsh: a per-machine install removes the per-machine version and
+    ; a per-user one; a per-user install removes only the per-user version. Only reads the
+    ; registry, so it is also safe for silent installs (where no page shows the texts).
+    Function anvDetectInstalled
+      Push $0
+      Push $1
+      StrCpy $anvOldVersion ""
+      ${If} $installMode == "all"
+      ${OrIf} ${UAC_IsInnerInstance}
+        ; per machine (the elevated inner instance always is, see the install mode page)
+        !insertmacro anvReadInstalledVersion HKLM
+      ${EndIf}
+      !insertmacro anvReadInstalledVersion HKCU
+      ClearErrors
+
+      ${If} $anvOldVersion == ""
+        ; Nothing to replace: the stock texts. $(^DirText) ends with $_CLICK, which NSIS only
+        ; fills when a page is shown; add "Click Next to continue." if it came out empty here.
+        StrCpy $anvUpgradeText "$(^DirText)"
+        StrLen $0 "$(^ClickNext)"
+        StrCpy $1 $anvUpgradeText "" -$0
+        ${If} $1 != "$(^ClickNext)"
+          StrCpy $anvUpgradeText "$anvUpgradeText$(^ClickNext)"
+        ${EndIf}
+        StrCpy $anvUpgradeSubtitle "$(MUI_TEXT_DIRECTORY_SUBTITLE)"
+      ${Else}
+        ; 0: same version, 1: the installed one is newer, 2: this setup is newer
+        ${VersionCompare} "$anvOldVersion" "${VERSION}" $0
+        ${If} $0 == 0
+          StrCpy $anvUpgradeText "$(anvTopSame)"
+          StrCpy $anvUpgradeSubtitle "$(anvSubSame)"
+        ${ElseIf} $0 == 1
+          StrCpy $anvUpgradeText "$(anvTopDowngrade)"
+          StrCpy $anvUpgradeSubtitle "$(anvSubDowngrade)"
+        ${Else}
+          StrCpy $anvUpgradeText "$(anvTopUpgrade)"
+          StrCpy $anvUpgradeSubtitle "$(anvSubUpgrade)"
+        ${EndIf}
+      ${EndIf}
+      Pop $1
+      Pop $0
+    FunctionEnd
 
     ; Loads the remembered choices for the current install mode (per-user: HKCU, per-machine:
     ; HKLM). Called from customInit (covers silent installs) and again when the page is shown,
@@ -256,6 +356,7 @@ LangString anvOptOpenPdfNote 1049 "Приложение по умолчанию 
 
 !macro customInit
   Call anvLoadOptions
+  Call anvDetectInstalled
 !macroend
 
 !macro customPageAfterChangeDir
