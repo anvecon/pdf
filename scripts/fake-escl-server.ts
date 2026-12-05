@@ -4,12 +4,14 @@
  * feeder, duplex feeder).
  *
  *   node --import tsx scripts/fake-escl-server.ts [--port 18080] [--adf-pages 3]
- *        [--delay 1500] [--images <dir with .jpg files>] [--adf-empty]
+ *        [--delay 1500] [--images <dir with .jpg files>] [--adf-empty] [--max-dpi 300]
  *
  * Device address for the app: http://127.0.0.1:<port>/eSCL
  * Glass jobs yield one page, feeder jobs --adf-pages pages (twice as many
  * duplex), each after --delay ms, so a scan can be cancelled midway.
  * Pages are the JPEGs from --images in turn (default: the 48x32 test JPEG).
+ * --max-dpi drops the resolutions above it from the capabilities (to try
+ * profiles that ask for more than the device offers).
  *
  * Runtime switches (no restart): GET /control?adfEmpty=1|0&delay=ms&adfPages=n
  * With adfEmpty=1 the status reports ScannerAdfEmpty and feeder jobs get 409.
@@ -40,7 +42,13 @@ const images = imageDir
 if (!images.length) throw new Error(`no .jpg files in ${imageDir}`);
 let nextImage = 0;
 
-const CAPS = fixture('capabilities-laser-mfp.xml');
+const maxDpi = Number(arg('max-dpi') ?? 0);
+const CAPS = maxDpi > 0
+  ? fixture('capabilities-laser-mfp.xml').replace(
+      /\s*<scan:DiscreteResolution><scan:XResolution>(\d+)<\/scan:XResolution>.*?<\/scan:DiscreteResolution>/g,
+      (m: string, x: string) => (Number(x) > maxDpi ? '' : m),
+    )
+  : fixture('capabilities-laser-mfp.xml');
 const status = (): string => `<?xml version="1.0" encoding="UTF-8"?>
 <scan:ScannerStatus xmlns:scan="http://schemas.hp.com/imaging/escl/2011/05/03" xmlns:pwg="http://www.pwg.org/schemas/2010/12/sm">
   <pwg:Version>2.63</pwg:Version>
@@ -108,5 +116,5 @@ const server = http.createServer((req, res) => {
 });
 
 server.listen(port, '127.0.0.1', () => {
-  console.log(`fake eSCL scanner: http://127.0.0.1:${port}/eSCL  (${images.length} page image(s), delay ${state.delay} ms, feeder ${state.adfPages} page(s)${state.adfEmpty ? ', feeder EMPTY' : ''})`);
+  console.log(`fake eSCL scanner: http://127.0.0.1:${port}/eSCL  (${images.length} page image(s), delay ${state.delay} ms, feeder ${state.adfPages} page(s)${state.adfEmpty ? ', feeder EMPTY' : ''}${maxDpi > 0 ? `, max ${maxDpi} dpi` : ''})`);
 });

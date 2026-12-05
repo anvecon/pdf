@@ -10,7 +10,8 @@
  * share it. It is aborted when every window that asked for it is closed or
  * reloaded.
  */
-import { ipcMain, type WebContents } from 'electron'
+import { join } from 'node:path'
+import { app, BrowserWindow, dialog, ipcMain, shell, type WebContents } from 'electron'
 import { isScanError } from '../../core/scan/errors'
 import {
   SCAN_IPC,
@@ -21,8 +22,10 @@ import {
   type ScanJobResult,
   type ScannerListEntry,
   type ScanProgress,
-  type ScanResponse
+  type ScanResponse,
+  type ScanSaveResult
 } from '../../shared/scan'
+import { parseFolder, previewScanFileNames, resolveScanFolder, ScanFileError, ScanFolderStore, writeScanFiles } from './files'
 import { discoverScanners } from './discovery'
 import { EsclClient } from './escl-client'
 
@@ -107,7 +110,72 @@ async function withClient<T>(deviceUrl: unknown, fn: (client: EsclClient) => Pro
   }
 }
 
+let folderStore: ScanFolderStore | null = null
+function folders(): ScanFolderStore {
+  folderStore ??= new ScanFolderStore(join(app.getPath('userData'), 'scan-folders.json'))
+  return folderStore
+}
+
+const defaultFolder = (): string => app.getPath('documents')
+
+/** Runs a save-to-folder step; file errors become their codes. */
+async function fileResponse<T>(fn: () => Promise<T>): Promise<ScanResponse<T>> {
+  try {
+    return { ok: true, value: await fn() }
+  } catch (err) {
+    return { ok: false, error: err instanceof ScanFileError ? err.code : 'scan.writeFailed' }
+  }
+}
+
+/** Resolves '' or an allowed, existing folder (see files.ts). */
+const checkedFolder = (folder: unknown): Promise<string> => resolveScanFolder(folder, defaultFolder(), (f) => folders().has(f))
+
+function fieldsOf(request: unknown): Record<string, unknown> {
+  if (!request || typeof request !== 'object') throw new ScanFileError('scan.invalidRequest')
+  return request as Record<string, unknown>
+}
+
 export function registerScanIpc(): void {
+  ipcMain.handle(SCAN_IPC.defaultFolder, (): string => defaultFolder())
+
+  ipcMain.handle(SCAN_IPC.chooseFolder, async (event, current: unknown, title: unknown): Promise<ScanResponse<string | null>> => {
+    const parent = BrowserWindow.fromWebContents(event.sender)
+    const start = parseFolder(current) ?? defaultFolder()
+    const options: Electron.OpenDialogOptions = {
+      defaultPath: start,
+      properties: ['openDirectory', 'createDirectory', 'dontAddToRecent'],
+      ...(typeof title === 'string' && title.length <= 200 ? { title } : {})
+    }
+    const result = parent ? await dialog.showOpenDialog(parent, options) : await dialog.showOpenDialog(options)
+    const chosen = result.canceled ? null : parseFolder(result.filePaths[0])
+    if (!chosen) return { ok: true, value: null }
+    await folders().add(chosen)
+    return { ok: true, value: chosen }
+  })
+
+  ipcMain.handle(SCAN_IPC.previewFiles, (_e, request: unknown) =>
+    fileResponse(async () => {
+      const r = fieldsOf(request)
+      return previewScanFileNames(await checkedFolder(r.folder), r.name, r.format, r.count)
+    })
+  )
+
+  ipcMain.handle(SCAN_IPC.saveFiles, (_e, request: unknown) =>
+    fileResponse(async (): Promise<ScanSaveResult> => {
+      const r = fieldsOf(request)
+      const folder = await checkedFolder(r.folder)
+      return { folder, paths: await writeScanFiles(folder, r.name, r.format, r.files) }
+    })
+  )
+
+  ipcMain.handle(SCAN_IPC.openFolder, (_e, folder: unknown) =>
+    fileResponse(async (): Promise<true> => {
+      const resolved = await checkedFolder(folder)
+      if (await shell.openPath(resolved)) throw new ScanFileError('scan.folderNotFound')
+      return true
+    })
+  )
+
   ipcMain.handle(SCAN_IPC.discover, (event): Promise<ScanResponse<ScannerListEntry[]>> => {
     // A search whose windows all went away is ending: start a fresh one.
     if (!discovery || discovery.controller.signal.aborted) discovery = startDiscovery()

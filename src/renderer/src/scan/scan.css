@@ -97,3 +97,72 @@
 .scan-search {
   white-space: nowrap;
 }
+/* ---- Profiles and save to folder ---- */
+.scan-profile {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+.scan-profile > label {
+  color: var(--muted);
+}
+.scan-profile-edit {
+  display: grid;
+  gap: 6px;
+}
+.scan-profile-question {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.scan-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 6px;
+  min-width: 30px;
+}
+.scan-icon-btn svg {
+  width: 16px;
+  height: 16px;
+}
+.scan-dialog input[type='text'] {
+  height: 30px;
+  min-width: 0;
+  padding: 0 6px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font: inherit;
+  color: var(--text);
+  background: var(--panel);
+}
+.scan-dialog input[readonly] {
+  color: var(--muted);
+  text-overflow: ellipsis;
+}
+.scan-name {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.scan-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text);
+}
+.scan-saved {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  overflow-wrap: anywhere;
+}
+.scan-preview-error {
+  margin-top: 0;
+}
+.scan-fields > label.scan-label-top {
+  align-self: start;
+  padding-top: 6px;
+}

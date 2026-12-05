@@ -743,7 +743,7 @@ export default function App() {
       const pdf = await scannedPagesToPdf(pages)
       if (target === 'new' || !documentStore.getState().bytes) {
         if (!(await confirmRef.current())) return false
-        documentStore.openUnsaved(pdf, scanFileName(t('scanDocumentName'), new Date()))
+        documentStore.openUnsaved(pdf, scanFileName())
         showToast('info', t('scanDone', { count: pages.length }))
         return true
       }
@@ -756,6 +756,18 @@ export default function App() {
       return true
     },
     [currentPage, showToast, t]
+  )
+
+  /** Opens a PDF the scan dialog just saved to a folder (same path as opening a file). */
+  const openSavedScan = useCallback(
+    async (path: string): Promise<void> => {
+      try {
+        await openDocument(await window.api.readFile(path), path)
+      } catch (err) {
+        showToast('error', t('errorDetail', { message: t('errorOpenNamed', { name: path }), detail: errorText(t, err) }))
+      }
+    },
+    [openDocument, showToast, t]
   )
 
   // Ctrl + mouse wheel zoom
@@ -1096,6 +1108,7 @@ export default function App() {
           currentPage={currentPage}
           onPrefsChange={(scan) => settingsStore.update({ scan })}
           onScanned={placeScannedPages}
+          onOpenSaved={(path) => void openSavedScan(path)}
           onClose={() => setScanOpen(false)}
         />
       )}

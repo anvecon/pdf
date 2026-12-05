@@ -3,21 +3,33 @@ import { statusErrorCode } from '@core/scan/capabilities'
 import { isScanErrorCode } from '@core/scan/errors'
 import type { InputSourceKey, ScannerCapabilities, ScannerStatus } from '@core/scan/types'
 import {
+  MAX_SCAN_PROFILE_NAME_LENGTH,
+  MAX_SCAN_TEMPLATE_LENGTH,
+  MAX_SCAN_PROFILES,
+  SCAN_FILE_FORMATS,
   isScanIpcErrorCode,
   normalizeDeviceUrl,
   type ScanApi,
+  type ScanDestination,
+  type ScanDocumentTarget,
+  type ScanFileFormat,
   type ScanIpcErrorCode,
   type ScannedPageData,
   type ScannerListEntry,
   type ScanPageSizeChoice,
   type ScanPrefs,
+  type ScanProfileDevice,
   type ScanTarget
 } from '../../../shared/scan'
 import { Icon } from '../components/Icons'
 import { useI18n, type MessageKey } from '../i18n'
 import type { SimpleKey } from '../i18n/types'
 import { MANUAL_DEVICE, autoPick, deviceOptions, findRemembered, rememberedDevice, scannerLabels } from './devices'
+import { SCAN_FILE_NAME_PRESETS, effectiveTemplate, expandScanTemplate, plannedScanNames, presetIndex } from './fileName'
+import { jpegToPng } from './imageConvert'
 import { availableSources, availableTargets, canScanFrom, reconcileChoice, resolveTarget, sourceOptions, toScanSettings, type ScanChoice } from './options'
+import { applyProfile, builtinProfiles, canAddProfile, choiceOf, isProfileModified, makeProfile, newProfileId, sameDevice, type ScanState } from './profiles'
+import { scannedPagesToFiles } from './scanDocument'
 import './scan.css'
 
 export interface ScanDialogProps {
@@ -34,7 +46,9 @@ export interface ScanDialogProps {
    * Puts the scanned pages into a document. Resolves true when done (the
    * dialog closes), false when the user backed out (the pages are kept).
    */
-  onScanned(pages: ScannedPageData[], target: ScanTarget): Promise<boolean>
+  onScanned(pages: ScannedPageData[], target: ScanDocumentTarget): Promise<boolean>
+  /** Opens a PDF just saved to a folder in the app ("open after saving"); the dialog closes first. */
+  onOpenSaved?(path: string): void
   onClose(): void
 }
 
@@ -58,7 +72,10 @@ const ERROR_KEYS = {
   'scan.protocol': 'scanErrProtocol',
   'scan.invalidUrl': 'scanErrInvalidUrl',
   'scan.alreadyRunning': 'scanErrAlreadyRunning',
-  'scan.invalidRequest': 'scanErrInvalidRequest'
+  'scan.invalidRequest': 'scanErrInvalidRequest',
+  'scan.folderNotFound': 'scanErrFolderNotFound',
+  'scan.folderNotAllowed': 'scanErrFolderNotAllowed',
+  'scan.writeFailed': 'scanErrWriteFailed'
 } as const satisfies Record<ScanIpcErrorCode, MessageKey>
 
 const SOURCE_KEYS = {
@@ -97,17 +114,32 @@ const INTENT_KEYS: Record<string, SimpleKey> = {
 const TARGET_KEYS = {
   new: 'scanTargetNew',
   append: 'scanTargetAppend',
-  insert: 'scanTargetInsert'
+  insert: 'scanTargetInsert',
+  folder: 'scanTargetFolder'
 } as const satisfies Record<ScanTarget, MessageKey>
 
-const choiceOf = (p: ScanPrefs): ScanChoice => ({
-  source: p.source,
-  colorMode: p.colorMode,
-  resolution: p.resolution,
-  pageSize: p.pageSize,
-  contentType: p.contentType,
-  intent: p.intent
+const FORMAT_KEYS = {
+  pdf: 'scanFormatPdf',
+  jpeg: 'scanFormatJpeg',
+  png: 'scanFormatPng'
+} as const satisfies Record<ScanFileFormat, MessageKey>
+
+/** Destination fields other than the target. */
+type FolderOptions = Omit<ScanDestination, 'target'>
+
+const folderOptionsOf = (p: ScanDestination): FolderOptions => ({
+  format: p.format,
+  folder: p.folder,
+  fileName: effectiveTemplate(p.fileName),
+  openAfter: p.openAfter
 })
+
+/** Inline editor of the profile row. */
+type ProfileEdit = { mode: 'new' | 'rename'; name: string; pin: boolean } | { mode: 'delete' } | null
+
+/** Value of the file name preset select for a custom template. */
+const CUSTOM_NAME = 'custom'
+
 
 /** The device the options belong to: picked from the list (id, label) or typed by hand (null). */
 type DeviceRef = { id: string; label: string } | null
@@ -127,7 +159,13 @@ export function ScanDialog(props: ScanDialogProps) {
     size: useId(),
     content: useId(),
     intent: useId(),
-    target: useId()
+    target: useId(),
+    profile: useId(),
+    profileName: useId(),
+    format: useId(),
+    folder: useId(),
+    nameChoice: useId(),
+    nameTemplate: useId()
   }
 
   /** Address of the selected device (picked or typed). */
@@ -146,6 +184,19 @@ export function ScanDialog(props: ScanDialogProps) {
   const [status, setStatus] = useState<ScannerStatus | null>(null)
   const [choice, setChoice] = useState<ScanChoice>(() => choiceOf(prefs))
   const [target, setTarget] = useState<ScanTarget>(() => resolveTarget(prefs.target, hasDocument))
+  const [folderOpts, setFolderOpts] = useState<FolderOptions>(() => folderOptionsOf(prefs))
+  /** Selected profile id ('' = none). */
+  const [profileId, setProfileId] = useState(() => (prefs.profiles.some((p) => p.id === prefs.profileId) ? prefs.profileId : ''))
+  const [profileEdit, setProfileEdit] = useState<ProfileEdit>(null)
+  /** The template field is shown (a custom template, or the user picked "Custom…"). */
+  const [customName, setCustomName] = useState(() => presetIndex(prefs.fileName) < 0)
+  const [defaultFolder, setDefaultFolder] = useState('')
+  /** File names saving would write now (from main), or null while unknown. */
+  const [preview, setPreview] = useState<{ names: string[]; more: boolean } | null>(null)
+  /** Result of the last save to a folder. */
+  const [saved, setSaved] = useState<{ count: number; folder: string } | null>(null)
+  /** Bumped every 30 s so {date}/{time} in the preview stay current. */
+  const [clock, setClock] = useState(0)
   const [phase, setPhase] = useState<Phase>({ kind: 'idle' })
   /** Pages scanned so far and not yet delivered (platen: one per scan). */
   const [pages, setPages] = useState<ScannedPageData[]>([])
@@ -159,6 +210,9 @@ export function ScanDialog(props: ScanDialogProps) {
   prefsRef.current = prefs
   const selectedRef = useRef(selected)
   selectedRef.current = selected
+  /** Latest choice for connect(), which may run right after a profile changed it. */
+  const choiceRef = useRef(choice)
+  choiceRef.current = choice
   /** Bumped by every connect; an older connect that finishes later is ignored. */
   const connectGen = useRef(0)
   const mounted = useRef(true)
@@ -168,6 +222,13 @@ export function ScanDialog(props: ScanDialogProps) {
   const locked = scanning || phase.kind === 'finishing'
 
   const errorText = (code: unknown): string => t(isScanIpcErrorCode(code) ? ERROR_KEYS[code] : 'scanErrBuild')
+
+  /** Saves a change of the remembered options (also visible to later calls before the next render). */
+  function persist(patch: Partial<ScanPrefs>): void {
+    const next = { ...prefsRef.current, ...patch }
+    prefsRef.current = next
+    props.onPrefsChange(next)
+  }
 
   useEffect(() => {
     const dialog = dialogRef.current
@@ -187,6 +248,32 @@ export function ScanDialog(props: ScanDialogProps) {
       ),
     [api]
   )
+
+  // First use: create the starting profiles (names in the current language; afterwards ordinary profiles).
+  // The default folder is shown when none is chosen.
+  useEffect(() => {
+    if (!prefsRef.current.profilesSeeded) {
+      const used: { id: string }[] = [...prefsRef.current.profiles]
+      const builtins = builtinProfiles(
+        { colorPdf: t('scanProfileColorPdf'), grayPdf: t('scanProfileGrayPdf'), photoJpeg: t('scanProfilePhotoJpeg') },
+        () => {
+          const id = newProfileId(used)
+          used.push({ id })
+          return id
+        }
+      )
+      const room = Math.max(0, MAX_SCAN_PROFILES - prefsRef.current.profiles.length)
+      persist({ profiles: [...prefsRef.current.profiles, ...builtins.slice(0, room)], profilesSeeded: true })
+    }
+    void api.getDefaultScanFolder().then(
+      (f) => mounted.current && setDefaultFolder(f),
+      () => undefined
+    )
+    const timer = window.setInterval(() => setClock((c) => c + 1), 30000)
+    return () => window.clearInterval(timer)
+    // Only once, on open.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   // Remembered device: connect right away; the network search refreshes the list meanwhile.
   useEffect(() => {
@@ -229,7 +316,7 @@ export function ScanDialog(props: ScanDialogProps) {
         setError(errorText(res.error))
         return
       }
-      const reconciled = reconcileChoice(res.value, choice)
+      const reconciled = reconcileChoice(res.value, choiceRef.current)
       setCaps(res.value)
       setConnectedUrl(normalized)
       setConnectedDevice(device)
@@ -238,14 +325,8 @@ export function ScanDialog(props: ScanDialogProps) {
         setError(t('scanErrNoSources'))
       } else {
         setChoice(reconciled)
-        props.onPrefsChange({
-          ...prefsRef.current,
-          ...reconciled,
-          deviceUrl: normalized,
-          deviceId: device?.id ?? '',
-          deviceLabel: device?.label ?? '',
-          target
-        })
+        choiceRef.current = reconciled
+        persist({ ...reconciled, deviceUrl: normalized, deviceId: device?.id ?? '', deviceLabel: device?.label ?? '' })
       }
       const st = await api.getScannerStatus(normalized)
       if (!current()) return
@@ -285,7 +366,7 @@ export function ScanDialog(props: ScanDialogProps) {
         const device = { id: entry.id, label: labels.get(entry.id) as string }
         setSelected(entry.id)
         setConnectedDevice(device)
-        props.onPrefsChange({ ...prefsRef.current, deviceUrl: entry.url, deviceId: device.id, deviceLabel: device.label })
+        persist({ deviceUrl: entry.url, deviceId: device.id, deviceLabel: device.label })
       }
       return
     }
@@ -306,7 +387,7 @@ export function ScanDialog(props: ScanDialogProps) {
       }
     } else if (connectedDevice?.id === entry.id && connectedDevice.label !== device.label) {
       setConnectedDevice(device)
-      props.onPrefsChange({ ...prefsRef.current, deviceLabel: device.label })
+      persist({ deviceLabel: device.label })
     }
   }
   const onSearchedRef = useRef(onSearched)
@@ -354,6 +435,150 @@ export function ScanDialog(props: ScanDialogProps) {
     })
   }
 
+  // ---- Profiles ------------------------------------------------------------------
+  const profiles = prefs.profiles
+  const profile = profiles.find((p) => p.id === profileId) ?? null
+  const state: ScanState = { ...choice, target, ...folderOpts }
+  const modified = !!profile && isProfileModified(profile, state, connected ? caps : null, hasDocument)
+  /** The scanner a profile would be pinned to: the connected one. */
+  const currentDevice: ScanProfileDevice | null = connected && connectedUrl ? { url: connectedUrl, id: connectedDevice?.id ?? '', label: connectedDevice?.label ?? caps?.makeAndModel ?? '' } : null
+
+  function applyState(next: ScanState): void {
+    const c = choiceOf(next)
+    setChoice(c)
+    choiceRef.current = c
+    setTarget(next.target)
+    const fo = folderOptionsOf(next)
+    setFolderOpts(fo)
+    setCustomName(presetIndex(fo.fileName) < 0)
+    setSaved(null)
+  }
+
+  /** Selects a profile and applies its settings (fallbacks for what the device lacks); '' keeps the current settings. */
+  function selectProfile(id: string): void {
+    setProfileEdit(null)
+    setProfileId(id)
+    const p = profiles.find((x) => x.id === id)
+    if (!p) {
+      persist({ profileId: '' })
+      return
+    }
+    const next = applyProfile(p, connected ? caps : null, hasDocument)
+    applyState(next)
+    persist({ ...next, profileId: id })
+    // A pinned scanner that is not the current one: switch to it.
+    const dev = p.device
+    if (dev && !locked && !sameDevice(dev, { url: connectedUrl, id: connectedDevice?.id ?? '' })) {
+      if (dev.id) {
+        setRemembered((r) => (r && r.id === dev.id ? r : (options.find((o) => o.id === dev.id) ?? { id: dev.id, label: dev.label, url: dev.url })))
+        setSelected(dev.id)
+        selectedRef.current = dev.id
+        const found = options.find((o) => o.id === dev.id)
+        const address = found?.url ?? dev.url
+        setUrl(address)
+        void connect(address, { id: dev.id, label: found?.label ?? dev.label })
+      } else {
+        setSelected(MANUAL_DEVICE)
+        selectedRef.current = MANUAL_DEVICE
+        setUrl(dev.url)
+        void connect(dev.url, null)
+      }
+    }
+  }
+
+  function saveProfile(): void {
+    if (!profile) return
+    persist({ profiles: prefsRef.current.profiles.map((p) => (p.id === profile.id ? makeProfile(p.id, p.name, state, p.device) : p)) })
+  }
+
+  function commitProfileEdit(): void {
+    if (!profileEdit || profileEdit.mode === 'delete') return
+    const name = profileEdit.name.trim()
+    if (!name) return
+    if (profileEdit.mode === 'new') {
+      const list = prefsRef.current.profiles
+      if (!canAddProfile(list)) return
+      const created = makeProfile(newProfileId(list), name, state, profileEdit.pin ? currentDevice : null)
+      persist({ profiles: [...list, created], profileId: created.id })
+      setProfileId(created.id)
+    } else if (profile) {
+      const device = profileEdit.pin ? (profile.device ?? currentDevice) : null
+      persist({ profiles: prefsRef.current.profiles.map((p) => (p.id === profile.id ? { ...p, name: makeProfile(p.id, name, p, null).name, device } : p)) })
+    }
+    setProfileEdit(null)
+  }
+
+  function deleteProfile(): void {
+    if (!profile) return
+    persist({ profiles: prefsRef.current.profiles.filter((p) => p.id !== profile.id), profileId: '' })
+    setProfileId('')
+    setProfileEdit(null)
+  }
+
+  // ---- Save to folder ---------------------------------------------------------------
+  const toFolder = target === 'folder'
+  const scannerName = connectedDevice?.label || caps?.makeAndModel || ''
+  const expandedName = (date: Date): string => expandScanTemplate(folderOpts.fileName, { date, profile: profile?.name ?? '', scanner: scannerName })
+  const previewName = useMemo(
+    () => expandScanTemplate(folderOpts.fileName, { date: new Date(), profile: profile?.name ?? '', scanner: scannerName }),
+    // clock: refresh {date} / {time}
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [folderOpts.fileName, profile?.name, scannerName, clock]
+  )
+  /** Per-page formats: show two names when the page count is not known yet. */
+  const previewCount = folderOpts.format === 'pdf' ? 1 : Math.max(pages.length, 2)
+  const previewMore = folderOpts.format !== 'pdf' && pages.length === 0
+  const [previewError, setPreviewError] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (!toFolder) return
+    let stale = false
+    const timer = window.setTimeout(() => {
+      api.previewScanFiles({ folder: folderOpts.folder, name: previewName, format: folderOpts.format, count: previewCount }).then(
+        (res) => {
+          if (stale || !mounted.current) return
+          if (res.ok) {
+            setPreview({ names: res.value, more: previewMore })
+            setPreviewError(null)
+          } else {
+            setPreview({ names: plannedScanNames(previewName, folderOpts.format, previewCount), more: previewMore })
+            setPreviewError(errorText(res.error))
+          }
+        },
+        () => undefined
+      )
+    }, 200)
+    return () => {
+      stale = true
+      window.clearTimeout(timer)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [api, toFolder, folderOpts.folder, folderOpts.format, previewName, previewCount, previewMore, saved])
+
+  function setFolderOpt(patch: Partial<FolderOptions>): void {
+    setFolderOpts((o) => ({ ...o, ...patch }))
+    setSaved(null)
+  }
+
+  async function chooseFolder(): Promise<void> {
+    try {
+      const res = await api.chooseScanFolder(folderOpts.folder || defaultFolder, t('scanFolderDialogTitle'))
+      if (!mounted.current) return
+      if (!res.ok) setError(errorText(res.error))
+      else if (res.value) {
+        setFolderOpt({ folder: res.value })
+        persist({ folder: res.value })
+      }
+    } catch {
+      setError(t('scanErrWriteFailed'))
+    }
+  }
+
+  async function openFolder(folder: string): Promise<void> {
+    const res = await api.openScanFolder(folder === defaultFolder ? '' : folder).catch(() => null)
+    if (mounted.current && res && !res.ok) setError(errorText(res.error))
+  }
+
   const statusHint = useMemo(() => {
     if (!status) return null
     const code = statusErrorCode(status, choice.source !== 'platen')
@@ -366,9 +591,10 @@ export function ScanDialog(props: ScanDialogProps) {
     setNotice(null)
     setStatus(null)
     const used = choice
-    props.onPrefsChange({
-      ...prefs,
+    setSaved(null)
+    persist({
       ...used,
+      ...folderOpts,
       deviceUrl: connectedUrl,
       deviceId: connectedDevice?.id ?? '',
       deviceLabel: connectedDevice?.label ?? '',
@@ -400,6 +626,10 @@ export function ScanDialog(props: ScanDialogProps) {
     if (!list.length) return
     setError(null)
     setPhase({ kind: 'finishing' })
+    if (target === 'folder') {
+      await saveToFolder(list)
+      return
+    }
     try {
       if (await props.onScanned(list, target)) {
         dialogRef.current?.close()
@@ -410,6 +640,32 @@ export function ScanDialog(props: ScanDialogProps) {
       setError(errorText(isScanErrorCode(code) ? code : undefined))
     }
     setPhase({ kind: 'idle' })
+  }
+
+  /** Writes the pages into the folder (main picks free names); on failure the pages are kept. */
+  async function saveToFolder(list: ScannedPageData[]): Promise<void> {
+    const opts = folderOpts
+    try {
+      const files = await scannedPagesToFiles(list, opts.format, jpegToPng)
+      const res = await api.saveScanFiles({ folder: opts.folder, name: expandedName(new Date()), format: opts.format, files })
+      if (!mounted.current) return
+      if (!res.ok) {
+        setError(errorText(res.error))
+      } else {
+        setPages([])
+        setSaved({ count: res.value.paths.length, folder: res.value.folder })
+        const first = res.value.paths[0]
+        if (opts.format === 'pdf' && opts.openAfter && props.onOpenSaved && first) {
+          dialogRef.current?.close()
+          props.onOpenSaved(first)
+          return
+        }
+      }
+    } catch (err) {
+      const code = (err as { code?: unknown } | null)?.code
+      setError(errorText(isScanErrorCode(code) ? code : undefined))
+    }
+    if (mounted.current) setPhase({ kind: 'idle' })
   }
 
   function cancelScan(): void {
@@ -431,7 +687,9 @@ export function ScanDialog(props: ScanDialogProps) {
   const platen = choice.source === 'platen'
   const progressText =
     phase.kind === 'finishing'
-      ? t('scanBuilding')
+      ? toFolder
+        ? t('scanSaving')
+        : t('scanBuilding')
       : phase.kind !== 'scanning'
         ? null
         : phase.cancelling
@@ -467,6 +725,111 @@ export function ScanDialog(props: ScanDialogProps) {
             <Icon.close />
           </button>
         </header>
+
+        <div className="scan-profile">
+          <label htmlFor={ids.profile}>{t('scanProfile')}</label>
+          {profileEdit && profileEdit.mode !== 'delete' ? (
+            <div className="scan-profile-edit">
+              <div className="scan-inline">
+                <input
+                  id={ids.profileName}
+                  type="text"
+                  value={profileEdit.name}
+                  maxLength={MAX_SCAN_PROFILE_NAME_LENGTH}
+                  placeholder={t('scanProfileName')}
+                  aria-label={t('scanProfileName')}
+                  autoFocus
+                  onChange={(e) => setProfileEdit({ ...profileEdit, name: e.target.value })}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault()
+                      commitProfileEdit()
+                    } else if (e.key === 'Escape') {
+                      e.preventDefault()
+                      e.stopPropagation()
+                      setProfileEdit(null)
+                    }
+                  }}
+                />
+                <button type="button" className="btn primary" disabled={!profileEdit.name.trim()} onClick={commitProfileEdit}>
+                  {t('scanProfileOk')}
+                </button>
+                <button type="button" className="btn" onClick={() => setProfileEdit(null)}>
+                  {t('cancel')}
+                </button>
+              </div>
+              <label className="scan-check">
+                <input
+                  type="checkbox"
+                  checked={profileEdit.pin}
+                  disabled={!currentDevice && !(profileEdit.mode === 'rename' && profile?.device)}
+                  onChange={(e) => setProfileEdit({ ...profileEdit, pin: e.target.checked })}
+                />
+                {t('scanProfilePin')}
+              </label>
+            </div>
+          ) : profileEdit?.mode === 'delete' && profile ? (
+            <div className="scan-inline">
+              <span className="scan-profile-question">{t('scanProfileDeleteConfirm', { name: profile.name })}</span>
+              <button type="button" className="btn danger" onClick={deleteProfile}>
+                {t('scanProfileDelete')}
+              </button>
+              <button type="button" className="btn" onClick={() => setProfileEdit(null)}>
+                {t('cancel')}
+              </button>
+            </div>
+          ) : (
+            <div className="scan-inline">
+              <select id={ids.profile} value={profileId} disabled={busy} onChange={(e) => selectProfile(e.target.value)}>
+                <option value="">{t('scanProfileNone')}</option>
+                {profiles.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.id === profileId && modified ? `${p.name} (${t('scanProfileModified')})` : p.name}
+                  </option>
+                ))}
+              </select>
+              {profile && modified && (
+                <button type="button" className="btn" disabled={busy} onClick={saveProfile}>
+                  {t('scanProfileSave')}
+                </button>
+              )}
+              <button
+                type="button"
+                className="btn scan-icon-btn"
+                title={t('scanProfileSaveAs')}
+                aria-label={t('scanProfileSaveAs')}
+                disabled={busy || !canAddProfile(profiles)}
+                onClick={() => setProfileEdit({ mode: 'new', name: '', pin: false })}
+              >
+                <Icon.saveAs />
+              </button>
+              {profile && (
+                <>
+                  <button
+                    type="button"
+                    className="btn scan-icon-btn"
+                    title={t('scanProfileRename')}
+                    aria-label={t('scanProfileRename')}
+                    disabled={busy}
+                    onClick={() => setProfileEdit({ mode: 'rename', name: profile.name, pin: !!profile.device })}
+                  >
+                    <Icon.pencil />
+                  </button>
+                  <button
+                    type="button"
+                    className="btn scan-icon-btn"
+                    title={t('scanProfileDelete')}
+                    aria-label={t('scanProfileDelete')}
+                    disabled={busy}
+                    onClick={() => setProfileEdit({ mode: 'delete' })}
+                  >
+                    <Icon.trash />
+                  </button>
+                </>
+              )}
+            </div>
+          )}
+        </div>
 
         <div className="scan-device">
           <label htmlFor={ids.device}>{t('scanScanner')}</label>
@@ -604,13 +967,102 @@ export function ScanDialog(props: ScanDialogProps) {
             )}
 
             <label htmlFor={ids.target}>{t('scanTarget')}</label>
-            <select id={ids.target} value={target} onChange={(e) => setTarget(e.target.value as ScanTarget)}>
+            <select
+              id={ids.target}
+              value={target}
+              onChange={(e) => {
+                setTarget(e.target.value as ScanTarget)
+                setSaved(null)
+              }}
+            >
               {availableTargets(hasDocument).map((tg) => (
                 <option key={tg} value={tg}>
                   {tg === 'insert' ? t('scanTargetInsert', { page: props.currentPage }) : t(TARGET_KEYS[tg])}
                 </option>
               ))}
             </select>
+
+            {toFolder && (
+              <>
+                <label htmlFor={ids.format}>{t('scanFormat')}</label>
+                <select id={ids.format} value={folderOpts.format} onChange={(e) => setFolderOpt({ format: e.target.value as ScanFileFormat })}>
+                  {SCAN_FILE_FORMATS.map((f) => (
+                    <option key={f} value={f}>
+                      {t(FORMAT_KEYS[f])}
+                    </option>
+                  ))}
+                </select>
+
+                <label htmlFor={ids.folder}>{t('scanFolder')}</label>
+                <div className="scan-inline">
+                  <input
+                    id={ids.folder}
+                    type="text"
+                    readOnly
+                    value={folderOpts.folder || (defaultFolder ? t('scanFolderDefault', { folder: defaultFolder }) : '')}
+                    title={folderOpts.folder || defaultFolder}
+                  />
+                  <button type="button" className="btn" onClick={() => void chooseFolder()}>
+                    {t('scanFolderChoose')}
+                  </button>
+                </div>
+
+                <label htmlFor={ids.nameChoice} className="scan-label-top">
+                  {t('scanFileName')}
+                </label>
+                <div className="scan-name">
+                  <select
+                    id={ids.nameChoice}
+                    value={customName ? CUSTOM_NAME : String(presetIndex(folderOpts.fileName))}
+                    onChange={(e) => {
+                      if (e.target.value === CUSTOM_NAME) setCustomName(true)
+                      else {
+                        setCustomName(false)
+                        setFolderOpt({ fileName: SCAN_FILE_NAME_PRESETS[Number(e.target.value)] as string })
+                      }
+                    }}
+                  >
+                    {SCAN_FILE_NAME_PRESETS.map((preset, i) => (
+                      <option key={preset} value={String(i)}>
+                        {preset}
+                      </option>
+                    ))}
+                    <option value={CUSTOM_NAME}>{t('scanFileNameCustom')}</option>
+                  </select>
+                  {customName && (
+                    <>
+                      <input
+                        id={ids.nameTemplate}
+                        type="text"
+                        value={folderOpts.fileName}
+                        maxLength={MAX_SCAN_TEMPLATE_LENGTH}
+                        spellCheck={false}
+                        aria-label={t('scanFileName')}
+                        onChange={(e) => setFolderOpt({ fileName: e.target.value })}
+                      />
+                      <div className="scan-hint">{t('scanFileNameTokens')}</div>
+                    </>
+                  )}
+                  {preview && (
+                    <div className="scan-hint scan-preview" aria-live="polite">
+                      {t('scanFileNamePreview', { names: preview.names.join(', ') + (preview.more ? ', …' : '') })}
+                    </div>
+                  )}
+                  {previewError && <div className="scan-error scan-preview-error">{previewError}</div>}
+                  <div className="scan-hint">{t('scanFileNameNoOverwrite')}</div>
+                </div>
+
+                {folderOpts.format === 'pdf' && props.onOpenSaved && (
+                  <>
+                    <span />
+                    <label className="scan-check">
+                      <input type="checkbox" checked={folderOpts.openAfter} onChange={(e) => setFolderOpt({ openAfter: e.target.checked })} />
+                      {t('scanOpenAfter')}
+                    </label>
+                  </>
+                )}
+              </>
+            )}
           </fieldset>
         )}
 
@@ -619,7 +1071,16 @@ export function ScanDialog(props: ScanDialogProps) {
 
         {pending && !busy && (
           <div className="scan-review" role="status">
-            {platen ? t('scanPlatenNext', { count: pages.length }) : t('scanPagesReady', { count: pages.length })}
+            {platen ? t('scanPlatenNext', { count: pages.length }) : toFolder ? t('scanPagesReadyFolder', { count: pages.length }) : t('scanPagesReady', { count: pages.length })}
+          </div>
+        )}
+
+        {saved && !busy && (
+          <div className="scan-review scan-saved" role="status">
+            <span>{t('scanSavedFiles', { count: saved.count, folder: saved.folder })}</span>
+            <button type="button" className="btn" onClick={() => void openFolder(saved.folder)}>
+              {t('scanOpenFolder')}
+            </button>
           </div>
         )}
 
@@ -644,7 +1105,7 @@ export function ScanDialog(props: ScanDialogProps) {
             </button>
           ) : (
             <button type="button" className="btn" disabled={busy} onClick={() => dialogRef.current?.close()}>
-              {t('cancel')}
+              {saved ? t('close') : t('cancel')}
             </button>
           )}
           {pending && (

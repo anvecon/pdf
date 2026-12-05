@@ -9,7 +9,7 @@ import { detectImageType } from '../../../core/pdf-edit/image'
 import { insertPagesFrom } from '../../../core/pdf-edit/pages'
 import { ScanError } from '../../../core/scan/errors'
 import { imagesToPdf, type ScannedImage } from '../../../core/scan/pdf'
-import type { ScannedPageData } from '../../../shared/scan'
+import type { ScanFileFormat, ScannedPageData } from '../../../shared/scan'
 
 const PDF_MAGIC = [0x25, 0x50, 0x44, 0x46, 0x2d] // %PDF-
 
@@ -53,4 +53,25 @@ export async function scannedPagesToPdf(pages: readonly ScannedPageData[]): Prom
     count += n
   }
   return result as Uint8Array
+}
+
+/** Converts one JPEG page to PNG (the dialog passes a canvas-based converter). */
+export type JpegToPng = (jpeg: Uint8Array, dpi: number) => Promise<Uint8Array>
+
+/**
+ * The files of a save-to-folder: one PDF with every page, or one file per
+ * page. JPEG pages are written as the scanner sent them (no re-encoding);
+ * PNG pages are converted from them. Per-page formats need JPEG pages
+ * (a device that only delivers PDF cannot give images): ScanError('scan.unsupported').
+ */
+export async function scannedPagesToFiles(pages: readonly ScannedPageData[], format: ScanFileFormat, toPng: JpegToPng): Promise<Uint8Array[]> {
+  if (format === 'pdf') return [await scannedPagesToPdf(pages)]
+  if (!pages.length) throw new RangeError('scan: no pages')
+  for (const page of pages) {
+    if (scannedPageKind(page) !== 'jpeg') throw new ScanError('scan.unsupported', `page format ${page.contentType}`)
+  }
+  if (format === 'jpeg') return pages.map((p) => p.bytes)
+  const out: Uint8Array[] = []
+  for (const page of pages) out.push(await toPng(page.bytes, page.dpi))
+  return out
 }

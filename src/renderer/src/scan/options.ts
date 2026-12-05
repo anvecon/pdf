@@ -5,7 +5,7 @@
  */
 import { mmToEscl, supportedResolutions } from '../../../core/scan/request'
 import { PAGE_SIZES_MM, type InputSourceCaps, type InputSourceKey, type ScannerCapabilities, type ScanSettings } from '../../../core/scan/types'
-import { SCAN_PAGE_SIZES, SCAN_SOURCES, type ScanPageSizeChoice, type ScanPrefs, type ScanTarget } from '../../../shared/scan'
+import { DEFAULT_SCAN_FILE_NAME, SCAN_PAGE_SIZES, SCAN_SOURCES, type ScanPageSizeChoice, type ScanPrefs, type ScanTarget } from '../../../shared/scan'
 
 /** What the user picks in the dialog ('' = leave it to the device). */
 export type ScanChoice = Pick<ScanPrefs, 'source' | 'colorMode' | 'resolution' | 'pageSize' | 'contentType' | 'intent'>
@@ -146,9 +146,9 @@ export function canScanFrom(caps: ScannerCapabilities, source: InputSourceKey): 
   return !!src && (!src.documentFormats.length || usableFormat(src) !== undefined)
 }
 
-/** Targets offered: a new document always; append / insert only with an open document. */
+/** Targets offered: a new document and a folder always; append / insert only with an open document. */
 export function availableTargets(hasDocument: boolean): ScanTarget[] {
-  return hasDocument ? ['new', 'append', 'insert'] : ['new']
+  return hasDocument ? ['new', 'append', 'insert', 'folder'] : ['new', 'folder']
 }
 
 export function resolveTarget(want: ScanTarget, hasDocument: boolean): ScanTarget {
@@ -162,8 +162,7 @@ export function insertIndex(target: ScanTarget, pageCount: number, currentPage: 
   return null
 }
 
-/** Default file name of a new scanned document, e.g. "Scan 2026-12-05 14-30.pdf" (prefix translated by the caller). */
-export function scanFileName(prefix: string, date: Date): string {
-  const p = (n: number): string => String(n).padStart(2, '0')
-  return `${prefix} ${date.getFullYear()}-${p(date.getMonth() + 1)}-${p(date.getDate())} ${p(date.getHours())}-${p(date.getMinutes())}.pdf`
+/** Name of a new unsaved scanned document: always the plain "Scan.pdf" (never translated; Save As picks a free name). */
+export function scanFileName(): string {
+  return `${DEFAULT_SCAN_FILE_NAME}.pdf`
 }

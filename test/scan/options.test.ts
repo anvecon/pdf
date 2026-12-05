@@ -135,8 +135,9 @@ test('canScanFrom requires JPEG or PDF output (or no formats reported)', () => {
 });
 
 test('targets: append / insert only with an open document', () => {
-  assert.deepEqual(availableTargets(false), ['new']);
-  assert.deepEqual(availableTargets(true), ['new', 'append', 'insert']);
+  assert.deepEqual(availableTargets(false), ['new', 'folder']);
+  assert.deepEqual(availableTargets(true), ['new', 'append', 'insert', 'folder']);
+  assert.equal(resolveTarget('folder', false), 'folder');
   assert.equal(resolveTarget('append', false), 'new');
   assert.equal(resolveTarget('insert', true), 'insert');
   assert.equal(insertIndex('new', 5, 2), null);
@@ -145,8 +146,8 @@ test('targets: append / insert only with an open document', () => {
   assert.equal(insertIndex('insert', 5, 9), 5);
 });
 
-test('scanFileName uses YYYY-MM-DD HH-MM', () => {
-  assert.equal(scanFileName('Tarama', new Date(2026, 0, 5, 9, 7)), 'Tarama 2026-01-05 09-07.pdf');
+test('scanFileName is the plain, untranslated "Scan.pdf"', () => {
+  assert.equal(scanFileName(), 'Scan.pdf');
 });
 
 test('sourceOptions: 1-bit black and white is hidden unless it is the only mode', () => {
