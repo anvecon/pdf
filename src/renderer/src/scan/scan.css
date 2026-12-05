@@ -91,3 +91,9 @@
   opacity: 0.5;
   cursor: default;
 }
+.scan-inline select {
+  flex: 1;
+}
+.scan-search {
+  white-space: nowrap;
+}

@@ -5,6 +5,10 @@
  * settings shape) and answers with a `ScanResponse`: the value, or an error
  * code that the renderer translates. Pages travel back once, in the result;
  * progress events only carry the page count.
+ *
+ * Discovery: one network search at a time; calls arriving while it runs
+ * share it. It is aborted when every window that asked for it is closed or
+ * reloaded.
  */
 import { ipcMain, type WebContents } from 'electron'
 import { isScanError } from '../../core/scan/errors'
@@ -13,11 +17,17 @@ import {
   normalizeDeviceUrl,
   validateScanSettings,
   type ScanIpcErrorCode,
+  toScannerListEntries,
   type ScanJobResult,
+  type ScannerListEntry,
   type ScanProgress,
   type ScanResponse
 } from '../../shared/scan'
+import { discoverScanners } from './discovery'
 import { EsclClient } from './escl-client'
+
+/** Listening window of one network search. */
+const DISCOVERY_TIMEOUT_MS = 3000
 
 interface RunningScan {
   controller: AbortController
@@ -25,6 +35,53 @@ interface RunningScan {
 }
 
 let running: RunningScan | null = null
+
+interface RunningDiscovery {
+  controller: AbortController
+  /** Windows waiting for the result; when the last one goes away, the search stops. */
+  senders: Set<WebContents>
+  result: Promise<ScanResponse<ScannerListEntry[]>>
+}
+
+let discovery: RunningDiscovery | null = null
+
+/** Adds `sender` to the running search; a closed or reloaded window leaves it. */
+function joinDiscovery(run: RunningDiscovery, sender: WebContents): void {
+  if (run.senders.has(sender)) return
+  run.senders.add(sender)
+  const leave = (): void => {
+    if (!sender.isDestroyed()) {
+      sender.removeListener('destroyed', leave)
+      sender.removeListener('did-start-loading', leave)
+    }
+    if (!run.senders.delete(sender)) return
+    if (run.senders.size === 0) run.controller.abort()
+  }
+  sender.once('destroyed', leave)
+  sender.once('did-start-loading', leave)
+  void run.result.finally(() => {
+    if (!sender.isDestroyed()) {
+      sender.removeListener('destroyed', leave)
+      sender.removeListener('did-start-loading', leave)
+    }
+  })
+}
+
+function startDiscovery(): RunningDiscovery {
+  const controller = new AbortController()
+  const run: RunningDiscovery = {
+    controller,
+    senders: new Set(),
+    result: discoverScanners({ timeoutMs: DISCOVERY_TIMEOUT_MS, signal: controller.signal }).then(
+      (found): ScanResponse<ScannerListEntry[]> => ({ ok: true, value: toScannerListEntries(found) }),
+      (err: unknown): ScanResponse<ScannerListEntry[]> => ({ ok: false, error: codeOf(err) })
+    )
+  }
+  void run.result.finally(() => {
+    if (discovery === run) discovery = null
+  })
+  return run
+}
 
 function codeOf(err: unknown): ScanIpcErrorCode {
   if (isScanError(err)) return err.code
@@ -51,6 +108,14 @@ async function withClient<T>(deviceUrl: unknown, fn: (client: EsclClient) => Pro
 }
 
 export function registerScanIpc(): void {
+  ipcMain.handle(SCAN_IPC.discover, (event): Promise<ScanResponse<ScannerListEntry[]>> => {
+    // A search whose windows all went away is ending: start a fresh one.
+    if (!discovery || discovery.controller.signal.aborted) discovery = startDiscovery()
+    const run = discovery
+    joinDiscovery(run, event.sender)
+    return run.result
+  })
+
   ipcMain.handle(SCAN_IPC.capabilities, (_e, deviceUrl: unknown) => withClient(deviceUrl, (c) => c.getCapabilities()))
 
   ipcMain.handle(SCAN_IPC.status, (_e, deviceUrl: unknown) => withClient(deviceUrl, (c) => c.getStatus()))

@@ -10,6 +10,7 @@
  * Main never returns translated text: failures are `ScanIpcErrorCode`s.
  */
 import { SCAN_ERROR_CODES } from '../core/scan/errors'
+import type { DiscoveredScanner } from '../core/scan/mdns'
 import type { InputSourceKey, NamedPageSize, ScannerCapabilities, ScannerStatus, ScanSettings } from '../core/scan/types'
 
 export const SCAN_SOURCES = ['platen', 'adfSimplex', 'adfDuplex'] as const satisfies readonly InputSourceKey[]
@@ -57,8 +58,34 @@ export interface ScanProgress {
   pages: number
 }
 
+/**
+ * A scanner found on the network, trimmed for the renderer (no raw TXT).
+ * Text fields come from the device: plain text, length-capped.
+ */
+export interface ScannerListEntry {
+  /** Stable identity: `uuid:<uuid>` when the device advertises one, else `name:<instance name>`. */
+  id: string
+  /** mDNS service instance name, e.g. "HP LaserJet Pro M428f-M429f [A1B2C3]". */
+  name: string
+  /** Make and model (TXT `ty`). */
+  model?: string
+  /** Location (TXT `note`). */
+  note?: string
+  /** Host name from SRV, e.g. "scanner.local". */
+  host: string
+  /** Preferred address, as a secondary hint only. */
+  address?: string
+  /** eSCL base URL (normalized). */
+  url: string
+}
+
 /** The part of `window.api` used for scanning. */
 export interface ScanApi {
+  /**
+   * Looks for eSCL scanners on the local network (a few seconds). Calls made
+   * while a search runs share it.
+   */
+  discoverScanners(): Promise<ScanResponse<ScannerListEntry[]>>
   getScannerCapabilities(deviceUrl: string): Promise<ScanResponse<ScannerCapabilities>>
   getScannerStatus(deviceUrl: string): Promise<ScanResponse<ScannerStatus>>
   /** Runs one scan job; progress arrives through `onScanProgress`. */
@@ -70,6 +97,7 @@ export interface ScanApi {
 }
 
 export const SCAN_IPC = {
+  discover: 'scan:discover',
   capabilities: 'scan:capabilities',
   status: 'scan:status',
   start: 'scan:start',
@@ -102,6 +130,72 @@ export function normalizeDeviceUrl(input: unknown): string | null {
 }
 
 const TOKEN_RE = /^[A-Za-z0-9_.:/+-]{1,100}$/
+
+export const MAX_DEVICE_TEXT_LENGTH = 200
+export const MAX_DEVICE_ID_LENGTH = 220
+
+/** Device-supplied or remembered text: control characters removed, whitespace collapsed, capped. */
+export function cleanDeviceText(input: unknown, max = MAX_DEVICE_TEXT_LENGTH): string {
+  if (typeof input !== 'string') return ''
+  // eslint-disable-next-line no-control-regex
+  return input.replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max).trim()
+}
+
+/** Comparable form of a device UUID ("urn:uuid:", braces, dashes and case ignored). */
+export function normalizeScannerUuid(uuid: string): string {
+  return uuid.toLowerCase().replace(/^urn:uuid:/, '').replace(/[{}\s-]/g, '')
+}
+
+/**
+ * Stable identity of a discovered scanner, kept in the settings: the UUID
+ * when advertised (survives address and name changes), else the instance
+ * name (unique on the link). Addresses are never part of it (DHCP).
+ */
+export function scannerIdentity(scanner: { uuid?: string; name: string }): string {
+  const uuid = scanner.uuid ? normalizeScannerUuid(cleanDeviceText(scanner.uuid, 100)) : ''
+  if (uuid) return `uuid:${uuid}`
+  return `name:${cleanDeviceText(scanner.name, MAX_DEVICE_ID_LENGTH - 5).toLowerCase()}`
+}
+
+/** Is `value` a well-formed identity as produced by {@link scannerIdentity}? */
+export function isScannerIdentity(value: unknown): value is string {
+  return (
+    typeof value === 'string' &&
+    value.length <= MAX_DEVICE_ID_LENGTH &&
+    /^(uuid|name):\S/.test(value) &&
+    cleanDeviceText(value, MAX_DEVICE_ID_LENGTH) === value
+  )
+}
+
+/**
+ * Turns discovery results into renderer-safe entries: invalid URLs and
+ * nameless entries are dropped, the first entry of an identity wins.
+ */
+export function toScannerListEntries(found: readonly DiscoveredScanner[]): ScannerListEntry[] {
+  const out: ScannerListEntry[] = []
+  const seen = new Set<string>()
+  for (const d of found) {
+    const url = normalizeDeviceUrl(d.url)
+    const name = cleanDeviceText(d.name)
+    if (!url || !name) continue
+    const id = scannerIdentity({ name, ...(d.uuid ? { uuid: d.uuid } : {}) })
+    if (!isScannerIdentity(id) || seen.has(id)) continue
+    seen.add(id)
+    const model = cleanDeviceText(d.model)
+    const note = cleanDeviceText(d.note)
+    const address = cleanDeviceText(d.addresses[0], 64)
+    out.push({
+      id,
+      name,
+      ...(model ? { model } : {}),
+      ...(note ? { note } : {}),
+      host: cleanDeviceText(d.host, 255),
+      ...(address ? { address } : {}),
+      url
+    })
+  }
+  return out
+}
 
 function oneOf<T extends string>(list: readonly T[], v: unknown): v is T {
   return typeof v === 'string' && (list as readonly string[]).includes(v)
@@ -139,6 +233,15 @@ export function validateScanSettings(input: unknown): ScanSettings | null {
 export interface ScanPrefs {
   /** Last device address ('' = none yet). */
   deviceUrl: string
+  /**
+   * Identity of the scanner picked from the discovered list (see
+   * scannerIdentity); '' = the address was entered by hand (or saved by an
+   * older version). When discovery reports this identity at a new address,
+   * the new address is used.
+   */
+  deviceId: string
+  /** Label of the picked scanner as last shown ('' for a manual address). */
+  deviceLabel: string
   source: InputSourceKey
   /** eSCL color mode, e.g. RGB24. */
   colorMode: string
@@ -153,6 +256,8 @@ export interface ScanPrefs {
 
 export const DEFAULT_SCAN_PREFS: Readonly<ScanPrefs> = Object.freeze({
   deviceUrl: '',
+  deviceId: '',
+  deviceLabel: '',
   source: 'platen',
   colorMode: 'RGB24',
   resolution: 300,
@@ -172,6 +277,8 @@ export function sanitizeScanPrefs(input: unknown): Partial<ScanPrefs> {
     const url = normalizeDeviceUrl(src.deviceUrl)
     if (url) out.deviceUrl = url
   }
+  if (src.deviceId === '' || isScannerIdentity(src.deviceId)) out.deviceId = src.deviceId as string
+  if (typeof src.deviceLabel === 'string') out.deviceLabel = cleanDeviceText(src.deviceLabel)
   if (oneOf(SCAN_SOURCES, src.source)) out.source = src.source
   if (typeof src.colorMode === 'string' && TOKEN_RE.test(src.colorMode)) out.colorMode = src.colorMode
   if (Number.isInteger(src.resolution) && (src.resolution as number) >= 1 && (src.resolution as number) <= 19200) out.resolution = src.resolution as number

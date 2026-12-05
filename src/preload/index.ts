@@ -42,6 +42,7 @@ const api: AnveconApi = {
   listPrinters: () => ipcRenderer.invoke(PRINT_IPC.listPrinters),
   getPrinterDetails: (name) => ipcRenderer.invoke(PRINT_IPC.printerDetails, name),
   printPdf: (request) => ipcRenderer.invoke(PRINT_IPC.printPdf, request),
+  discoverScanners: () => ipcRenderer.invoke(SCAN_IPC.discover),
   getScannerCapabilities: (deviceUrl) => ipcRenderer.invoke(SCAN_IPC.capabilities, deviceUrl),
   getScannerStatus: (deviceUrl) => ipcRenderer.invoke(SCAN_IPC.status, deviceUrl),
   startScan: (deviceUrl, settings) => ipcRenderer.invoke(SCAN_IPC.start, deviceUrl, settings),
