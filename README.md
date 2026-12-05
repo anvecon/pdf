@@ -105,6 +105,7 @@ npm run typecheck    # TypeScript checks
 npm test             # unit tests
 npm run build        # production build into out/
 npm run dist:win     # unsigned NSIS installer into release/
+npm run dist:store   # Microsoft Store package (MSIX) into release/; see docs/store/
 ```
 
 Built with Electron, React, TypeScript, [PDF.js](https://github.com/mozilla/pdf.js) and

@@ -1,0 +1,17 @@
+{
+  "_readme": [
+    "Microsoft Store package identity, read by scripts/dist-store.mjs (npm run dist:store).",
+    "Copy the first three values from Partner Center > Anvecon PDF > Product management > Product identity:",
+    "  identityName         = Package/Identity/Name",
+    "  publisher            = Package/Identity/Publisher (the whole CN=... string)",
+    "  publisherDisplayName = Package/Properties/PublisherDisplayName",
+    "These are public (every installed package shows them), so this file is committed.",
+    "applicationId is chosen by us, not by Partner Center: keep it unchanged after the first release.",
+    "While any value still starts with PLACEHOLDER (or the publisher is the all-zero GUID), the script",
+    "builds a test package and warns that Partner Center will reject it."
+  ],
+  "identityName": "PLACEHOLDER.AnveconPDF",
+  "publisher": "CN=00000000-0000-0000-0000-000000000000",
+  "publisherDisplayName": "PLACEHOLDER Publisher",
+  "applicationId": "AnveconPDF"
+}

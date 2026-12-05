@@ -15,6 +15,8 @@ npm run build        # production build into out/
 npm start            # preview the built app
 npm run sample       # regenerate samples/sample.pdf
 npm run dist:win     # unsigned NSIS installer into release/ (icons: build/icon.ico, build/file-pdf.ico)
+npm run dist:store   # Microsoft Store MSIX into release/, built from a git archive of HEAD (see docs/store/README.md)
+npm run store:assets # regenerate build/appx/ (MSIX logos) from _shared/brand/anvecon-pdf
 ```
 
 Before every commit: `npm run typecheck`, `npm test` and `npm run build` must pass.
@@ -35,8 +37,10 @@ Before every commit: `npm run typecheck`, `npm test` and `npm run build` must pa
 | `resources/fonts/` | Bundled fonts (Noto Sans, OFL) |
 | `resources/icons/` | Window icon (`app.ico`, `app-256.png`); masters in `_shared/brand/anvecon-pdf` |
 | `build/` | electron-builder resources: `icon.ico` (app), `file-pdf.ico` (.pdf association), `installer.nsh` (NSIS hooks: license page, upgrade notice on the directory page, shortcut / PDF options page, remembered choices, uninstall cleanup) |
+| `build/appx/`, `build/appx-manifest.xml`, `build/store-identity.json` | Microsoft Store (MSIX) package: generated logos (PNG only in that folder), manifest template, package identity from Partner Center. Store build differences: `isStorePackage` in `src/main/index.ts` |
 | `samples/` | Generated sample PDFs only |
 | `docs/screenshots/` | README screenshots: English UI, 1280×800, generated demo documents only, no real printer or scanner names |
+| `docs/store/` | Store listing drafts (en, tr, ru), Store screenshots (1920×1080, same rules), Partner Center steps |
 
 ## Rules
 

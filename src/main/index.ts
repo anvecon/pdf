@@ -19,6 +19,23 @@ import appIconIco from '../../resources/icons/app.ico?asset&asarUnpack'
 import appIconPng from '../../resources/icons/app-256.png?asset&asarUnpack'
 
 const isDev = !app.isPackaged
+/**
+ * Microsoft Store build (MSIX, `npm run dist:store`): Electron sets `process.windowsStore` when the
+ * app runs with package identity. What differs from the NSIS build:
+ * - The Store installs, updates and uninstalls the app. build/installer.nsh (license page, options
+ *   page, upgrade notice, Default apps prompt, uninstall cleanup) does not exist there; the app
+ *   itself shows none of these, so nothing in the UI needs hiding today. Anything NSIS-only added
+ *   to the app later must check this flag.
+ * - Never self-update: the Store build must not check for, download or install updates by itself
+ *   (Store policy). There is no updater today; if one is added for the NSIS build, it must stay
+ *   off when this is true.
+ * - %APPDATA% writes are redirected to the package's private folder, so userData (settings.json,
+ *   stamps/, scan-folders.json) is separate from an NSIS install's and is removed on uninstall.
+ * - The AppUserModelID comes from the package (<PackageFamilyName>!AnveconPDF); see whenReady.
+ * Unaffected: the single-instance lock, "Open with" (the path arrives in argv, as with NSIS), file
+ * dialogs, shell.showItemInFolder, shell.openExternal and isTestInstance (no flag, same app name).
+ */
+const isStorePackage = process.windowsStore === true
 /** Test copy (flag, env, renamed app or own user data dir): the window title starts with "[TEST] ". */
 const testInstance = isTestInstance({ argv: process.argv, env: process.env, appName: app.getName() })
 let mainWindow: BrowserWindow | null = null
@@ -323,7 +340,9 @@ if (!app.requestSingleInstanceLock()) {
   })
 
   app.whenReady().then(() => {
-    app.setAppUserModelId('com.anvecon.pdf')
+    // NSIS: the appId, which the installer's shortcuts carry too. MSIX: keep the package's own
+    // AUMID; overriding it would split the taskbar button from the Start entry and its pin.
+    if (!isStorePackage) app.setAppUserModelId('com.anvecon.pdf')
     Menu.setApplicationMenu(null)
     registerIpc()
     registerPrintIpc(() => mainWindow)
