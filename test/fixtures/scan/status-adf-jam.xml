@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Synthetic eSCL status: processing, feeder jammed. -->
+<s:ScannerStatus xmlns:s="http://schemas.hp.com/imaging/escl/2011/05/03" xmlns:p="http://www.pwg.org/schemas/2010/12/sm">
+  <p:Version>2.0</p:Version>
+  <p:State>Processing</p:State>
+  <s:AdfState>ScannerAdfJam</s:AdfState>
+  <s:Jobs/>
+</s:ScannerStatus>
