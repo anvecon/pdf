@@ -52,6 +52,29 @@ const zhCN = {
   languageSystem: '系统语言（{language}）',
   close: '关闭',
 
+  // Editing and view menu
+  undo: '撤销 (Ctrl+Z)',
+  redo: '重做 (Ctrl+Y)',
+  rotateLeft: '向左旋转：所选页面或当前页',
+  rotateRight: '向右旋转：所选页面或当前页',
+  viewMenu: '视图',
+  pageLayout: '页面布局',
+  layoutSingle: '单页',
+  layoutTwo: '双页并排',
+  layoutFour: '四页',
+  coverPage: '封面单独显示',
+  rotateViewHint: '仅改变显示，不修改文件',
+
+  // Page selection
+  selectionCount: { other: '已选择 {count} 页' },
+  clearSelection: '取消选择 (Esc)',
+
+  // Unsaved changes dialog
+  unsavedTitle: '未保存的更改',
+  unsavedMessage: '是否保存对“{name}”的更改？',
+  dontSave: '不保存',
+  cancel: '取消',
+
   // Notifications and errors
   saved: '已保存：{name}',
   untitled: '未命名.pdf',
@@ -59,6 +82,7 @@ const zhCN = {
   errorOpen: '无法打开文件',
   errorOpenNamed: '无法打开 {name}',
   errorSave: '无法保存',
+  errorEdit: '无法应用更改',
   errorDropNotPdf: '请选择 .pdf 文件。',
   errorPassword: '此 PDF 受密码保护；暂不支持密码。',
   errorInvalid: 'PDF 文件无效或已损坏。',

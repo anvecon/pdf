@@ -52,6 +52,29 @@ const uz = {
   languageSystem: 'Tizim tili ({language})',
   close: 'Yopish',
 
+  // Editing and view menu
+  undo: 'Ortga qaytarish (Ctrl+Z)',
+  redo: 'Qayta bajarish (Ctrl+Y)',
+  rotateLeft: 'Chapga burish: tanlangan sahifalar yoki joriy sahifa',
+  rotateRight: 'Oʻngga burish: tanlangan sahifalar yoki joriy sahifa',
+  viewMenu: 'Koʻrinish',
+  pageLayout: 'Sahifalar joylashuvi',
+  layoutSingle: 'Bitta sahifa',
+  layoutTwo: 'Yonma-yon ikki sahifa',
+  layoutFour: 'Toʻrt sahifa',
+  coverPage: 'Muqova alohida',
+  rotateViewHint: 'Faqat ekranda; fayl oʻzgarmaydi',
+
+  // Page selection
+  selectionCount: { other: '{count} ta sahifa tanlandi' },
+  clearSelection: 'Tanlovni tozalash (Esc)',
+
+  // Unsaved changes dialog
+  unsavedTitle: 'Saqlanmagan oʻzgarishlar',
+  unsavedMessage: '“{name}” faylidagi oʻzgarishlar saqlansinmi?',
+  dontSave: 'Saqlamaslik',
+  cancel: 'Bekor qilish',
+
   // Notifications and errors
   saved: 'Saqlandi: {name}',
   untitled: 'Nomsiz.pdf',
@@ -59,6 +82,7 @@ const uz = {
   errorOpen: 'Faylni ochib boʻlmadi',
   errorOpenNamed: '{name} ochilmadi',
   errorSave: 'Saqlab boʻlmadi',
+  errorEdit: 'Oʻzgarishni qoʻllab boʻlmadi',
   errorDropNotPdf: 'Iltimos, .pdf faylni tanlang.',
   errorPassword: 'Bu PDF parol bilan himoyalangan; parollar hozircha qoʻllab-quvvatlanmaydi.',
   errorInvalid: 'Yaroqsiz yoki shikastlangan PDF fayl.',

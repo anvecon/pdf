@@ -52,6 +52,29 @@ const kk = {
   languageSystem: 'Жүйе тілі ({language})',
   close: 'Жабу',
 
+  // Editing and view menu
+  undo: 'Болдырмау (Ctrl+Z)',
+  redo: 'Қайталау (Ctrl+Y)',
+  rotateLeft: 'Солға бұру: таңдалған беттер немесе ағымдағы бет',
+  rotateRight: 'Оңға бұру: таңдалған беттер немесе ағымдағы бет',
+  viewMenu: 'Көрініс',
+  pageLayout: 'Беттердің орналасуы',
+  layoutSingle: 'Бір бет',
+  layoutTwo: 'Қатар екі бет',
+  layoutFour: 'Төрт бет',
+  coverPage: 'Мұқаба бөлек',
+  rotateViewHint: 'Тек экранда; файл өзгермейді',
+
+  // Page selection
+  selectionCount: { other: '{count} бет таңдалды' },
+  clearSelection: 'Таңдауды тазалау (Esc)',
+
+  // Unsaved changes dialog
+  unsavedTitle: 'Сақталмаған өзгерістер',
+  unsavedMessage: '«{name}» файлындағы өзгерістер сақталсын ба?',
+  dontSave: 'Сақтамау',
+  cancel: 'Бас тарту',
+
   // Notifications and errors
   saved: 'Сақталды: {name}',
   untitled: 'Атаусыз.pdf',
@@ -59,6 +82,7 @@ const kk = {
   errorOpen: 'Файлды ашу мүмкін болмады',
   errorOpenNamed: '{name} ашылмады',
   errorSave: 'Сақтау мүмкін болмады',
+  errorEdit: 'Өзгерісті қолдану мүмкін болмады',
   errorDropNotPdf: '.pdf файлын таңдаңыз.',
   errorPassword: 'Бұл PDF құпиясөзбен қорғалған; құпиясөздерге әзірге қолдау жоқ.',
   errorInvalid: 'Жарамсыз немесе зақымдалған PDF файлы.',

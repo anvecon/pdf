@@ -54,6 +54,29 @@ const tr = {
   languageSystem: 'Sistem dili ({language})',
   close: 'Kapat',
 
+  // Editing and view menu
+  undo: 'Geri al (Ctrl+Z)',
+  redo: 'Yinele (Ctrl+Y)',
+  rotateLeft: 'Sola döndür: seçili sayfalar ya da geçerli sayfa',
+  rotateRight: 'Sağa döndür: seçili sayfalar ya da geçerli sayfa',
+  viewMenu: 'Görünüm',
+  pageLayout: 'Sayfa düzeni',
+  layoutSingle: 'Tek sayfa',
+  layoutTwo: 'İki sayfa yan yana',
+  layoutFour: 'Dört sayfa',
+  coverPage: 'Kapak sayfası ayrı',
+  rotateViewHint: 'Yalnız ekranda; dosya değişmez',
+
+  // Page selection
+  selectionCount: { other: '{count} sayfa seçili' },
+  clearSelection: 'Seçimi temizle (Esc)',
+
+  // Unsaved changes dialog
+  unsavedTitle: 'Kaydedilmemiş değişiklikler',
+  unsavedMessage: '“{name}” dosyasındaki değişiklikler kaydedilsin mi?',
+  dontSave: 'Kaydetme',
+  cancel: 'Vazgeç',
+
   // Notifications and errors
   saved: 'Kaydedildi: {name}',
   untitled: 'Adsız.pdf',
@@ -61,6 +84,7 @@ const tr = {
   errorOpen: 'Dosya açılamadı',
   errorOpenNamed: '{name} açılamadı',
   errorSave: 'Kaydedilemedi',
+  errorEdit: 'Değişiklik uygulanamadı',
   errorDropNotPdf: 'Lütfen bir .pdf dosyası seçin.',
   errorPassword: 'Bu PDF parola korumalı; parola desteği henüz yok.',
   errorInvalid: 'Geçersiz ya da bozuk PDF dosyası.',

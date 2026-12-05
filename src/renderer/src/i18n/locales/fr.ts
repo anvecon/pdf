@@ -53,6 +53,29 @@ const fr = {
   languageSystem: 'Langue du système ({language})',
   close: 'Fermer',
 
+  // Editing and view menu
+  undo: 'Annuler (Ctrl+Z)',
+  redo: 'Rétablir (Ctrl+Y)',
+  rotateLeft: 'Faire pivoter à gauche : pages sélectionnées ou page actuelle',
+  rotateRight: 'Faire pivoter à droite : pages sélectionnées ou page actuelle',
+  viewMenu: 'Affichage',
+  pageLayout: 'Disposition des pages',
+  layoutSingle: 'Une page',
+  layoutTwo: 'Deux pages côte à côte',
+  layoutFour: 'Quatre pages',
+  coverPage: 'Page de couverture seule',
+  rotateViewHint: 'Affichage uniquement ; le fichier n’est pas modifié',
+
+  // Page selection
+  selectionCount: { one: '{count} page sélectionnée', other: '{count} pages sélectionnées' },
+  clearSelection: 'Effacer la sélection (Échap)',
+
+  // Unsaved changes dialog
+  unsavedTitle: 'Modifications non enregistrées',
+  unsavedMessage: 'Enregistrer les modifications apportées à « {name} » ?',
+  dontSave: 'Ne pas enregistrer',
+  cancel: 'Annuler',
+
   // Notifications and errors
   saved: 'Enregistré : {name}',
   untitled: 'Sans titre.pdf',
@@ -60,6 +83,7 @@ const fr = {
   errorOpen: 'Impossible d’ouvrir le fichier',
   errorOpenNamed: 'Impossible d’ouvrir {name}',
   errorSave: 'Échec de l’enregistrement',
+  errorEdit: 'La modification n’a pas pu être appliquée',
   errorDropNotPdf: 'Veuillez choisir un fichier .pdf.',
   errorPassword: 'Ce PDF est protégé par un mot de passe ; les mots de passe ne sont pas encore pris en charge.',
   errorInvalid: 'Fichier PDF non valide ou endommagé.',

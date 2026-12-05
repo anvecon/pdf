@@ -52,6 +52,29 @@ const es = {
   languageSystem: 'Idioma del sistema ({language})',
   close: 'Cerrar',
 
+  // Editing and view menu
+  undo: 'Deshacer (Ctrl+Z)',
+  redo: 'Rehacer (Ctrl+Y)',
+  rotateLeft: 'Girar a la izquierda: páginas seleccionadas o la página actual',
+  rotateRight: 'Girar a la derecha: páginas seleccionadas o la página actual',
+  viewMenu: 'Ver',
+  pageLayout: 'Diseño de página',
+  layoutSingle: 'Una página',
+  layoutTwo: 'Dos páginas lado a lado',
+  layoutFour: 'Cuatro páginas',
+  coverPage: 'Portada aparte',
+  rotateViewHint: 'Solo en pantalla; el archivo no cambia',
+
+  // Page selection
+  selectionCount: { one: '{count} página seleccionada', other: '{count} páginas seleccionadas' },
+  clearSelection: 'Borrar selección (Esc)',
+
+  // Unsaved changes dialog
+  unsavedTitle: 'Cambios sin guardar',
+  unsavedMessage: '¿Desea guardar los cambios en «{name}»?',
+  dontSave: 'No guardar',
+  cancel: 'Cancelar',
+
   // Notifications and errors
   saved: 'Guardado: {name}',
   untitled: 'Sin título.pdf',
@@ -59,6 +82,7 @@ const es = {
   errorOpen: 'No se pudo abrir el archivo',
   errorOpenNamed: 'No se pudo abrir {name}',
   errorSave: 'No se pudo guardar',
+  errorEdit: 'No se pudo aplicar el cambio',
   errorDropNotPdf: 'Elige un archivo .pdf.',
   errorPassword: 'Este PDF está protegido con contraseña; aún no se admiten contraseñas.',
   errorInvalid: 'Archivo PDF no válido o dañado.',

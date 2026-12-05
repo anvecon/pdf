@@ -52,6 +52,29 @@ const de = {
   languageSystem: 'Systemsprache ({language})',
   close: 'Schließen',
 
+  // Editing and view menu
+  undo: 'Rückgängig (Strg+Z)',
+  redo: 'Wiederholen (Strg+Y)',
+  rotateLeft: 'Nach links drehen: ausgewählte Seiten oder aktuelle Seite',
+  rotateRight: 'Nach rechts drehen: ausgewählte Seiten oder aktuelle Seite',
+  viewMenu: 'Ansicht',
+  pageLayout: 'Seitenlayout',
+  layoutSingle: 'Einzelseite',
+  layoutTwo: 'Zwei Seiten nebeneinander',
+  layoutFour: 'Vier Seiten',
+  coverPage: 'Deckblatt einzeln anzeigen',
+  rotateViewHint: 'Nur Anzeige; die Datei bleibt unverändert',
+
+  // Page selection
+  selectionCount: { one: '{count} Seite ausgewählt', other: '{count} Seiten ausgewählt' },
+  clearSelection: 'Auswahl aufheben (Esc)',
+
+  // Unsaved changes dialog
+  unsavedTitle: 'Nicht gespeicherte Änderungen',
+  unsavedMessage: 'Änderungen an „{name}“ speichern?',
+  dontSave: 'Nicht speichern',
+  cancel: 'Abbrechen',
+
   // Notifications and errors
   saved: 'Gespeichert: {name}',
   untitled: 'Unbenannt.pdf',
@@ -59,6 +82,7 @@ const de = {
   errorOpen: 'Datei konnte nicht geöffnet werden',
   errorOpenNamed: '{name} konnte nicht geöffnet werden',
   errorSave: 'Speichern fehlgeschlagen',
+  errorEdit: 'Die Änderung konnte nicht angewendet werden',
   errorDropNotPdf: 'Bitte eine .pdf-Datei auswählen.',
   errorPassword: 'Diese PDF ist passwortgeschützt; Passwörter werden noch nicht unterstützt.',
   errorInvalid: 'Ungültige oder beschädigte PDF-Datei.',

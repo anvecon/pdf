@@ -54,6 +54,29 @@ const ru = {
   languageSystem: 'Язык системы ({language})',
   close: 'Закрыть',
 
+  // Editing and view menu
+  undo: 'Отменить (Ctrl+Z)',
+  redo: 'Повторить (Ctrl+Y)',
+  rotateLeft: 'Повернуть влево: выбранные страницы или текущую',
+  rotateRight: 'Повернуть вправо: выбранные страницы или текущую',
+  viewMenu: 'Вид',
+  pageLayout: 'Расположение страниц',
+  layoutSingle: 'Одна страница',
+  layoutTwo: 'Две страницы рядом',
+  layoutFour: 'Четыре страницы',
+  coverPage: 'Обложка отдельно',
+  rotateViewHint: 'Только на экране; файл не изменяется',
+
+  // Page selection
+  selectionCount: { one: 'Выбрана {count} страница', few: 'Выбрано {count} страницы', many: 'Выбрано {count} страниц', other: 'Выбрано {count} страницы' },
+  clearSelection: 'Снять выделение (Esc)',
+
+  // Unsaved changes dialog
+  unsavedTitle: 'Несохранённые изменения',
+  unsavedMessage: 'Сохранить изменения в «{name}»?',
+  dontSave: 'Не сохранять',
+  cancel: 'Отмена',
+
   // Notifications and errors
   saved: 'Сохранено: {name}',
   untitled: 'Без имени.pdf',
@@ -61,6 +84,7 @@ const ru = {
   errorOpen: 'Не удалось открыть файл',
   errorOpenNamed: 'Не удалось открыть {name}',
   errorSave: 'Не удалось сохранить',
+  errorEdit: 'Не удалось применить изменение',
   errorDropNotPdf: 'Выберите файл .pdf.',
   errorPassword: 'Этот PDF защищён паролем; пароли пока не поддерживаются.',
   errorInvalid: 'Недопустимый или повреждённый PDF-файл.',

@@ -49,6 +49,29 @@ const en = {
   languageSystem: 'System language ({language})',
   close: 'Close',
 
+  // Editing and view menu
+  undo: 'Undo (Ctrl+Z)',
+  redo: 'Redo (Ctrl+Y)',
+  rotateLeft: 'Rotate left: selected pages or the current page',
+  rotateRight: 'Rotate right: selected pages or the current page',
+  viewMenu: 'View',
+  pageLayout: 'Page layout',
+  layoutSingle: 'Single page',
+  layoutTwo: 'Two pages side by side',
+  layoutFour: 'Four pages',
+  coverPage: 'Show cover page alone',
+  rotateViewHint: 'Display only; the file is not changed',
+
+  // Page selection
+  selectionCount: { one: '{count} page selected', other: '{count} pages selected' },
+  clearSelection: 'Clear selection (Esc)',
+
+  // Unsaved changes dialog
+  unsavedTitle: 'Unsaved changes',
+  unsavedMessage: 'Do you want to save the changes to “{name}”?',
+  dontSave: 'Don’t save',
+  cancel: 'Cancel',
+
   // Notifications and errors
   saved: 'Saved: {name}',
   untitled: 'Untitled.pdf',
@@ -56,6 +79,7 @@ const en = {
   errorOpen: 'Could not open the file',
   errorOpenNamed: 'Could not open {name}',
   errorSave: 'Could not save',
+  errorEdit: 'The change could not be applied',
   errorDropNotPdf: 'Please choose a .pdf file.',
   errorPassword: 'This PDF is password-protected; passwords are not supported yet.',
   errorInvalid: 'Invalid or damaged PDF file.',

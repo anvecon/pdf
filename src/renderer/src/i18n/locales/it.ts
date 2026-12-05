@@ -52,6 +52,29 @@ const it = {
   languageSystem: 'Lingua di sistema ({language})',
   close: 'Chiudi',
 
+  // Editing and view menu
+  undo: 'Annulla (Ctrl+Z)',
+  redo: 'Ripeti (Ctrl+Y)',
+  rotateLeft: 'Ruota a sinistra: pagine selezionate o pagina corrente',
+  rotateRight: 'Ruota a destra: pagine selezionate o pagina corrente',
+  viewMenu: 'Visualizza',
+  pageLayout: 'Layout di pagina',
+  layoutSingle: 'Pagina singola',
+  layoutTwo: 'Due pagine affiancate',
+  layoutFour: 'Quattro pagine',
+  coverPage: 'Copertina separata',
+  rotateViewHint: 'Solo visualizzazione; il file non cambia',
+
+  // Page selection
+  selectionCount: { one: '{count} pagina selezionata', other: '{count} pagine selezionate' },
+  clearSelection: 'Deseleziona (Esc)',
+
+  // Unsaved changes dialog
+  unsavedTitle: 'Modifiche non salvate',
+  unsavedMessage: 'Salvare le modifiche a “{name}”?',
+  dontSave: 'Non salvare',
+  cancel: 'Annulla',
+
   // Notifications and errors
   saved: 'Salvato: {name}',
   untitled: 'Senza titolo.pdf',
@@ -59,6 +82,7 @@ const it = {
   errorOpen: 'Impossibile aprire il file',
   errorOpenNamed: 'Impossibile aprire {name}',
   errorSave: 'Impossibile salvare',
+  errorEdit: 'Impossibile applicare la modifica',
   errorDropNotPdf: 'Seleziona un file .pdf.',
   errorPassword: 'Questo PDF è protetto da password; le password non sono ancora supportate.',
   errorInvalid: 'File PDF non valido o danneggiato.',

@@ -52,6 +52,29 @@ const az = {
   languageSystem: 'Sistem dili ({language})',
   close: 'Bağla',
 
+  // Editing and view menu
+  undo: 'Geri al (Ctrl+Z)',
+  redo: 'Təkrarla (Ctrl+Y)',
+  rotateLeft: 'Sola döndər: seçilmiş səhifələr və ya cari səhifə',
+  rotateRight: 'Sağa döndər: seçilmiş səhifələr və ya cari səhifə',
+  viewMenu: 'Görünüş',
+  pageLayout: 'Səhifə düzümü',
+  layoutSingle: 'Tək səhifə',
+  layoutTwo: 'Yan-yana iki səhifə',
+  layoutFour: 'Dörd səhifə',
+  coverPage: 'Üz qabığı ayrıca',
+  rotateViewHint: 'Yalnız ekranda; fayl dəyişmir',
+
+  // Page selection
+  selectionCount: { other: '{count} səhifə seçilib' },
+  clearSelection: 'Seçimi təmizlə (Esc)',
+
+  // Unsaved changes dialog
+  unsavedTitle: 'Yadda saxlanmamış dəyişikliklər',
+  unsavedMessage: '“{name}” faylındakı dəyişikliklər yadda saxlanılsın?',
+  dontSave: 'Yadda saxlama',
+  cancel: 'Ləğv et',
+
   // Notifications and errors
   saved: 'Yadda saxlandı: {name}',
   untitled: 'Adsız.pdf',
@@ -59,6 +82,7 @@ const az = {
   errorOpen: 'Fayl açıla bilmədi',
   errorOpenNamed: '{name} açıla bilmədi',
   errorSave: 'Yadda saxlanıla bilmədi',
+  errorEdit: 'Dəyişiklik tətbiq edilə bilmədi',
   errorDropNotPdf: 'Zəhmət olmasa, .pdf faylı seçin.',
   errorPassword: 'Bu PDF parolla qorunur; parol dəstəyi hələ yoxdur.',
   errorInvalid: 'Yanlış və ya zədələnmiş PDF faylı.',

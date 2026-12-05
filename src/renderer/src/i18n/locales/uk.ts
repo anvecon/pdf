@@ -52,6 +52,29 @@ const uk = {
   languageSystem: 'Мова системи ({language})',
   close: 'Закрити',
 
+  // Editing and view menu
+  undo: 'Скасувати (Ctrl+Z)',
+  redo: 'Повторити (Ctrl+Y)',
+  rotateLeft: 'Повернути ліворуч: вибрані сторінки або поточну',
+  rotateRight: 'Повернути праворуч: вибрані сторінки або поточну',
+  viewMenu: 'Вигляд',
+  pageLayout: 'Розташування сторінок',
+  layoutSingle: 'Одна сторінка',
+  layoutTwo: 'Дві сторінки поруч',
+  layoutFour: 'Чотири сторінки',
+  coverPage: 'Обкладинка окремо',
+  rotateViewHint: 'Лише на екрані; файл не змінюється',
+
+  // Page selection
+  selectionCount: { one: 'Вибрано {count} сторінку', few: 'Вибрано {count} сторінки', many: 'Вибрано {count} сторінок', other: 'Вибрано {count} сторінки' },
+  clearSelection: 'Зняти виділення (Esc)',
+
+  // Unsaved changes dialog
+  unsavedTitle: 'Незбережені зміни',
+  unsavedMessage: 'Зберегти зміни у «{name}»?',
+  dontSave: 'Не зберігати',
+  cancel: 'Скасувати',
+
   // Notifications and errors
   saved: 'Збережено: {name}',
   untitled: 'Без назви.pdf',
@@ -59,6 +82,7 @@ const uk = {
   errorOpen: 'Не вдалося відкрити файл',
   errorOpenNamed: 'Не вдалося відкрити {name}',
   errorSave: 'Не вдалося зберегти',
+  errorEdit: 'Не вдалося застосувати зміну',
   errorDropNotPdf: 'Виберіть файл .pdf.',
   errorPassword: 'Цей PDF захищено паролем; паролі поки не підтримуються.',
   errorInvalid: 'Недійсний або пошкоджений PDF-файл.',

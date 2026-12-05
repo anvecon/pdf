@@ -52,6 +52,29 @@ const ja = {
   languageSystem: 'システムの言語（{language}）',
   close: '閉じる',
 
+  // Editing and view menu
+  undo: '元に戻す (Ctrl+Z)',
+  redo: 'やり直し (Ctrl+Y)',
+  rotateLeft: '左に回転：選択したページまたは現在のページ',
+  rotateRight: '右に回転：選択したページまたは現在のページ',
+  viewMenu: '表示',
+  pageLayout: 'ページレイアウト',
+  layoutSingle: '単一ページ',
+  layoutTwo: '見開き (2 ページ)',
+  layoutFour: '4 ページ',
+  coverPage: '表紙を単独で表示',
+  rotateViewHint: '表示のみ。ファイルは変更されません',
+
+  // Page selection
+  selectionCount: { other: '{count} ページを選択中' },
+  clearSelection: '選択を解除 (Esc)',
+
+  // Unsaved changes dialog
+  unsavedTitle: '未保存の変更',
+  unsavedMessage: '「{name}」への変更を保存しますか？',
+  dontSave: '保存しない',
+  cancel: 'キャンセル',
+
   // Notifications and errors
   saved: '保存しました: {name}',
   untitled: '無題.pdf',
@@ -59,6 +82,7 @@ const ja = {
   errorOpen: 'ファイルを開けませんでした',
   errorOpenNamed: '{name} を開けませんでした',
   errorSave: '保存できませんでした',
+  errorEdit: '変更を適用できませんでした',
   errorDropNotPdf: '.pdf ファイルを選択してください。',
   errorPassword: 'この PDF はパスワードで保護されています。パスワードにはまだ対応していません。',
   errorInvalid: '無効または破損した PDF ファイルです。',
