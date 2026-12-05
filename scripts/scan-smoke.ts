@@ -3,6 +3,11 @@
  *
  *   node --import tsx scripts/scan-smoke.ts <baseUrl> [--scan] [--source platen|adf|adf-duplex]
  *        [--dpi N] [--color rgb|gray|bw] [--insecure]
+ *   node --import tsx scripts/scan-smoke.ts --discover [--timeout MS] [--verbose] [--caps]
+ *
+ * --discover lists eSCL scanners found over mDNS (no base URL needed);
+ * --caps also fetches ScannerCapabilities (GET only) from each found URL;
+ * --verbose prints socket/packet diagnostics (local and device addresses).
  *
  * <baseUrl> is the device's eSCL root, e.g. http://<host>:<port>/eSCL.
  * Without --scan it only reads capabilities and status. With --scan it runs a
@@ -14,23 +19,28 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { type ColorMode, ScanError, type ScanSettings, imagesToPdf, supportedResolutions } from '../src/core/scan/index.ts';
-import { EsclClient } from '../src/main/scan/index.ts';
+import { EsclClient, discoverScanners } from '../src/main/scan/index.ts';
 
 const OUT = join(dirname(fileURLToPath(import.meta.url)), '..', 'test', '.out', 'scan-smoke');
 
 function usage(msg?: string): never {
   if (msg) console.error(msg);
   console.error('usage: node --import tsx scripts/scan-smoke.ts <baseUrl> [--scan] [--source platen|adf|adf-duplex] [--dpi N] [--color rgb|gray|bw] [--insecure]');
+  console.error('       node --import tsx scripts/scan-smoke.ts --discover [--timeout MS] [--verbose] [--caps]');
   process.exit(2);
 }
 
 function parseArgs(argv: string[]) {
-  const args = { baseUrl: '', scan: false, source: 'platen', dpi: 300, color: 'rgb', insecure: false };
+  const args = { baseUrl: '', scan: false, source: 'platen', dpi: 300, color: 'rgb', insecure: false, discover: false, timeout: 2500, verbose: false, caps: false };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i] as string;
     const value = (): string => argv[++i] ?? usage(`missing value for ${a}`);
     if (a === '--scan') args.scan = true;
     else if (a === '--insecure') args.insecure = true;
+    else if (a === '--discover') args.discover = true;
+    else if (a === '--verbose') args.verbose = true;
+    else if (a === '--caps') args.caps = true;
+    else if (a === '--timeout') args.timeout = Number(value());
     else if (a === '--source') args.source = value();
     else if (a === '--dpi') args.dpi = Number(value());
     else if (a === '--color') args.color = value();
@@ -38,6 +48,11 @@ function parseArgs(argv: string[]) {
     else if (a.startsWith('--')) usage(`unknown option ${a}`);
     else if (!args.baseUrl) args.baseUrl = a;
     else usage(`unexpected argument ${a}`);
+  }
+  if (args.discover) {
+    if (args.baseUrl || args.scan) usage('--discover takes no base URL and no --scan');
+    if (!Number.isFinite(args.timeout) || args.timeout <= 0) usage('bad --timeout');
+    return args;
   }
   if (!args.baseUrl) usage();
   if (!['platen', 'adf', 'adf-duplex'].includes(args.source)) usage(`bad --source ${args.source}`);
@@ -48,8 +63,40 @@ function parseArgs(argv: string[]) {
 
 const COLOR: Record<string, ColorMode> = { rgb: 'RGB24', gray: 'Grayscale8', bw: 'BlackAndWhite1' };
 
+async function discover(args: ReturnType<typeof parseArgs>): Promise<void> {
+  const ac = new AbortController();
+  process.once('SIGINT', () => ac.abort());
+  const t0 = Date.now();
+  const found = await discoverScanners({
+    timeoutMs: args.timeout,
+    signal: ac.signal,
+    ...(args.verbose ? { debug: (m: string) => console.log(`  [${String(Date.now() - t0).padStart(4)} ms] ${m}`) } : {}),
+  });
+  console.log(`Found ${found.length} scanner(s) in ${Date.now() - t0} ms`);
+  for (const s of found) {
+    console.log(`
+${s.model ?? '(no model)'}`);
+    console.log(`  name:      ${s.name}`);
+    console.log(`  url:       ${s.url}`);
+    if (s.secureUrl) console.log(`  secureUrl: ${s.secureUrl}`);
+    if (s.note) console.log(`  note:      ${s.note}`);
+    if (!args.caps) continue;
+    const client = new EsclClient(s.url, { timeoutMs: 10_000 });
+    const c0 = Date.now();
+    try {
+      const caps = await client.getCapabilities();
+      console.log(`  caps:      OK in ${Date.now() - c0} ms: ${caps.makeAndModel} (eSCL ${caps.version}), sources: ${Object.keys(caps.sources).join(', ')}`);
+    } catch (e) {
+      console.log(`  caps:      FAILED in ${Date.now() - c0} ms: ${e instanceof ScanError ? e.code : String(e)}`);
+    } finally {
+      client.close();
+    }
+  }
+}
+
 async function main(): Promise<void> {
   const args = parseArgs(process.argv.slice(2));
+  if (args.discover) return discover(args);
   const client = new EsclClient(args.baseUrl, { allowSelfSigned: args.insecure });
   try {
     const caps = await client.getCapabilities();

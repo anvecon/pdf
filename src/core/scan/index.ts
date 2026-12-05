@@ -19,3 +19,33 @@ export {
 } from './request';
 export { type ScannedImage, type ScannedPageSize, imagesToPdf, scannedPageSizes } from './pdf';
 export { type XmlElement, XmlParseError, parseXml } from './xml';
+export {
+  type AddressRecord,
+  type DecodedQuestion,
+  type DiscoveredScanner,
+  type DnsPacket,
+  type DnsQuestion,
+  type DnsRecord,
+  type MdnsObservation,
+  type PtrRecord,
+  type SrvRecord,
+  type TxtRecord,
+  DNS_TYPE,
+  DnsDecodeError,
+  MDNS_IPV4_GROUP,
+  MDNS_IPV6_GROUP,
+  MDNS_PORT,
+  USCANS_SERVICE,
+  USCAN_SERVICE,
+  decodeDnsPacket,
+  dnsNameKey,
+  encodeDnsQuery,
+  foldScanners,
+  followUpQuestions,
+  joinDnsName,
+  normalizeResourcePath,
+  packetRecords,
+  parseTxt,
+  scannerQuery,
+  splitDnsName,
+} from './mdns';

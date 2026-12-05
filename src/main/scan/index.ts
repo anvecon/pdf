@@ -12,3 +12,12 @@ export {
   type ScanRunOptions,
   type ScannedDocument
 } from './escl-client'
+export {
+  type DiscoverOptions,
+  type DiscoveredScanner,
+  type DiscoverySocket,
+  type DiscoveryTarget,
+  createDgramSocket,
+  defaultDiscoveryTargets,
+  discoverScanners
+} from './discovery'

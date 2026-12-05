@@ -31,6 +31,23 @@ SCAN_ERROR_CODES, type ScanErrorCode, class ScanError { code }, isScanError, isS
 
 `ScannerCapabilities.sources` has `platen`, `adfSimplex`, `adfDuplex` (each optional). Per source: min/max width/height, color modes, discrete resolutions and/or ranges, document formats (DocumentFormat + DocumentFormatExt), intents, content types, color spaces. Values from all setting profiles of a source are merged. If the ADF reports the `Duplex` option without `AdfDuplexInputCaps`, `adfDuplex` copies the simplex caps.
 
+## Discovery (mdns.ts)
+
+eSCL devices advertise `_uscan._tcp.local` (http) and `_uscans._tcp.local` (https) over mDNS. The core only handles packets; sockets are in `src/main/scan/discovery.ts` (`discoverScanners({ timeoutMs = 2500, signal })`).
+
+```ts
+encodeDnsQuery(questions, { id? }), scannerQuery({ unicastResponse = true })  // PTR for both services
+decodeDnsPacket(bytes): DnsPacket          // PTR/SRV/TXT/A/AAAA; others skipped; throws DnsDecodeError
+packetRecords(packet), parseTxt(strings)   // TXT: lower-case keys, first wins, bare key -> ''
+foldScanners(observations): DiscoveredScanner[]   // { name, host, port, secure, addresses, txt, model, note, uuid, resourcePath, url, secureUrl? }
+followUpQuestions(observations)            // SRV/TXT/A/AAAA still missing
+```
+
+- Compression pointers must point before the segment being read (no loops); every read is bounds-checked.
+- URL host: IPv4 first, then non-link-local IPv6 (bracketed), then the packet's source address, and only then the `.local` name.
+- `_uscan` + `_uscans` of one device (same UUID, else same host) fold into one entry: `url` is http, `secureUrl` https.
+- Instance names may contain dots; names escape them as `\.` (`splitDnsName` / `joinDnsName`).
+
 ## Settings validation
 
 `ScanSettings` = `source` (`platen` | `adf`), `duplex`, `colorMode`, `resolution` (dpi, X = Y), optional `region`, `intent`, `contentType`, `documentFormat` (default `image/jpeg` if offered).
