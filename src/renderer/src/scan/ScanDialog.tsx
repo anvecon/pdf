@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState } from 'react'
+import { useEffect, useId, useMemo, useReducer, useRef, useState } from 'react'
 import { statusErrorCode } from '@core/scan/capabilities'
 import { isScanErrorCode } from '@core/scan/errors'
 import type { InputSourceKey, ScannerCapabilities, ScannerStatus } from '@core/scan/types'
@@ -8,7 +8,9 @@ import {
   SCAN_BLANK_SKIP_LEVELS,
   SCAN_DOC_TYPES,
   SCAN_FILE_FORMATS,
+  SCAN_PAGE_ROTATIONS,
   SCAN_PASSPORT_LAYOUTS,
+  scanRotationDegrees,
   isScanIpcErrorCode,
   normalizeDeviceUrl,
   type ScanApi,
@@ -24,6 +26,7 @@ import {
   type ScanCleanup,
   type ScanDocType,
   type ScanLayoutOptions,
+  type ScanPageRotation,
   type ScanPassportLayout,
   type ScanProfileDevice,
   type ScanTarget
@@ -33,14 +36,17 @@ import { useI18n, type MessageKey } from '../i18n'
 import type { SimpleKey } from '../i18n/types'
 import { MANUAL_DEVICE, autoPick, deviceOptions, findRemembered, rememberedDevice, scannerLabels } from './devices'
 import { SCAN_FILE_NAME_PRESETS, effectiveTemplate, expandScanTemplate, plannedScanNames, presetIndex } from './fileName'
-import { jpegToPng } from './imageConvert'
+import { jpegToPng, rotateJpeg } from './imageConvert'
 import { availableSources, availableTargets, canScanFrom, reconcileChoice, resolveTarget, sourceOptions, toScanSettings, type ScanChoice } from './options'
-import { applyProfile, canAddProfile, choiceOf, cleanupOf, isProfileModified, layoutOf, makeProfile, newProfileId, sameDevice, seedProfiles, type ScanState } from './profiles'
+import { applyProfile, canAddProfile, choiceOf, cleanupOf, isProfileModified, layoutOf, makeProfile, newProfileId, pageOptionsOf, sameDevice, seedProfiles, type ScanState } from './profiles'
 import { analysePreview, composeDocPage, detectPageObject, extractDocItem, releaseDocItems, type DocItem } from './scanDocCanvas'
-import { DOC_MAX_DPI, docLayout, docPrompt, docResolution, docResolutions, docScanChoice, reducedPages, reviewAfterScan, turn } from './scanDocFlow'
+import { DOC_MAX_DPI, docLayout, docPrompt, docResolution, docResolutions, docScanChoice, itemLabel, reducedPages, reviewAfterScan, turn, turnedSize } from './scanDocFlow'
 import { EMPTY_PREVIEW, acceptScanResult, freshFrame, previewAvailability, previewChoice, previewReducer, releasedImage, type PreviewEvent, type PreviewState } from './scanPreview'
 import { classifyObject, firstItemSuggestion, shouldCheckFirstItem, suggestDocType, type DocSuggestion, type FirstItemContext, type SuggestedKind } from './scanSuggest'
-import { ScanPreviewPane } from './ScanPreviewPane'
+import { BitmapCanvas, ScanPreviewPane, type PaneEntry } from './ScanPreviewPane'
+import { PREVIEW_SELECTION, canRemovePending, createObjectKeys, itemKey, pageImageSize, paneReducer, panePaused, physicalSize, resolveLarge, type PaneEvent, type PaneSelection } from './scanPane'
+import { LARGE_MAX_SIDE, THUMB_MAX_SIDE, makePaneBitmap, type PaneSource } from './scanPaneImages'
+import { ThumbStore, type ThumbRequest } from './scanThumbs'
 import { DocReview } from './DocReview'
 import { layoutModeOf } from './scanLayout'
 import { cleanupEnabled, type CleanupResult } from './scanCleanup'
@@ -116,6 +122,13 @@ const ERROR_KEYS = {
   'scan.folderNotAllowed': 'scanErrFolderNotAllowed',
   'scan.writeFailed': 'scanErrWriteFailed'
 } as const satisfies Record<ScanIpcErrorCode, MessageKey>
+
+const ROTATION_KEYS = {
+  none: 'scanRotateNone',
+  left: 'scanRotateLeft',
+  right: 'scanRotateRight',
+  half: 'scanRotateHalf'
+} as const satisfies Record<ScanPageRotation, MessageKey>
 
 const DOC_TYPE_KEYS = {
   standard: 'scanDocTypeStandard',
@@ -239,6 +252,7 @@ export function ScanDialog(props: ScanDialogProps) {
     nameTemplate: useId(),
     skipBlank: useId(),
     cleanup: useId(),
+    rotate: useId(),
     docType: useId(),
     passportLayout: useId()
   }
@@ -261,6 +275,8 @@ export function ScanDialog(props: ScanDialogProps) {
   const [target, setTarget] = useState<ScanTarget>(() => resolveTarget(prefs.target, hasDocument))
   const [folderOpts, setFolderOpts] = useState<FolderOptions>(() => folderOptionsOf(prefs))
   const [cleanup, setCleanup] = useState<ScanCleanup>(() => cleanupOf(prefs))
+  /** Fixed turn of every page of a Standard job (applied when the pages are written). */
+  const [rotatePages, setRotatePages] = useState<ScanPageRotation>(() => pageOptionsOf(prefs).rotatePages)
   /** Document type (standard / ID card / passport) and the passport layout. */
   const [layout, setLayout] = useState<ScanLayoutOptions>(() => layoutOf(prefs))
   /** ID card / passport: items extracted so far, in scan order. */
@@ -289,6 +305,27 @@ export function ScanDialog(props: ScanDialogProps) {
   /** Preview of the glass (object URL in memory only; freed when replaced or when the dialog closes). */
   const [previewState, setPreviewState] = useState<PreviewState<string>>(EMPTY_PREVIEW)
   const previewRef = useRef(previewState)
+  /** What the preview pane shows large (resolved against the pending pages and the preview frame). */
+  const [paneSelection, setPaneSelection] = useState<PaneSelection>(PREVIEW_SELECTION)
+  /** Stable keys of pending pages (by identity) for the pane. */
+  const pageKey = useRef(createObjectKeys()).current
+  /** Pixel size of each pending page (read from its header once). */
+  const pageSizes = useRef(new WeakMap<ScannedPageData, { width: number; height: number } | null>())
+  /** Bumped when a pane image is made or released. */
+  const [, bumpPane] = useReducer((n: number) => n + 1, 0)
+  /** Strip thumbnails (made once per page, released when the page goes) and the one large image. */
+  const paneStores = useRef<{ thumbs: ThumbStore<PaneSource, ImageBitmap>; large: ThumbStore<PaneSource, ImageBitmap> } | null>(null)
+  if (!paneStores.current) {
+    const release = (b: ImageBitmap): void => b.close()
+    const onChange = (): void => {
+      if (mounted.current) bumpPane()
+    }
+    paneStores.current = {
+      thumbs: new ThumbStore({ make: (src) => makePaneBitmap(src, THUMB_MAX_SIDE), release, onChange }),
+      large: new ThumbStore({ make: (src) => makePaneBitmap(src, LARGE_MAX_SIDE), release, onChange })
+    }
+  }
+  const { thumbs: thumbStore, large: largeStore } = paneStores.current
   /** Standard glass job: the first page looks like an ID card or passport (offered until it is finished). */
   const [itemSuggestion, setItemSuggestion] = useState<{ page: ScannedPageData; suggestion: DocSuggestion } | null>(null)
 
@@ -313,6 +350,8 @@ export function ScanDialog(props: ScanDialogProps) {
   const locked = jobRunning || phase.kind === 'finishing' || phase.kind === 'cleaning' || phase.kind === 'review' || phase.kind === 'analysing' || phase.kind === 'layout'
   const docMode = layout.docType !== 'standard'
   const docType = layout.docType === 'standard' ? null : layout.docType
+  /** Clockwise degrees the pages of a Standard job are turned by when written (0 in the document modes). */
+  const turnDegrees = docType ? 0 : scanRotationDegrees(rotatePages)
 
   const errorText = (code: unknown): string => t(isScanIpcErrorCode(code) ? ERROR_KEYS[code] : 'scanErrBuild')
 
@@ -339,6 +378,8 @@ export function ScanDialog(props: ScanDialogProps) {
     () => () => {
       releaseDocItems(docItemsRef.current)
       dispatchPreview({ type: 'closed' })
+      thumbStore.dispose()
+      largeStore.dispose()
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
     []
@@ -353,6 +394,10 @@ export function ScanDialog(props: ScanDialogProps) {
     const gone = releasedImage(prev, next)
     if (gone) URL.revokeObjectURL(gone)
     if (mounted.current) setPreviewState(next)
+  }
+
+  function dispatchPane(event: PaneEvent): void {
+    setPaneSelection((s) => paneReducer(s, event))
   }
 
   useEffect(
@@ -574,7 +619,7 @@ export function ScanDialog(props: ScanDialogProps) {
   // ---- Profiles ------------------------------------------------------------------
   const profiles = prefs.profiles
   const profile = profiles.find((p) => p.id === profileId) ?? null
-  const state: ScanState = { ...choice, target, ...folderOpts, ...cleanup, ...layout }
+  const state: ScanState = { ...choice, target, ...folderOpts, ...cleanup, rotatePages, ...layout }
   const modified = !!profile && isProfileModified(profile, state, connected ? caps : null, hasDocument)
   /** The scanner a profile would be pinned to: the connected one. */
   const currentDevice: ScanProfileDevice | null = connected && connectedUrl ? { url: connectedUrl, id: connectedDevice?.id ?? '', label: connectedDevice?.label ?? caps?.makeAndModel ?? '' } : null
@@ -587,6 +632,7 @@ export function ScanDialog(props: ScanDialogProps) {
     const fo = folderOptionsOf(next)
     setFolderOpts(fo)
     setCleanup(cleanupOf(next))
+    setRotatePages(pageOptionsOf(next).rotatePages)
     setLayout(layoutOf(next))
     setCustomName(presetIndex(fo.fileName) < 0)
     setSaved(null)
@@ -733,6 +779,7 @@ export function ScanDialog(props: ScanDialogProps) {
       ...choice,
       ...folderOpts,
       ...cleanup,
+      rotatePages,
       ...layout,
       deviceUrl: connectedUrl,
       deviceId: connectedDevice?.id ?? '',
@@ -760,6 +807,7 @@ export function ScanDialog(props: ScanDialogProps) {
       collected = acceptScanResult('pages', pages, res.value).pending
       setPages(collected)
       dispatchPreview({ type: 'scanned' })
+      dispatchPane({ type: 'scanned', added: res.value.pages.map(pageKey) })
       const first = res.value.pages[0]
       if (first && res.value.pages.length === 1 && shouldCheckFirstItem(firstItem)) void checkFirstItem(first, firstItem)
     } catch {
@@ -814,6 +862,7 @@ export function ScanDialog(props: ScanDialogProps) {
     const list = [...docItemsRef.current, ...added]
     docItemsRef.current = list
     setDocItems(list)
+    dispatchPane({ type: 'scanned', added: added.map((it) => itemKey(it.id)) })
     setPhase(added.length && reviewAfterScan(type, list.length) ? { kind: 'layout' } : { kind: 'idle' })
   }
 
@@ -855,13 +904,35 @@ export function ScanDialog(props: ScanDialogProps) {
     setDocItems(list)
   }
 
+  /** Removes an item (only where canRemovePending allows it: for ID cards the last one). */
   function removeDocItem(id: number): void {
-    const gone = docItemsRef.current.filter((it) => it.id === id)
-    const list = docItemsRef.current.filter((it) => it.id !== id)
+    const before = docItemsRef.current
+    const index = before.findIndex((it) => it.id === id)
+    if (!canRemovePending(layout.docType, index, before.length)) return
+    const gone = before.filter((it) => it.id === id)
+    const list = before.filter((it) => it.id !== id)
     releaseDocItems(gone)
     docItemsRef.current = list
     setDocItems(list)
-    if (!list.length) setPhase({ kind: 'idle' })
+    dispatchPane({ type: 'removed', key: itemKey(id), before: before.map((it) => itemKey(it.id)) })
+    // No items left, or an ID card whose side 2 was removed: back to scanning.
+    if (!list.length || (layout.docType === 'idCard' && list.length % 2 === 1)) setPhase({ kind: 'idle' })
+  }
+
+  /** Removes a pending page or item shown in the pane (only while the dialog waits for the user). */
+  function removePending(key: string): void {
+    if (phaseRef.current.kind !== 'idle') return
+    const item = docItemsRef.current.find((it) => itemKey(it.id) === key)
+    if (item) {
+      removeDocItem(item.id)
+      return
+    }
+    const before = pages.map(pageKey)
+    const index = before.indexOf(key)
+    if (!canRemovePending('standard', index, pages.length)) return
+    setPages(pages.filter((_, i) => i !== index))
+    dispatchPane({ type: 'removed', key, before })
+    setNotice(null)
   }
 
   /** The note for the result, or null when cleanup has nothing to tell. */
@@ -902,6 +973,8 @@ export function ScanDialog(props: ScanDialogProps) {
     }
     if (!mounted.current) return
     if (needsBlankReview(result)) {
+      const firstBlank = list[result.removedBlank[0] as number]
+      if (firstBlank) dispatchPane({ type: 'select', selection: { kind: 'page', key: pageKey(firstBlank) } })
       setPhase({ kind: 'review', list, result, keep: new Set() })
       return
     }
@@ -920,6 +993,8 @@ export function ScanDialog(props: ScanDialogProps) {
         failed = true
       }
     }
+    // The fixed page turn comes last (blank-page removal, straightening and crop look at the page as scanned).
+    if (!docMode && turnDegrees) final = final.map((p) => ({ ...p, rotate: turnDegrees }))
     const cleanupNote = noteText(cleanupNotes(summarizeCleanup(failed ? null : result, keep, failed)))
     const note = cleanupNote && extra ? { text: `${cleanupNote.text} · ${extra.text}`, important: cleanupNote.important || extra.important } : (cleanupNote ?? extra)
     if (target === 'folder') {
@@ -947,7 +1022,7 @@ export function ScanDialog(props: ScanDialogProps) {
   async function saveToFolder(list: ScannedPageData[], note: ScanResultNote | null): Promise<void> {
     const opts = folderOpts
     try {
-      const files = await scannedPagesToFiles(list, opts.format, jpegToPng)
+      const files = await scannedPagesToFiles(list, opts.format, jpegToPng, rotateJpeg)
       const res = await api.saveScanFiles({ folder: opts.folder, name: expandedName(new Date()), format: opts.format, files })
       if (!mounted.current) return
       if (!res.ok) {
@@ -1011,6 +1086,7 @@ export function ScanDialog(props: ScanDialogProps) {
         URL.revokeObjectURL(shown.url)
         return
       }
+      dispatchPane({ type: 'preview' })
       dispatchPreview({
         type: 'done',
         frame: { image: shown.url, width: shown.width, height: shown.height, dpi: page.dpi, detection: shown.detection, deviceUrl: device, ms: performance.now() - started }
@@ -1073,6 +1149,7 @@ export function ScanDialog(props: ScanDialogProps) {
     applySuggestion(s)
     docItemsRef.current = [item]
     setDocItems([item])
+    dispatchPane({ type: 'scanned', added: [itemKey(item.id)] })
     setPhase({ kind: 'idle' })
   }
 
@@ -1106,8 +1183,75 @@ export function ScanDialog(props: ScanDialogProps) {
           : pending && platen
             ? t('scanAnother')
             : t('scanButton')
-  /** The preview pane: for a connected scanner that has a glass. */
-  const showPreviewPane = connected && !!opts && !!caps?.sources.platen
+  // ---- Preview pane: pending pages (Standard) or items (ID card / passport) ----
+  /** Pages of the blank-page review are the ones shown there (feeder jobs pause only here or after a failed delivery). */
+  const paneList = review ? review.list : pages
+  /** A page's pane image: one per page and turn (a new turn makes new images, once). */
+  const pageImageKey = (p: ScannedPageData): string => `${pageKey(p)}@${turnDegrees}`
+  const reviewBlank = review ? new Set(review.result.removedBlank) : null
+  const paneItems: { entry: Omit<PaneEntry, 'thumb'>; imageKey: string; source: PaneSource }[] =
+    docType && docItems.length
+      ? docItems.map((it, i) => {
+          const l = itemLabel(docType, i)
+          const turned = turnedSize(it)
+          return {
+            entry: {
+              key: itemKey(it.id),
+              number: i + 1,
+              label: l.key === 'scanItemCardSide' ? t(l.key, { card: l.card, side: l.side }) : t(l.key, { page: l.page }),
+              width: turned.width,
+              height: turned.height,
+              blank: false,
+              removable: phase.kind === 'idle' && canRemovePending(docType, i, docItems.length)
+            },
+            // A turned item gets a new image (made once per turn).
+            imageKey: `${itemKey(it.id)}@${it.rotation}`,
+            source: { kind: 'item', item: it }
+          }
+        })
+      : paneList.map((p, i) => {
+          let size = pageSizes.current.get(p)
+          if (size === undefined) {
+            size = pageImageSize(p)
+            pageSizes.current.set(p, size)
+          }
+          // A device PDF page: A4 proportions for the placeholder. Shown as it will be written (turned).
+          const raw = size ? physicalSize(size.width, size.height, p.dpi, p.dpiY) : { width: 210, height: 297 }
+          const shape = turnDegrees % 180 ? { width: raw.height, height: raw.width } : raw
+          const key = pageKey(p)
+          return {
+            entry: {
+              key,
+              number: i + 1,
+              label: t('scanBlankPage', { page: i + 1 }),
+              width: shape.width,
+              height: shape.height,
+              blank: !!review && !!reviewBlank?.has(i) && !review.keep.has(i),
+              removable: phase.kind === 'idle' && canRemovePending('standard', i, paneList.length)
+            },
+            imageKey: pageImageKey(p),
+            source: { kind: 'page', page: p, rotate: turnDegrees }
+          }
+        })
+  const paneEntries: PaneEntry[] = paneItems.map((x) => ({ ...x.entry, thumb: thumbStore.get(x.imageKey) }))
+  const large = resolveLarge(
+    paneSelection,
+    paneItems.map((x) => x.entry.key),
+    !!previewState.frame
+  )
+  const largeItem = large.kind === 'page' ? paneItems.find((x) => x.entry.key === large.key) : undefined
+  const largeImage = largeItem ? largeStore.get(largeItem.imageKey) : undefined
+  /** Images are made only while the dialog waits for the user; during a job only what exists is kept. */
+  const panePause = panePaused(phase.kind)
+  const thumbRequests: ThumbRequest<PaneSource>[] = paneItems.map((x) => ({ key: x.imageKey, source: x.source }))
+  const largeRequests: ThumbRequest<PaneSource>[] = largeItem ? [{ key: largeItem.imageKey, source: largeItem.source }] : []
+  useEffect(() => {
+    // The large image first, so the page just scanned shows sharp soon.
+    largeStore.want(largeRequests, panePause)
+    thumbStore.want(thumbRequests, panePause)
+  })
+  /** The preview pane: for a connected scanner that has a glass, and whenever pages are pending. */
+  const showPreviewPane = (connected && !!opts && !!caps?.sources.platen) || paneEntries.length > 0
   const previewAvail = caps ? previewAvailability(caps, scanSource) : 'noGlass'
   const glassCaps = caps?.sources.platen
   const glassSize = glassCaps && glassCaps.maxWidth > 0 && glassCaps.maxHeight > 0 ? { width: glassCaps.maxWidth, height: glassCaps.maxHeight } : { width: 216, height: 297 }
@@ -1497,6 +1641,15 @@ export function ScanDialog(props: ScanDialogProps) {
               </div>
               <div className="scan-hint">{t('scanCropHint')}</div>
             </div>
+
+            <label htmlFor={ids.rotate}>{t('scanRotatePages')}</label>
+            <select id={ids.rotate} value={rotatePages} onChange={(e) => setRotatePages(e.target.value as ScanPageRotation)}>
+              {SCAN_PAGE_ROTATIONS.map((r) => (
+                <option key={r} value={r}>
+                  {t(ROTATION_KEYS[r])}
+                </option>
+              ))}
+            </select>
               </>
             )}
 
@@ -1607,6 +1760,11 @@ export function ScanDialog(props: ScanDialogProps) {
             canRun={!busy}
             glass={glassSize}
             onPreview={() => void runPreview()}
+            entries={paneEntries}
+            large={large}
+            largeImage={largeImage}
+            onSelect={(selection) => dispatchPane({ type: 'select', selection })}
+            onRemove={removePending}
           />
         )}
         </div>
@@ -1668,7 +1826,14 @@ export function ScanDialog(props: ScanDialogProps) {
           </div>
         )}
 
-        {review && <BlankReview review={review} onToggle={(i) => setPhase({ ...review, keep: toggleKeep(review.keep, i) })} />}
+        {review && (
+          <BlankReview
+            review={review}
+            thumbOf={(page) => thumbStore.get(pageImageKey(page))}
+            onToggle={(i) => setPhase({ ...review, keep: toggleKeep(review.keep, i) })}
+            onShow={(page) => dispatchPane({ type: 'select', selection: { kind: 'page', key: pageKey(page) } })}
+          />
+        )}
         {layoutReview && (
           <DocReview
             docType={layoutReview}
@@ -1745,36 +1910,38 @@ export function ScanDialog(props: ScanDialogProps) {
   )
 }
 
-/** Thumbnails of the pages judged blank; a ticked page is kept. */
-function BlankReview(props: { review: Extract<Phase, { kind: 'review' }>; onToggle(index: number): void }) {
-  const { review, onToggle } = props
+/** Thumbnails of the pages judged blank (the pane's thumbnails; the image also opens the page large in the pane); a ticked page is kept. */
+function BlankReview(props: {
+  review: Extract<Phase, { kind: 'review' }>
+  thumbOf(page: ScannedPageData): ImageBitmap | null | undefined
+  onToggle(index: number): void
+  onShow(page: ScannedPageData): void
+}) {
+  const { review, thumbOf, onToggle, onShow } = props
   const { t } = useI18n()
   const removed = review.result.removedBlank
-  const [urls, setUrls] = useState<Map<number, string>>(new Map())
-  useEffect(() => {
-    const map = new Map<number, string>()
-    for (const i of removed) {
-      const page = review.list[i]
-      if (page) map.set(i, URL.createObjectURL(new Blob([page.bytes as Uint8Array<ArrayBuffer>], { type: page.contentType || 'image/jpeg' })))
-    }
-    setUrls(map)
-    return () => map.forEach((u) => URL.revokeObjectURL(u))
-  }, [review.list, removed])
   return (
     <div className="scan-review scan-blank-review" role="status">
       <div>{t('scanBlankReview', { count: removed.length })}</div>
       <ul className="scan-blank-list">
-        {removed.map((i) => (
-          <li key={i}>
-            <label className={review.keep.has(i) ? 'scan-blank-page kept' : 'scan-blank-page'}>
-              {urls.get(i) ? <img src={urls.get(i)} alt="" /> : <span className="scan-blank-img" />}
-              <span className="scan-check">
-                <input type="checkbox" checked={review.keep.has(i)} onChange={() => onToggle(i)} />
-                {t('scanBlankPage', { page: i + 1 })}
-              </span>
-            </label>
-          </li>
-        ))}
+        {removed.map((i) => {
+          const page = review.list[i]
+          const thumb = page ? thumbOf(page) : null
+          return (
+            <li key={i}>
+              <label className={review.keep.has(i) ? 'scan-blank-page kept' : 'scan-blank-page'}>
+                {/* Clicking the image also shows the page large in the pane. */}
+                <span className="scan-blank-thumb" onClick={() => page && onShow(page)}>
+                  {thumb ? <BitmapCanvas bitmap={thumb} /> : <span className="scan-blank-img" />}
+                </span>
+                <span className="scan-check">
+                  <input type="checkbox" checked={review.keep.has(i)} onChange={() => onToggle(i)} />
+                  {t('scanBlankPage', { page: i + 1 })}
+                </span>
+              </label>
+            </li>
+          )
+        })}
       </ul>
     </div>
   )

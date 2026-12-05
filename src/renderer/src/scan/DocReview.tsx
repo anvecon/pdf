@@ -4,6 +4,7 @@ import { Icon } from '../components/Icons'
 import { useI18n } from '../i18n'
 import { previewDocPage, type DocItem } from './scanDocCanvas'
 import { docLayout, itemLabel, itemWarning } from './scanDocFlow'
+import { canRemovePending } from './scanPane'
 import type { LayoutMode } from './scanLayout'
 
 /** Width of a page preview (px). */
@@ -12,7 +13,8 @@ const PREVIEW_WIDTH = 150
 /**
  * Layout review of ID card / passport scans: the composed A4 pages as small
  * previews, and per item a quarter turn either way, remove, and a warning
- * when its outline was not found clearly.
+ * when its outline was not found clearly. ID card sides pair up by order,
+ * so there only the last item can be removed (see canRemovePending).
  */
 export function DocReview(props: {
   docType: Exclude<ScanDocType, 'standard'>
@@ -73,9 +75,11 @@ export function DocReview(props: {
               <button type="button" className="btn scan-icon-btn" title={t('scanItemRotateRight')} aria-label={`${text}: ${t('scanItemRotateRight')}`} onClick={() => onTurn(item.id, 1)}>
                 <Icon.rotateRight />
               </button>
-              <button type="button" className="btn scan-icon-btn" title={t('scanItemRemove')} aria-label={`${text}: ${t('scanItemRemove')}`} onClick={() => onRemove(item.id)}>
-                <Icon.trash />
-              </button>
+              {canRemovePending(docType, i, items.length) && (
+                <button type="button" className="btn scan-icon-btn" title={t('scanItemRemove')} aria-label={`${text}: ${t('scanItemRemove')}`} onClick={() => onRemove(item.id)}>
+                  <Icon.trash />
+                </button>
+              )}
               {warning && <span className="scan-error scan-doc-warning">{t(warning)}</span>}
             </li>
           )

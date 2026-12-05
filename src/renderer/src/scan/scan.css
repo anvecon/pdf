@@ -323,6 +323,8 @@
 .scan-preview-pane {
   flex: 0 0 300px;
   min-height: 0;
+  /* The frame is fitted to the pane's height (100cqh); the pane takes its height from the options column. */
+  container-type: size;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
@@ -350,9 +352,6 @@
   object-fit: fill;
   user-select: none;
 }
-.scan-preview-frame.stale img {
-  opacity: 0.45;
-}
 .scan-preview-outline {
   fill: color-mix(in srgb, var(--accent) 12%, transparent);
   stroke: var(--accent);
@@ -363,9 +362,6 @@
   fill: none;
   stroke: var(--danger);
   stroke-dasharray: 6 4;
-}
-.scan-preview-frame.stale .scan-preview-outline {
-  opacity: 0.4;
 }
 .scan-preview-empty {
   background: var(--panel-2);
@@ -409,6 +405,121 @@
   border-radius: 6px;
   border: 1px solid var(--border);
 }
+/* ---- Scanned pages in the pane: the page shown large, the strip of pending pages ---- */
+.scan-preview-frame canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.scan-page-frame.blank canvas {
+  opacity: 0.45;
+}
+.scan-page-caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 30px;
+}
+.scan-strip {
+  flex: none;
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  padding: 2px 2px 6px;
+  list-style: none;
+  overflow-x: auto;
+}
+.scan-thumb {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  width: 56px;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+.scan-thumb:hover {
+  border-color: var(--muted);
+}
+.scan-thumb.selected {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.scan-thumb:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.scan-thumb-img {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 62px;
+}
+.scan-thumb-img canvas,
+.scan-thumb-img img {
+  display: block;
+  max-width: 48px;
+  max-height: 62px;
+  width: auto;
+  height: auto;
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--border);
+}
+.scan-thumb-img img {
+  width: 48px;
+  height: 62px;
+  object-fit: contain;
+}
+.scan-thumb-wait,
+.scan-thumb-none {
+  display: block;
+  width: 44px;
+  height: 62px;
+  background: var(--panel-2);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+.scan-thumb-none {
+  /* A page without an image (device PDF): a neutral tile. */
+  background: repeating-linear-gradient(135deg, var(--panel-2) 0 6px, var(--panel) 6px 12px);
+}
+.scan-thumb.blank .scan-thumb-img {
+  opacity: 0.45;
+}
+.scan-thumb.blank {
+  border-style: dashed;
+}
+.scan-thumb-num {
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--muted);
+}
+.scan-thumb.selected .scan-thumb-num {
+  color: var(--text);
+  font-weight: 600;
+}
+.scan-thumb-icon svg {
+  width: 12px;
+  height: 12px;
+  vertical-align: -2px;
+}
+.scan-blank-thumb {
+  display: block;
+}
+.scan-blank-thumb canvas {
+  display: block;
+  height: 84px;
+  width: auto;
+  max-width: 84px;
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--border);
+}
 /* Narrow windows: the preview goes below the options and everything scrolls together. */
 @media (max-width: 760px) {
   .scan-main {
@@ -421,6 +532,7 @@
   }
   .scan-preview-pane {
     flex: none;
+    container-type: normal;
     overflow: visible;
     padding: 4px 16px;
   }

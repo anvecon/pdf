@@ -1,7 +1,10 @@
 /**
  * Preview in the scan dialog (pure, unit tested): when a preview is possible,
  * the request for a fast low-resolution scan of the whole glass, and the
- * preview state (fresh, stale after a scan, gone when the scanner changes).
+ * preview state (shown until the next real scan, gone when the scanner
+ * changes). After a real scan the pane shows the scanned pages instead
+ * (scanPane.ts), so a preview frame on screen always shows the glass as it
+ * was after the last scan.
  *
  * The preview image is held only in memory by the dialog (`image` is opaque
  * here: an object URL); it is never written to disk and never becomes a
@@ -92,8 +95,6 @@ export interface PreviewFrame<I> {
 export interface PreviewState<I> {
   running: boolean
   frame: PreviewFrame<I> | null
-  /** The frame was taken before the last scan (the glass may hold something else now). */
-  stale: boolean
 }
 
 export type PreviewEvent<I> =
@@ -101,14 +102,14 @@ export type PreviewEvent<I> =
   | { type: 'done'; frame: PreviewFrame<I> }
   | { type: 'cancelled' }
   | { type: 'failed' }
-  /** A scan finished successfully. */
+  /** A real scan finished successfully: the glass may hold something else now, the frame goes. */
   | { type: 'scanned' }
   /** The connected scanner is now `deviceUrl` (null = none). */
   | { type: 'device'; deviceUrl: string | null }
   /** The dialog closes. */
   | { type: 'closed' }
 
-export const EMPTY_PREVIEW: PreviewState<never> = Object.freeze({ running: false, frame: null, stale: false })
+export const EMPTY_PREVIEW: PreviewState<never> = Object.freeze({ running: false, frame: null })
 
 export function previewReducer<I>(state: PreviewState<I>, event: PreviewEvent<I>): PreviewState<I> {
   switch (event.type) {
@@ -116,16 +117,16 @@ export function previewReducer<I>(state: PreviewState<I>, event: PreviewEvent<I>
       // The previous frame stays visible until the new one arrives.
       return { ...state, running: true }
     case 'done':
-      return { running: false, frame: event.frame, stale: false }
+      return { running: false, frame: event.frame }
     case 'cancelled':
     case 'failed':
       return { ...state, running: false }
     case 'scanned':
-      return state.frame && !state.stale ? { ...state, stale: true } : state
+      return state.frame ? { ...state, frame: null } : state
     case 'device':
-      return state.frame && state.frame.deviceUrl !== event.deviceUrl ? { ...state, frame: null, stale: false } : state
+      return state.frame && state.frame.deviceUrl !== event.deviceUrl ? { ...state, frame: null } : state
     case 'closed':
-      return { running: false, frame: null, stale: false }
+      return { running: false, frame: null }
   }
 }
 
@@ -134,7 +135,7 @@ export function releasedImage<I>(prev: PreviewState<I>, next: PreviewState<I>): 
   return prev.frame && prev.frame.image !== next.frame?.image ? prev.frame.image : null
 }
 
-/** The frame a suggestion may come from: fresh (not stale) and not being replaced. */
+/** The frame a suggestion may come from: taken after the last scan and not being replaced. */
 export function freshFrame<I>(state: PreviewState<I>): PreviewFrame<I> | null {
-  return state.frame && !state.stale && !state.running ? state.frame : null
+  return state.frame && !state.running ? state.frame : null
 }

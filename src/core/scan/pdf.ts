@@ -2,7 +2,7 @@
  * Scanned JPEG pages to PDF. Each page is sized so that the image prints at
  * its scan resolution: points = pixels / dpi * 72.
  */
-import { PDFDocument } from 'pdf-lib';
+import { PDFDocument, degrees } from 'pdf-lib';
 import { detectImageType, getImageSize } from '../pdf-edit/image';
 
 export interface ScannedImage {
@@ -10,6 +10,8 @@ export interface ScannedImage {
   /** Scan resolution; `dpiY` defaults to `dpi`. */
   dpi: number;
   dpiY?: number;
+  /** Clockwise /Rotate of the page (0, 90, 180, 270); the image itself is embedded unchanged. */
+  rotate?: number;
 }
 
 export interface ScannedPageSize {
@@ -25,6 +27,7 @@ function check(page: ScannedImage, index: number): void {
   if (detectImageType(page.jpeg) !== 'jpeg') throw new Error(`scan: page ${index} is not a JPEG`);
   const dpiY = page.dpiY ?? page.dpi;
   if (!(page.dpi > 0) || !(dpiY > 0)) throw new RangeError(`scan: page ${index} has an invalid dpi`);
+  if (page.rotate !== undefined && !(Number.isInteger(page.rotate) && page.rotate % 90 === 0)) throw new RangeError(`scan: page ${index} has an invalid rotation`);
 }
 
 /** Page sizes (points) that {@link imagesToPdf} will use, without building the PDF. */
@@ -48,6 +51,8 @@ export async function imagesToPdf(pages: readonly ScannedImage[]): Promise<Uint8
     const image = await doc.embedJpg(jpeg.byteOffset === 0 && jpeg.byteLength === jpeg.buffer.byteLength ? jpeg : jpeg.slice());
     const page = doc.addPage([width, height]);
     page.drawImage(image, { x: 0, y: 0, width, height });
+    const rotate = (pages[i] as ScannedImage).rotate ?? 0;
+    if (rotate % 360 !== 0) page.setRotation(degrees(((rotate % 360) + 360) % 360));
   }
   return doc.save();
 }

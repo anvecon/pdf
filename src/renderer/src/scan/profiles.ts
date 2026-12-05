@@ -16,6 +16,7 @@ import {
   type ScanDestination,
   type ScanLayoutOptions,
   type ScanOptionValues,
+  type ScanPageOptions,
   type ScanPrefs,
   type ScanProfile,
   type ScanProfileDevice
@@ -27,7 +28,12 @@ import { reconcileChoice, resolveTarget, type ScanChoice } from './options'
  * What the dialog shows: options, destination and image cleanup. Cleanup
  * fields that are missing count as off (the dialog may not carry them).
  */
-export type ScanState = ScanOptionValues & ScanDestination & Partial<ScanCleanup> & Partial<ScanLayoutOptions>
+export type ScanState = ScanOptionValues & ScanDestination & Partial<ScanCleanup> & Partial<ScanPageOptions> & Partial<ScanLayoutOptions>
+
+/** The page rotation of a state (missing = none). */
+export function pageOptionsOf(src: Partial<ScanPageOptions>): ScanPageOptions {
+  return { rotatePages: src.rotatePages ?? DEFAULT_SCAN_PREFS.rotatePages }
+}
 
 /** Document type and passport layout of a state, missing fields filled with the defaults (standard). */
 export function layoutOf(src: Partial<ScanLayoutOptions>): ScanLayoutOptions {
@@ -49,7 +55,7 @@ export function cleanupOf(src: Partial<ScanCleanup>): ScanCleanup {
 const sameCleanup = (a: ScanCleanup, b: ScanCleanup): boolean =>
   a.skipBlank === b.skipBlank && a.deskew === b.deskew && a.cropToContent === b.cropToContent
 
-export function stateOf(src: ScanState): ScanState & ScanCleanup & ScanLayoutOptions {
+export function stateOf(src: ScanState): ScanState & ScanCleanup & ScanPageOptions & ScanLayoutOptions {
   return {
     source: src.source,
     colorMode: src.colorMode,
@@ -63,6 +69,7 @@ export function stateOf(src: ScanState): ScanState & ScanCleanup & ScanLayoutOpt
     fileName: src.fileName,
     openAfter: src.openAfter,
     ...cleanupOf(src),
+    ...pageOptionsOf(src),
     ...layoutOf(src)
   }
 }
@@ -83,7 +90,7 @@ export function choiceOf(src: ScanOptionValues): ScanChoice {
  * capabilities (unchanged when not connected), the target made valid for
  * whether a document is open.
  */
-export function applyProfile(profile: ScanProfile, caps: ScannerCapabilities | null, hasDocument: boolean): ScanState & ScanCleanup & ScanLayoutOptions {
+export function applyProfile(profile: ScanProfile, caps: ScannerCapabilities | null, hasDocument: boolean): ScanState & ScanCleanup & ScanPageOptions & ScanLayoutOptions {
   const state = stateOf(profile)
   const choice = caps ? (reconcileChoice(caps, choiceOf(state)) ?? choiceOf(state)) : choiceOf(state)
   return { ...state, ...choice, target: resolveTarget(state.target, hasDocument) }
@@ -100,7 +107,8 @@ const sameChoice = (a: ScanChoice, b: ScanChoice): boolean =>
 /**
  * Does the dialog state differ from the profile? Folder, format and name only
  * count for the folder target, "open after saving" only for PDF to a folder.
- * Cleanup settings always count.
+ * Cleanup settings and the page rotation count for the Standard type (the
+ * ID card / passport modes do not use them).
  */
 export function isProfileModified(profile: ScanProfile, state: ScanState, caps: ScannerCapabilities | null, hasDocument: boolean): boolean {
   const want = applyProfile(profile, caps, hasDocument)
@@ -116,6 +124,7 @@ export function isProfileModified(profile: ScanProfile, state: ScanState, caps: 
   } else {
     if (!sameChoice(choiceOf(want), choiceOf(state)) || want.target !== state.target) return true
     if (!sameCleanup(cleanupOf(want), cleanupOf(state))) return true
+    if (pageOptionsOf(want).rotatePages !== pageOptionsOf(state).rotatePages) return true
   }
   if (want.target !== 'folder') return false
   if (want.format !== state.format || want.folder !== state.folder) return true

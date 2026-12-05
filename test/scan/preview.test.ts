@@ -1,8 +1,8 @@
 /**
  * Scan dialog preview: when it is offered, the request (glass, whole area,
  * low resolution, Preview intent), the rule that a preview never becomes a
- * pending page, and the state rules (stale after a scan, gone with another
- * scanner, cancel keeps the previous frame, images released).
+ * pending page, and the state rules (dropped by a real scan, gone with
+ * another scanner, cancel keeps the previous frame, images released).
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -94,23 +94,23 @@ const frame = (image: string, deviceUrl = 'http://a/eSCL'): PreviewFrame<string>
   detection: { method: 'outline', reliable: true, empty: false, touchesEdge: false, confidence: 1, mm: { cx: 90, cy: 110, width: 94, height: 67 }, rect: { cx: 266, cy: 325, width: 278, height: 198, angle: 5 } },
 });
 
-test('state: fresh after a preview, stale after a scan, gone with another scanner', () => {
+test('state: shown after a preview, dropped by a real scan, gone with another scanner', () => {
   let s: PreviewState<string> = EMPTY_PREVIEW;
   s = previewReducer(s, { type: 'start' });
   assert.equal(s.running, true);
   assert.equal(freshFrame(s), null);
   s = previewReducer(s, { type: 'done', frame: frame('u1') });
   assert.equal(freshFrame(s)?.image, 'u1');
-  // A scan: the glass may hold something else now.
+  // A real scan: the glass may hold something else now; the pane shows the scanned pages instead.
   const afterScan = previewReducer(s, { type: 'scanned' });
-  assert.equal(afterScan.stale, true);
-  assert.equal(afterScan.frame?.image, 'u1', 'still shown, marked');
-  assert.equal(freshFrame(afterScan), null, 'no suggestion from a stale preview');
+  assert.equal(afterScan.frame, null);
+  assert.equal(releasedImage(s, afterScan), 'u1', 'image freed');
+  assert.equal(freshFrame(afterScan), null, 'no suggestion after a scan');
   assert.equal(previewReducer(afterScan, { type: 'scanned' }), afterScan);
-  // A new preview is fresh again; the old image is released.
+  // A new preview is shown again.
   const again = previewReducer(previewReducer(afterScan, { type: 'start' }), { type: 'done', frame: frame('u2') });
-  assert.equal(again.stale, false);
-  assert.equal(releasedImage(afterScan, again), 'u1');
+  assert.equal(freshFrame(again)?.image, 'u2');
+  assert.equal(releasedImage(afterScan, again), null);
   // Same scanner reconnected: kept. Another scanner: dropped and released.
   assert.equal(previewReducer(again, { type: 'device', deviceUrl: 'http://a/eSCL' }), again);
   const other = previewReducer(again, { type: 'device', deviceUrl: 'http://b/eSCL' });
@@ -128,7 +128,7 @@ test('state: cancel or failure keeps the previous frame; closing drops it', () =
     assert.equal(releasedImage(ready, s), null);
   }
   const closed = previewReducer(ready, { type: 'closed' });
-  assert.deepEqual(closed, { running: false, frame: null, stale: false });
+  assert.deepEqual(closed, { running: false, frame: null });
   assert.equal(releasedImage(ready, closed), 'u1');
   assert.equal(releasedImage(EMPTY_PREVIEW as PreviewState<string>, ready), null);
 });

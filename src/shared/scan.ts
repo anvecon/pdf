@@ -61,7 +61,16 @@ export interface ScannedPageData {
   dpi: number
   /** Vertical resolution when it differs from `dpi` (pages composed in the app, sized to exactly A4). */
   dpiY?: number
+  /**
+   * Quarter turn clockwise (as seen by the reader) applied when the page is
+   * written: the PDF page's /Rotate (the image stays as scanned), or rotated
+   * pixels for JPEG / PNG files. Absent = 0.
+   */
+  rotate?: ScanQuarterTurn
 }
+
+/** Clockwise quarter turns. */
+export type ScanQuarterTurn = 0 | 90 | 180 | 270
 
 export interface ScanJobResult {
   pages: ScannedPageData[]
@@ -339,6 +348,24 @@ export type ScanDocType = (typeof SCAN_DOC_TYPES)[number]
 export const SCAN_PASSPORT_LAYOUTS = ['two', 'one'] as const
 export type ScanPassportLayout = (typeof SCAN_PASSPORT_LAYOUTS)[number]
 
+/**
+ * Fixed rotation of every page of a Standard job (the same for a given way
+ * of loading landscape sheets): none, 90° left (counter-clockwise), 90°
+ * right (clockwise, as seen by the reader) or 180°.
+ */
+export const SCAN_PAGE_ROTATIONS = ['none', 'left', 'right', 'half'] as const
+export type ScanPageRotation = (typeof SCAN_PAGE_ROTATIONS)[number]
+
+/** Clockwise degrees of a rotation choice: right = 90, half = 180, left = 270. */
+export function scanRotationDegrees(rotation: ScanPageRotation): ScanQuarterTurn {
+  return rotation === 'right' ? 90 : rotation === 'half' ? 180 : rotation === 'left' ? 270 : 0
+}
+
+/** Page options applied when the pages are written (Standard document type only). */
+export interface ScanPageOptions {
+  rotatePages: ScanPageRotation
+}
+
 /** Document type and its layout choice. */
 export interface ScanLayoutOptions {
   docType: ScanDocType
@@ -354,7 +381,7 @@ export interface ScanProfileDevice {
 }
 
 /** A named preset of the scan dialog. */
-export interface ScanProfile extends ScanOptionValues, ScanDestination, ScanCleanup, ScanLayoutOptions {
+export interface ScanProfile extends ScanOptionValues, ScanDestination, ScanCleanup, ScanPageOptions, ScanLayoutOptions {
   /** Stable id, see {@link isScanProfileId}. */
   id: string
   name: string
@@ -363,7 +390,7 @@ export interface ScanProfile extends ScanOptionValues, ScanDestination, ScanClea
 }
 
 /** Scan dialog options remembered between sessions. */
-export interface ScanPrefs extends ScanOptionValues, ScanDestination, ScanCleanup, ScanLayoutOptions {
+export interface ScanPrefs extends ScanOptionValues, ScanDestination, ScanCleanup, ScanPageOptions, ScanLayoutOptions {
   /** Last device address ('' = none yet). */
   deviceUrl: string
   /**
@@ -418,6 +445,7 @@ export const DEFAULT_SCAN_PREFS: Readonly<ScanPrefs> = Object.freeze({
   skipBlank: 'off',
   deskew: false,
   cropToContent: false,
+  rotatePages: 'none',
   docType: 'standard',
   passportLayout: 'two',
   profiles: Object.freeze([]) as unknown as ScanProfile[],
@@ -452,8 +480,8 @@ export function cleanScanTemplate(input: unknown): string | null {
 }
 
 /** Valid scan option fields of `src` (shared by prefs and profiles). */
-function sanitizeOptionFields(src: Record<string, unknown>): Partial<ScanOptionValues & ScanDestination & ScanCleanup & ScanLayoutOptions> {
-  const out: Partial<ScanOptionValues & ScanDestination & ScanCleanup & ScanLayoutOptions> = {}
+function sanitizeOptionFields(src: Record<string, unknown>): Partial<ScanOptionValues & ScanDestination & ScanCleanup & ScanPageOptions & ScanLayoutOptions> {
+  const out: Partial<ScanOptionValues & ScanDestination & ScanCleanup & ScanPageOptions & ScanLayoutOptions> = {}
   if (oneOf(SCAN_SOURCES, src.source)) out.source = src.source
   if (typeof src.colorMode === 'string' && TOKEN_RE.test(src.colorMode)) out.colorMode = src.colorMode
   if (Number.isInteger(src.resolution) && (src.resolution as number) >= 1 && (src.resolution as number) <= 19200) out.resolution = src.resolution as number
@@ -472,6 +500,7 @@ function sanitizeOptionFields(src: Record<string, unknown>): Partial<ScanOptionV
   if (oneOf(SCAN_BLANK_SKIP_LEVELS, src.skipBlank)) out.skipBlank = src.skipBlank
   if (typeof src.deskew === 'boolean') out.deskew = src.deskew
   if (typeof src.cropToContent === 'boolean') out.cropToContent = src.cropToContent
+  if (oneOf(SCAN_PAGE_ROTATIONS, src.rotatePages)) out.rotatePages = src.rotatePages
   if (oneOf(SCAN_DOC_TYPES, src.docType)) out.docType = src.docType
   if (oneOf(SCAN_PASSPORT_LAYOUTS, src.passportLayout)) out.passportLayout = src.passportLayout
   return out
@@ -514,6 +543,7 @@ export function sanitizeScanProfile(input: unknown): ScanProfile | null {
     skipBlank: d.skipBlank,
     deskew: d.deskew,
     cropToContent: d.cropToContent,
+    rotatePages: d.rotatePages,
     docType: d.docType,
     passportLayout: d.passportLayout,
     ...sanitizeOptionFields(src),
