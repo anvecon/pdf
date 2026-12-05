@@ -2,6 +2,7 @@
 import type { AppSettings } from './settings'
 import type { PrintApi } from './print'
 import type { ScanApi } from './scan'
+import type { EditApi } from './stamps'
 
 export type { AppSettings } from './settings'
 
@@ -16,7 +17,7 @@ export interface OpenedFile {
  * Language-neutral error codes produced by the main process. The renderer
  * translates them; anything else (e.g. an OS error message) is shown as is.
  */
-export const FILE_ERROR_CODES = ['ERR_NOT_PDF', 'ERR_NOT_FILE', 'ERR_TOO_LARGE', 'ERR_INVALID_DATA'] as const
+export const FILE_ERROR_CODES = ['ERR_NOT_PDF', 'ERR_NOT_FILE', 'ERR_TOO_LARGE', 'ERR_INVALID_DATA', 'ERR_NOT_IMAGE', 'ERR_STAMP_NOT_FOUND'] as const
 export type FileErrorCode = (typeof FILE_ERROR_CODES)[number]
 
 /** Finds a known error code in an error or message (IPC wraps thrown errors in extra text). */
@@ -40,8 +41,11 @@ export interface OpenFileError {
   error: string
 }
 
-/** `window.api`; printing and scanning members come from {@link PrintApi} (print.ts) and {@link ScanApi} (scan.ts). */
-export interface AnveconApi extends PrintApi, ScanApi {
+/**
+ * `window.api`; printing, scanning and stamp/image members come from {@link PrintApi} (print.ts),
+ * {@link ScanApi} (scan.ts) and {@link EditApi} (stamps.ts).
+ */
+export interface AnveconApi extends PrintApi, ScanApi, EditApi {
   /** Shows the native "open" dialog; resolves to null when cancelled. */
   openFileDialog(title: string): Promise<OpenedFile | null>
   /** Reads a PDF file from disk. */

@@ -1,6 +1,7 @@
 import { contextBridge, ipcRenderer, webUtils, type IpcRendererEvent } from 'electron'
 import { PRINT_IPC } from '../shared/print'
 import { SCAN_IPC, type ScanProgress } from '../shared/scan'
+import { EDIT_IPC } from '../shared/stamps'
 import { IPC, type AnveconApi, type OpenedFile, type OpenFileError } from '../shared/api'
 
 const api: AnveconApi = {
@@ -45,6 +46,13 @@ const api: AnveconApi = {
   getScannerStatus: (deviceUrl) => ipcRenderer.invoke(SCAN_IPC.status, deviceUrl),
   startScan: (deviceUrl, settings) => ipcRenderer.invoke(SCAN_IPC.start, deviceUrl, settings),
   cancelScan: () => ipcRenderer.invoke(SCAN_IPC.cancel),
+  listStamps: () => ipcRenderer.invoke(EDIT_IPC.listStamps),
+  readStampImage: (id) => ipcRenderer.invoke(EDIT_IPC.readStampImage, id),
+  addStamp: (name, bytes) => ipcRenderer.invoke(EDIT_IPC.addStamp, name, bytes),
+  updateStamp: (id, update) => ipcRenderer.invoke(EDIT_IPC.updateStamp, id, update),
+  deleteStamp: (id) => ipcRenderer.invoke(EDIT_IPC.deleteStamp, id),
+  openImageDialog: (title) => ipcRenderer.invoke(EDIT_IPC.openImageDialog, title),
+  readClipboardImage: () => ipcRenderer.invoke(EDIT_IPC.readClipboardImage),
   onScanProgress: (callback) => {
     const listener = (_event: IpcRendererEvent, progress: ScanProgress): void => callback(progress)
     ipcRenderer.on(SCAN_IPC.progress, listener)

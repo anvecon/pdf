@@ -106,7 +106,9 @@ const FILE_ERROR_KEYS: Record<FileErrorCode, SimpleKey> = {
   ERR_NOT_PDF: 'errorNotPdf',
   ERR_NOT_FILE: 'errorNotFile',
   ERR_TOO_LARGE: 'errorTooLarge',
-  ERR_INVALID_DATA: 'errorInvalidData'
+  ERR_INVALID_DATA: 'errorInvalidData',
+  ERR_NOT_IMAGE: 'errorNotImage',
+  ERR_STAMP_NOT_FOUND: 'errorStampNotFound'
 }
 
 /**

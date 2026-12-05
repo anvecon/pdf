@@ -6,6 +6,7 @@ import { IPC, type OpenedFile, type OpenFileError, type SaveResult } from '../sh
 import { loadSettings, updateSettings } from './settings'
 import { registerPrintIpc } from './print'
 import { registerScanIpc } from './scan'
+import { registerStampIpc } from './stamps'
 // Window and taskbar icon, also for dev runs (the packaged exe carries build/icon.ico too).
 // On Windows the .ico, so the 16 px title bar gets the small variant instead of a downscaled 256 px.
 // resources/ is electron-vite's publicDir: these are paths to resources/icons/ beside out/
@@ -240,6 +241,7 @@ if (!app.requestSingleInstanceLock()) {
     registerIpc()
     registerPrintIpc(() => mainWindow)
     registerScanIpc()
+    registerStampIpc(() => mainWindow)
     createWindow()
 
     app.on('activate', () => {
