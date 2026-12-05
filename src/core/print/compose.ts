@@ -37,9 +37,18 @@ import { type Matrix, type Rect, type Size, applyMatrix, visualSize } from '../p
 import { getGeometry, pruneUnreachable, rebuildPageTree } from '../pdf-edit/internal';
 import { type LayoutOptions, type SheetPlan, placementMatrix, planSheet } from './layout';
 
+/**
+ * One output sheet: a 0-based source page index, or a blank sheet laid out like
+ * source page `blankFor` (same size and orientation; used as the empty back of
+ * the last sheet in manual two-sided printing).
+ */
+export type PrintSlot = number | { readonly blankFor: number };
+
 export interface ComposeOptions extends LayoutOptions {
-  /** 0-based source page indices, in print order (repeats allowed). */
-  indices: readonly number[];
+  /** Sheets in print order: source page indices (repeats allowed) or blanks. */
+  indices: readonly PrintSlot[];
+  /** Turn every sheet's content 180° on the sheet (sheet size unchanged). */
+  rotate180?: boolean;
   /** Paper size in points (either orientation; the sheet orientation comes from `orientation`). */
   paper: Size;
   /** Draw printable annotation appearances (default true). */
@@ -47,8 +56,12 @@ export interface ComposeOptions extends LayoutOptions {
 }
 
 export interface SheetInfo extends SheetPlan {
-  /** Source page index. */
+  /** Source page index (for a blank sheet: the page whose layout it copies). */
   source: number;
+  /** True for a blank sheet. */
+  blank?: boolean;
+  /** True when the content was turned 180°. */
+  rotated?: boolean;
 }
 
 export interface ComposeResult {
@@ -100,7 +113,9 @@ export async function composePrintPdf(
   const pages = doc.getPages();
   const total = opts.indices.length;
   if (total === 0) throw new RangeError('print: nothing to print');
-  for (const i of opts.indices) {
+  const slotIndex = (slot: PrintSlot): number => (typeof slot === 'number' ? slot : slot?.blankFor);
+  for (const slot of opts.indices) {
+    const i = slotIndex(slot);
     if (!Number.isInteger(i) || i < 0 || i >= pages.length) throw new RangeError(`print: page index ${String(i)} out of range`);
   }
 
@@ -111,19 +126,23 @@ export async function composePrintPdf(
 
   for (let k = 0; k < total; k++) {
     if (hooks.signal?.aborted) throw abortError();
-    const index = opts.indices[k]!;
+    const slot = opts.indices[k]!;
+    const blank = typeof slot !== 'number';
+    const index = slotIndex(slot);
     const page = pages[index]!;
     const geom = getGeometry(page);
     const plan = planSheet(visualSize(geom), opts.paper, opts);
     const m = placementMatrix(geom, plan);
 
-    if (!formCache.has(index)) formCache.set(index, pageForm(doc, page, geom.cropBox));
-    if (opts.annotations !== false && !annotCache.has(index)) annotCache.set(index, printableAnnotations(doc, page));
-    const form = formCache.get(index) ?? null;
-    const annots = opts.annotations !== false ? (annotCache.get(index) ?? []) : [];
+    if (!blank && !formCache.has(index)) formCache.set(index, pageForm(doc, page, geom.cropBox));
+    if (!blank && opts.annotations !== false && !annotCache.has(index)) annotCache.set(index, printableAnnotations(doc, page));
+    const form = blank ? null : (formCache.get(index) ?? null);
+    const annots = !blank && opts.annotations !== false ? (annotCache.get(index) ?? []) : [];
 
     const sheet = doc.addPage([plan.width, plan.height]);
     const ops: PDFOperator[] = [];
+    // 180° turn about the sheet centre: (x, y) -> (w - x, h - y).
+    if (opts.rotate180 && (form || annots.length > 0)) ops.push(pushGraphicsState(), concatTransformationMatrix(-1, 0, 0, -1, plan.width, plan.height));
     if (form) {
       const name = sheet.node.newXObject('P', form);
       ops.push(pushGraphicsState(), concatTransformationMatrix(...m), drawObject(name), popGraphicsState());
@@ -138,9 +157,10 @@ export async function composePrintPdf(
         popGraphicsState(),
       );
     }
+    if (opts.rotate180 && (form || annots.length > 0)) ops.push(popGraphicsState());
     if (ops.length > 0) sheet.pushOperators(...ops);
     sheets.push(sheet);
-    infos.push({ ...plan, source: index });
+    infos.push({ ...plan, source: index, ...(blank ? { blank: true } : {}), ...(opts.rotate180 ? { rotated: true } : {}) });
     await hooks.onProgress?.(k + 1, total);
   }
 
