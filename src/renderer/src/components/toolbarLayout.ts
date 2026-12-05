@@ -31,6 +31,8 @@ export interface ToolbarMetrics {
   readonly separator: number
   /** Width of the More button. */
   readonly more: number
+  /** Width of a fixed element at the start of the last group (the TEST badge), 0 if none. */
+  readonly lead?: number
   /** Flex gap between the entries of a group. */
   readonly itemGap: number
   /** Grid gap between the groups. */
@@ -72,7 +74,7 @@ export function fitToolbar<Id extends string>(model: ToolbarModel<Id>, m: Toolba
     const width = (id: Id): number => (c.compact ? (m.compact[id] ?? m.full[id]) : m.full[id]) ?? 0
 
     const groupWidths = model.groups.map((segments, gi) => {
-      const entries: number[] = []
+      const entries: number[] = gi === model.groups.length - 1 && m.lead ? [m.lead] : []
       for (const segment of segments) {
         const visible = segment.filter((id) => !hidden.has(id))
         if (visible.length === 0) continue

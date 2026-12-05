@@ -8,7 +8,8 @@ import { fitToolbar, initialLayout, sameLayout, type ToolbarLayout, type Toolbar
  *
  * The toolbar renders a hidden measuring row (`measureRef`) with every item at
  * full size: one child per item with `data-m="<id>"`, labelled items also as
- * `data-m="<id>:compact"`, plus `data-m="sep"` and `data-m="more"`. Its content
+ * `data-m="<id>:compact"`, plus `data-m="sep"`, `data-m="more"` and, if the
+ * last group starts with a fixed element, `data-m="lead"`. Its content
  * never depends on the chosen layout, so there is no feedback loop. A
  * ResizeObserver on the toolbar and on every measured child re-fits when the
  * window, the language or a text (page count) changes; the update is flushed
@@ -30,6 +31,8 @@ export function useToolbarFit<Id extends string>(model: ToolbarModel<Id>) {
     update()
     const observer = new ResizeObserver(() => flushSync(update))
     observer.observe(toolbar)
+    // The row itself catches children added later (the TEST badge); each child catches width changes.
+    observer.observe(row)
     for (const child of Array.from(row.children)) observer.observe(child)
     return () => observer.disconnect()
   }, [model])
@@ -45,11 +48,13 @@ function readMetrics(toolbar: HTMLElement, row: HTMLElement): ToolbarMetrics {
   const compact: Record<string, number> = {}
   let separator = 0
   let more = 0
+  let lead = 0
   for (const el of Array.from(row.querySelectorAll<HTMLElement>(':scope > [data-m]'))) {
     const width = el.getBoundingClientRect().width
     const [id = '', variant] = (el.dataset.m ?? '').split(':')
     if (id === 'sep') separator = width
     else if (id === 'more') more = width
+    else if (id === 'lead') lead = width
     else if (variant === 'compact') compact[id] = width
     else full[id] = width
   }
@@ -60,6 +65,7 @@ function readMetrics(toolbar: HTMLElement, row: HTMLElement): ToolbarMetrics {
     compact,
     separator,
     more,
+    lead,
     itemGap: parseFloat(getComputedStyle(row).columnGap) || 0,
     groupGap: parseFloat(style.columnGap) || 0,
     available: toolbar.clientWidth - padding - SAFETY_PX

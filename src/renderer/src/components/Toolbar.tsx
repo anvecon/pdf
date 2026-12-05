@@ -105,6 +105,18 @@ export function Toolbar(p: Props) {
   const d = !p.hasDocument
   const { layout, toolbarRef, measureRef } = useToolbarFit(MODEL)
 
+  // Test copies of the app (see shared/testInstance.ts) show a badge so they are not mistaken for the user's window.
+  const [testInstance, setTestInstance] = useState(false)
+  useEffect(() => {
+    let alive = true
+    window.api.isTestInstance().then((v) => alive && setTestInstance(v), () => undefined)
+    return () => {
+      alive = false
+    }
+  }, [])
+  // Not translated on purpose: a developer marker, like the "[TEST] " title prefix.
+  const testBadge = testInstance ? <span className="tb-test-badge">TEST</span> : null
+
   const labeled = (compact: boolean, icon: () => ReactNode, label: string, tooltip: string, onClick: () => void, disabled?: boolean): ReactNode => (
     <button className={compact ? 'tb-btn' : 'tb-btn labeled'} title={tooltip} aria-label={compact ? label : undefined} onClick={onClick} disabled={disabled}>
       {icon()}
@@ -353,6 +365,7 @@ export function Toolbar(p: Props) {
       <div className="tb-group">{renderGroup(0)}</div>
       <div className="tb-group center">{renderGroup(1)}</div>
       <div className="tb-group right">
+        {testBadge}
         {renderGroup(2)}
         {overflowItems.length > 0 && <ToolbarOverflow label={t('toolbarMore')} items={overflowItems} />}
       </div>
@@ -369,6 +382,7 @@ export function Toolbar(p: Props) {
           <div data-m="sep">
             <span className="tb-sep" />
           </div>
+          {testBadge && <div data-m="lead">{testBadge}</div>}
           <div data-m="more">
             <ToolbarOverflow label={t('toolbarMore')} items={[]} />
           </div>

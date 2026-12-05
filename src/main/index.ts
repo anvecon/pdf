@@ -7,6 +7,7 @@ import { loadSettings, updateSettings } from './settings'
 import { registerPrintIpc } from './print'
 import { registerScanIpc } from './scan'
 import { registerStampIpc } from './stamps'
+import { isTestInstance, OFFICIAL_APP_NAME, testTitle } from '../shared/testInstance'
 // Window and taskbar icon, also for dev runs (the packaged exe carries build/icon.ico too).
 // On Windows the .ico, so the 16 px title bar gets the small variant instead of a downscaled 256 px.
 // resources/ is electron-vite's publicDir: these are paths to resources/icons/ beside out/
@@ -15,6 +16,8 @@ import appIconIco from '../../resources/icons/app.ico?asset&asarUnpack'
 import appIconPng from '../../resources/icons/app-256.png?asset&asarUnpack'
 
 const isDev = !app.isPackaged
+/** Test copy (flag, env, renamed app or own user data dir): the window title starts with "[TEST] ". */
+const testInstance = isTestInstance({ argv: process.argv, env: process.env, appName: app.getName() })
 let mainWindow: BrowserWindow | null = null
 /** File requested before the renderer asked for it (argv on first launch). */
 let pendingFile: string | null = null
@@ -99,7 +102,7 @@ function createWindow(): void {
     minWidth: 720,
     minHeight: 480,
     show: false,
-    title: 'ANVECON PDF',
+    title: testInstance ? testTitle(OFFICIAL_APP_NAME) : OFFICIAL_APP_NAME,
     icon: process.platform === 'win32' ? appIconIco : appIconPng,
     backgroundColor: '#eef0f4',
     autoHideMenuBar: true,
@@ -114,6 +117,13 @@ function createWindow(): void {
   })
 
   mainWindow.once('ready-to-show', () => mainWindow?.show())
+  // The renderer sets document.title; a test instance gets the prefix on every change.
+  if (testInstance) {
+    mainWindow.on('page-title-updated', (event, title) => {
+      event.preventDefault()
+      mainWindow?.setTitle(testTitle(title))
+    })
+  }
   mainWindow.on('closed', () => {
     mainWindow = null
   })
@@ -218,6 +228,7 @@ function registerIpc(): void {
     mainWindow.close()
   })
 
+  ipcMain.handle(IPC.isTestInstance, () => testInstance)
   ipcMain.handle(IPC.getSettings, () => loadSettings())
   ipcMain.handle(IPC.setSettings, (_e, partial: unknown) => updateSettings(partial))
 }
