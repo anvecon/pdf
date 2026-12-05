@@ -1,0 +1,335 @@
+; ANVECON PDF: custom NSIS hooks for electron-builder (nsis.include in electron-builder.yml).
+;
+; Adds an "options" page after the directory page with three checkboxes:
+;   - desktop shortcut      (default on)
+;   - Start menu shortcut   (default on)
+;   - open PDF files with ANVECON PDF (default off)
+;
+; createDesktopShortcut / createStartMenuShortcut are false in electron-builder.yml, so
+; electron-builder defines DO_NOT_CREATE_*_SHORTCUT and leaves both shortcuts to this file:
+; customInstall creates the checked ones, customUnInstall removes them.
+;
+; Windows 10/11 do not let an app make itself the default handler. The .pdf ProgID, its icon
+; and "Open with" entry are always registered by electron-builder (fileAssociations). This file
+; also always registers the app under RegisteredApplications so it is listed in Default apps.
+; The third checkbox only opens Windows' Default apps settings after setup; the user picks
+; the app there.
+;
+; Choices are remembered in <SHELL_CONTEXT>\Software\ANVECON PDF\InstallerOptions (HKCU for a
+; per-user install) and pre-checked on the next install/upgrade, so a shortcut the user turned
+; off is not recreated. The PDF option is not remembered: re-opening Settings on every upgrade
+; would be noise.
+;
+; Silent install (/S): no page, no Settings window; shortcuts from the remembered choices or
+; the defaults (desktop + Start menu) on a fresh install.
+;
+; Warnings are errors (makensis -WX): anything only the installer uses stays out of the
+; uninstaller build (BUILD_UNINSTALLER) and vice versa.
+
+!include LogicLib.nsh
+!include WinVer.nsh
+!include nsDialogs.nsh
+
+!define ANV_APP_KEY "Software\ANVECON PDF"
+!define ANV_OPTIONS_KEY "${ANV_APP_KEY}\InstallerOptions"
+!define ANV_CAPS_KEY "${ANV_APP_KEY}\Capabilities"
+; Value name under Software\RegisteredApplications; also the registeredAppUser/Machine URI value.
+!define ANV_REGISTERED_NAME "ANVECON PDF"
+!define ANV_REGISTERED_NAME_URI "ANVECON%20PDF"
+; Must match fileAssociations[0].name in electron-builder.yml (electron-builder uses it as ProgID).
+!define ANV_PDF_PROGID "PDF Document"
+
+!ifndef BUILD_UNINSTALLER
+
+Var anvDesktop       ; 1/0
+Var anvStartMenu     ; 1/0
+Var anvOpenPdf       ; 1/0
+Var anvLoadedMode    ; $installMode the choices were loaded for
+Var anvDialog
+Var anvCbDesktop
+Var anvCbStartMenu
+Var anvCbOpenPdf
+
+; ---------------------------------------------------------------------------------------------
+; Labels. tr, en and ru are translated; every other language electron-builder bundles gets the
+; English text (an unset LangString would be a warning, and warnings are errors).
+; LCIDs: electron-builder's bundledLanguages (app-builder-lib/out/util/langs.js). If
+; nsis.installerLanguages is ever restricted, keep this list in step with it.
+
+!macro anvEnglishStrings LANGID
+  LangString anvOptTitle ${LANGID} "Shortcuts and PDF files"
+  LangString anvOptSubtitle ${LANGID} "Choose which shortcuts to create and how PDF files open."
+  LangString anvOptDesktop ${LANGID} "Create a desktop shortcut"
+  LangString anvOptStartMenu ${LANGID} "Create a Start menu shortcut"
+  LangString anvOptOpenPdf ${LANGID} "Open PDF files with ANVECON PDF"
+  LangString anvOptOpenPdfNote ${LANGID} "Windows lets only you choose the default app. After setup, Windows' Default apps settings open: choose ANVECON PDF for .pdf there."
+!macroend
+
+; en_US de_DE fr_FR es_ES zh_CN zh_TW ja_JP ko_KR it_IT nl_NL da_DK sv_SE nb_NO fi_FI
+; pt_PT pt_BR pl_PL uk_UA cs_CZ sk_SK hu_HU ar_SA th_TH vi_VN
+!insertmacro anvEnglishStrings 1033
+!insertmacro anvEnglishStrings 1031
+!insertmacro anvEnglishStrings 1036
+!insertmacro anvEnglishStrings 3082
+!insertmacro anvEnglishStrings 2052
+!insertmacro anvEnglishStrings 1028
+!insertmacro anvEnglishStrings 1041
+!insertmacro anvEnglishStrings 1042
+!insertmacro anvEnglishStrings 1040
+!insertmacro anvEnglishStrings 1043
+!insertmacro anvEnglishStrings 1030
+!insertmacro anvEnglishStrings 1053
+!insertmacro anvEnglishStrings 1044
+!insertmacro anvEnglishStrings 1035
+!insertmacro anvEnglishStrings 2070
+!insertmacro anvEnglishStrings 1046
+!insertmacro anvEnglishStrings 1045
+!insertmacro anvEnglishStrings 1058
+!insertmacro anvEnglishStrings 1029
+!insertmacro anvEnglishStrings 1051
+!insertmacro anvEnglishStrings 1038
+!insertmacro anvEnglishStrings 1025
+!insertmacro anvEnglishStrings 1054
+!insertmacro anvEnglishStrings 1066
+
+; tr_TR
+LangString anvOptTitle 1055 "Kısayollar ve PDF dosyaları"
+LangString anvOptSubtitle 1055 "Oluşturulacak kısayolları ve PDF dosyalarının nasıl açılacağını seçin."
+LangString anvOptDesktop 1055 "Masaüstü kısayolu oluştur"
+LangString anvOptStartMenu 1055 "Başlat menüsü kısayolu oluştur"
+LangString anvOptOpenPdf 1055 "PDF dosyalarını ANVECON PDF ile aç"
+LangString anvOptOpenPdfNote 1055 "Varsayılan uygulamayı Windows'ta yalnızca siz seçebilirsiniz. Kurulumdan sonra Windows'un Varsayılan uygulamalar ayarları açılır: orada .pdf için ANVECON PDF'i seçin."
+
+; ru_RU
+LangString anvOptTitle 1049 "Ярлыки и PDF-файлы"
+LangString anvOptSubtitle 1049 "Выберите, какие ярлыки создать и чем открывать PDF-файлы."
+LangString anvOptDesktop 1049 "Создать ярлык на рабочем столе"
+LangString anvOptStartMenu 1049 "Создать ярлык в меню «Пуск»"
+LangString anvOptOpenPdf 1049 "Открывать PDF-файлы в ANVECON PDF"
+LangString anvOptOpenPdfNote 1049 "Приложение по умолчанию в Windows выбирает только пользователь. После установки откроются параметры Windows «Приложения по умолчанию»: выберите там ANVECON PDF для .pdf."
+
+!endif ; !BUILD_UNINSTALLER
+
+; ---------------------------------------------------------------------------------------------
+; customHeader: top level, after electron-builder's own includes (its Vars such as
+; $oldDesktopLink and $installMode exist here). Installer-only functions live here.
+
+!macro customHeader
+  !ifndef BUILD_UNINSTALLER
+
+    ; Loads the remembered choices for the current install mode (per-user: HKCU, per-machine:
+    ; HKLM). Called from customInit (covers silent installs) and again when the page is shown,
+    ; in case the user switched the install mode on the previous page.
+    Function anvLoadOptions
+      ${If} $anvLoadedMode == $installMode
+        Return
+      ${EndIf}
+      StrCpy $anvLoadedMode $installMode
+
+      StrCpy $anvDesktop 1
+      StrCpy $anvStartMenu 1
+      StrCpy $anvOpenPdf 0
+
+      ClearErrors
+      ReadRegDWORD $0 SHELL_CONTEXT "${ANV_OPTIONS_KEY}" "DesktopShortcut"
+      ${IfNot} ${Errors}
+        ${If} $0 = 0
+          StrCpy $anvDesktop 0
+        ${EndIf}
+        ClearErrors
+        ReadRegDWORD $0 SHELL_CONTEXT "${ANV_OPTIONS_KEY}" "StartMenuShortcut"
+        ${IfNot} ${Errors}
+        ${AndIf} $0 = 0
+          StrCpy $anvStartMenu 0
+        ${EndIf}
+      ${Else}
+        ; No saved choices. If an older version (0.2.0 or earlier) is installed, it created
+        ; both shortcuts: keep only the ones the user has not deleted since. This runs before
+        ; the old uninstaller removes them.
+        ReadRegStr $0 SHELL_CONTEXT "${INSTALL_REGISTRY_KEY}" InstallLocation
+        ${If} $0 != ""
+          !insertmacro setLinkVars
+          ${IfNot} ${FileExists} "$oldDesktopLink"
+            StrCpy $anvDesktop 0
+          ${EndIf}
+          ${IfNot} ${FileExists} "$oldStartMenuLink"
+            StrCpy $anvStartMenu 0
+          ${EndIf}
+        ${EndIf}
+      ${EndIf}
+      ClearErrors
+
+      ; electron-builder's --no-desktop-shortcut flag still wins.
+      ${If} ${isNoDesktopShortcut}
+        StrCpy $anvDesktop 0
+      ${EndIf}
+    FunctionEnd
+
+    Function anvOptionsPageCreate
+      ; Auto-update (--updated) skips the directory page too; keep the remembered choices.
+      ${If} ${isUpdated}
+        Abort
+      ${EndIf}
+      Call anvLoadOptions
+
+      !insertmacro MUI_HEADER_TEXT "$(anvOptTitle)" "$(anvOptSubtitle)"
+
+      nsDialogs::Create 1018
+      Pop $anvDialog
+      ${If} $anvDialog == error
+        Abort
+      ${EndIf}
+
+      ${NSD_CreateCheckbox} 0 0 100% 12u "$(anvOptDesktop)"
+      Pop $anvCbDesktop
+      ${If} $anvDesktop == 1
+        ${NSD_Check} $anvCbDesktop
+      ${EndIf}
+      ${NSD_OnClick} $anvCbDesktop anvOptionsChanged
+
+      ${NSD_CreateCheckbox} 0 18u 100% 12u "$(anvOptStartMenu)"
+      Pop $anvCbStartMenu
+      ${If} $anvStartMenu == 1
+        ${NSD_Check} $anvCbStartMenu
+      ${EndIf}
+      ${NSD_OnClick} $anvCbStartMenu anvOptionsChanged
+
+      ${NSD_CreateCheckbox} 0 42u 100% 12u "$(anvOptOpenPdf)"
+      Pop $anvCbOpenPdf
+      ${If} $anvOpenPdf == 1
+        ${NSD_Check} $anvCbOpenPdf
+      ${EndIf}
+      ${NSD_OnClick} $anvCbOpenPdf anvOptionsChanged
+
+      ${NSD_CreateLabel} 12u 56u -12u 36u "$(anvOptOpenPdfNote)"
+      Pop $0
+
+      nsDialogs::Show
+    FunctionEnd
+
+    ; Saved on every click, so Back/Next keeps the state.
+    Function anvOptionsChanged
+      Pop $0
+      StrCpy $anvDesktop 0
+      ${NSD_GetState} $anvCbDesktop $0
+      ${If} $0 == ${BST_CHECKED}
+        StrCpy $anvDesktop 1
+      ${EndIf}
+      StrCpy $anvStartMenu 0
+      ${NSD_GetState} $anvCbStartMenu $0
+      ${If} $0 == ${BST_CHECKED}
+        StrCpy $anvStartMenu 1
+      ${EndIf}
+      StrCpy $anvOpenPdf 0
+      ${NSD_GetState} $anvCbOpenPdf $0
+      ${If} $0 == ${BST_CHECKED}
+        StrCpy $anvOpenPdf 1
+      ${EndIf}
+    FunctionEnd
+
+    ; Runs after the user closes the finish page (never for silent installs).
+    Function .onInstSuccess
+      ${If} $anvOpenPdf == 1
+      ${AndIfNot} ${Silent}
+        ; ?registeredAppUser / ?registeredAppMachine (value name under RegisteredApplications)
+        ; opens the app's own Default apps page on Windows 11 with the 2023-04 update or later;
+        ; older Windows 11 builds ignore the parameter and show the Default apps list.
+        ; Windows 10 gets the plain Default apps page.
+        ${If} ${AtLeastBuild} 22000
+          ${If} $installMode == "all"
+            StrCpy $0 "ms-settings:defaultapps?registeredAppMachine=${ANV_REGISTERED_NAME_URI}"
+          ${Else}
+            StrCpy $0 "ms-settings:defaultapps?registeredAppUser=${ANV_REGISTERED_NAME_URI}"
+          ${EndIf}
+        ${Else}
+          StrCpy $0 "ms-settings:defaultapps"
+        ${EndIf}
+        ; As the logged-in user even if the installer was elevated for a per-machine install.
+        ${StdUtils.ExecShellAsUser} $1 "$0" "open" ""
+      ${EndIf}
+    FunctionEnd
+
+  !endif
+!macroend
+
+; ---------------------------------------------------------------------------------------------
+
+!macro customInit
+  Call anvLoadOptions
+!macroend
+
+!macro customPageAfterChangeDir
+  Page custom anvOptionsPageCreate
+!macroend
+
+; In the install section, after files, registry info and electron-builder's file associations.
+!macro customInstall
+  ; $keepShortcuts is "true" only for an auto-update (--updated) whose old uninstaller kept the
+  ; shortcuts: leave them as they are. Otherwise the old version's uninstaller has already
+  ; removed its shortcuts, so create exactly the checked ones.
+  ${If} $keepShortcuts == "false"
+    ${If} $anvStartMenu == 1
+      !ifdef MENU_FILENAME
+        CreateDirectory "$SMPROGRAMS\${MENU_FILENAME}"
+      !endif
+      CreateShortCut "$newStartMenuLink" "$appExe" "" "$appExe" 0 "" "" "${APP_DESCRIPTION}"
+      ClearErrors
+      WinShell::SetLnkAUMI "$newStartMenuLink" "${APP_ID}"
+      ; Same as electron-builder: the finish page starts the app through the Start menu link.
+      StrCpy $launchLink "$newStartMenuLink"
+    ${ElseIf} ${FileExists} "$newStartMenuLink"
+      WinShell::UninstShortcut "$newStartMenuLink"
+      Delete "$newStartMenuLink"
+      !ifdef MENU_FILENAME
+        RMDir "$SMPROGRAMS\${MENU_FILENAME}"
+      !endif
+    ${EndIf}
+
+    ${If} $anvDesktop == 1
+      CreateShortCut "$newDesktopLink" "$appExe" "" "$appExe" 0 "" "" "${APP_DESCRIPTION}"
+      ClearErrors
+      WinShell::SetLnkAUMI "$newDesktopLink" "${APP_ID}"
+    ${ElseIf} ${FileExists} "$newDesktopLink"
+      WinShell::UninstShortcut "$newDesktopLink"
+      Delete "$newDesktopLink"
+    ${EndIf}
+    System::Call 'Shell32::SHChangeNotify(i 0x8000000, i 0, i 0, i 0)'
+  ${EndIf}
+
+  WriteRegDWORD SHELL_CONTEXT "${ANV_OPTIONS_KEY}" "DesktopShortcut" $anvDesktop
+  WriteRegDWORD SHELL_CONTEXT "${ANV_OPTIONS_KEY}" "StartMenuShortcut" $anvStartMenu
+
+  ; Always: list the app in Default apps (Settings) as a .pdf handler. This does not change
+  ; the default; it is what the registeredApp* Settings URI and the user's choice need.
+  WriteRegStr SHELL_CONTEXT "${ANV_CAPS_KEY}" "ApplicationName" "${PRODUCT_NAME}"
+  WriteRegStr SHELL_CONTEXT "${ANV_CAPS_KEY}" "ApplicationDescription" "PDF viewer and editor"
+  WriteRegStr SHELL_CONTEXT "${ANV_CAPS_KEY}" "ApplicationIcon" "$appExe,0"
+  WriteRegStr SHELL_CONTEXT "${ANV_CAPS_KEY}\FileAssociations" ".pdf" "${ANV_PDF_PROGID}"
+  WriteRegStr SHELL_CONTEXT "Software\RegisteredApplications" "${ANV_REGISTERED_NAME}" "${ANV_CAPS_KEY}"
+  ; SHCNE_ASSOCCHANGED, SHCNF_FLUSH
+  System::Call 'Shell32::SHChangeNotify(i 0x08000000, i 0x1000, i 0, i 0)'
+!macroend
+
+; In the uninstall section, after setLinkVars and before the files are removed. Also runs when
+; a newer installer removes this version first (with --updated).
+!macro customUnInstall
+  ; Remove both shortcuts whether or not they were created (Delete ignores missing files).
+  ; --keep-shortcuts (auto-update only) keeps them, as electron-builder does.
+  ${IfNot} ${isKeepShortcuts}
+    WinShell::UninstShortcut "$oldDesktopLink"
+    Delete "$oldDesktopLink"
+    WinShell::UninstShortcut "$oldStartMenuLink"
+    Delete "$oldStartMenuLink"
+    ReadRegStr $R1 SHELL_CONTEXT "${INSTALL_REGISTRY_KEY}" MenuDirectory
+    ${If} $R1 != ""
+      RMDir "$SMPROGRAMS\$R1"
+    ${EndIf}
+  ${EndIf}
+
+  ; A real uninstall forgets everything; an upgrade keeps the remembered choices for the new
+  ; installer (which rewrites the registration anyway).
+  ${IfNot} ${isUpdated}
+    DeleteRegValue SHELL_CONTEXT "Software\RegisteredApplications" "${ANV_REGISTERED_NAME}"
+    DeleteRegKey SHELL_CONTEXT "${ANV_APP_KEY}"
+  ${EndIf}
+!macroend

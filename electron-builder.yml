@@ -53,6 +53,7 @@ fileAssociations:
     # role only matters on macOS (CFBundleTypeRole); Editor because the app saves changes to PDFs.
     role: Editor
     # Resolved in build/ as file-pdf.ico; NSIS installs it to resources/ and registers it as the .pdf icon.
+    # name is the ProgID; build/installer.nsh (ANV_PDF_PROGID) refers to it, keep both in step.
     icon: file-pdf
 nsis:
   oneClick: false
@@ -63,8 +64,13 @@ nsis:
   # Only used by the one-click installer; kept so a switch to oneClick keeps the icon.
   installerHeaderIcon: build/icon.ico
   uninstallDisplayName: ${productName}
-  createDesktopShortcut: true
-  createStartMenuShortcut: true
+  # Shortcuts are optional (checkboxes on an extra page after the directory page) and are
+  # created and removed by build/installer.nsh, which also remembers the choices for upgrades
+  # and offers to open Windows' Default apps settings for .pdf. false here only stops
+  # electron-builder from creating them unconditionally.
+  include: build/installer.nsh
+  createDesktopShortcut: false
+  createStartMenuShortcut: false
   shortcutName: ANVECON PDF
   artifactName: ANVECON-PDF-Setup-${version}.${ext}
 npmRebuild: false
