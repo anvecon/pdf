@@ -5,3 +5,5 @@ release/
 *.log
 # pdfjs assets copied at build time (scripts/copy-pdfjs-assets.mjs)
 src/renderer/public/pdfjs/
+# test outputs
+test/.out/
