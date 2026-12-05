@@ -9,6 +9,10 @@ const isDev = !app.isPackaged
 let mainWindow: BrowserWindow | null = null
 /** File requested before the renderer asked for it (argv on first launch). */
 let pendingFile: string | null = null
+/** Whether the renderer reports unsaved changes; closing then asks the renderer first. */
+let documentDirty = false
+/** Set once the renderer has resolved unsaved changes and asked to close. */
+let closeConfirmed = false
 
 const MAX_FILE_BYTES = 1024 * 1024 * 1024 // 1 GiB safety limit
 
@@ -106,6 +110,21 @@ function createWindow(): void {
 
   const wc = mainWindow.webContents
 
+  // With unsaved changes the renderer decides: it shows Save / Don't save /
+  // Cancel and answers with IPC.closeWindow (see registerIpc).
+  mainWindow.on('close', (event) => {
+    if (closeConfirmed || !documentDirty) return
+    event.preventDefault()
+    wc.send(IPC.closeRequest)
+  })
+  // A reloaded, crashed or hung renderer can no longer answer: never block closing on it.
+  const forgetDirty = (): void => {
+    documentDirty = false
+  }
+  wc.on('did-start-loading', forgetDirty)
+  wc.on('render-process-gone', forgetDirty)
+  mainWindow.on('unresponsive', forgetDirty)
+
   // Never navigate away from the app (e.g. a PDF dropped outside the drop zone).
   wc.on('will-navigate', (event, url) => {
     if (url !== wc.getURL()) event.preventDefault()
@@ -178,6 +197,15 @@ function registerIpc(): void {
   ipcMain.handle(IPC.getSystemLocales, (): string[] => {
     const locales = [...app.getPreferredSystemLanguages(), app.getLocale()]
     return [...new Set(locales.filter((l) => typeof l === 'string' && l.length > 0))]
+  })
+
+  ipcMain.on(IPC.setDocumentDirty, (event, dirty: unknown) => {
+    if (event.sender === mainWindow?.webContents) documentDirty = dirty === true
+  })
+  ipcMain.on(IPC.closeWindow, (event) => {
+    if (!mainWindow || event.sender !== mainWindow.webContents) return
+    closeConfirmed = true
+    mainWindow.close()
   })
 
   ipcMain.handle(IPC.getSettings, () => loadSettings())

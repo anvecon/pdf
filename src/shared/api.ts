@@ -63,6 +63,19 @@ export interface AnveconApi {
   getSettings(): Promise<AppSettings>
   /** Merges and persists a partial update; resolves to the full new settings. */
   setSettings(partial: Partial<AppSettings>): Promise<AppSettings>
+  /**
+   * Tells the main process whether the document has unsaved changes. While it
+   * does, closing the window is routed through `onCloseRequest` instead.
+   */
+  setDocumentDirty(dirty: boolean): void
+  /**
+   * Fires when the user tries to close the window with unsaved changes. The
+   * renderer asks the user and calls `closeWindow()` to proceed; doing
+   * nothing cancels the close. Returns an unsubscribe function.
+   */
+  onCloseRequest(callback: () => void): () => void
+  /** Closes the window without asking again. */
+  closeWindow(): void
 }
 
 export const IPC = {
@@ -75,5 +88,8 @@ export const IPC = {
   openFileError: 'app:open-file-error',
   getSystemLocales: 'app:system-locales',
   getSettings: 'settings:get',
-  setSettings: 'settings:set'
+  setSettings: 'settings:set',
+  setDocumentDirty: 'window:document-dirty',
+  closeRequest: 'window:close-request',
+  closeWindow: 'window:close'
 } as const

@@ -26,7 +26,16 @@ const api: AnveconApi = {
   },
   getSystemLocales: () => ipcRenderer.invoke(IPC.getSystemLocales),
   getSettings: () => ipcRenderer.invoke(IPC.getSettings),
-  setSettings: (partial) => ipcRenderer.invoke(IPC.setSettings, partial)
+  setSettings: (partial) => ipcRenderer.invoke(IPC.setSettings, partial),
+  setDocumentDirty: (dirty) => ipcRenderer.send(IPC.setDocumentDirty, dirty === true),
+  onCloseRequest: (callback) => {
+    const listener = (): void => callback()
+    ipcRenderer.on(IPC.closeRequest, listener)
+    return () => {
+      ipcRenderer.removeListener(IPC.closeRequest, listener)
+    }
+  },
+  closeWindow: () => ipcRenderer.send(IPC.closeWindow)
 }
 
 contextBridge.exposeInMainWorld('api', api)
