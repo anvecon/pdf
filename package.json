@@ -5,7 +5,7 @@
   "description": "ANVECON PDF - masaüstü PDF görüntüleyici ve düzenleyici",
   "main": "./out/main/index.js",
   "author": "ANVECON",
-  "license": "UNLICENSED",
+  "license": "Apache-2.0",
   "private": true,
   "scripts": {
     "predev": "node scripts/copy-pdfjs-assets.mjs",
