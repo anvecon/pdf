@@ -1,5 +1,18 @@
 ; ANVECON PDF: custom NSIS hooks for electron-builder (nsis.include in electron-builder.yml).
 ;
+; Page order: license (Apache-2.0, "I accept" checkbox) -> for all users / only me -> directory
+; (with the upgrade notice) -> shortcut / PDF options -> install -> finish. There is no welcome page.
+;
+; License page: the licensePage macro below (assistedInstaller.nsh inserts it first) shows the
+; repo's LICENSE in English for every installer language, with a translated header subtitle.
+; It is defined here rather than with electron-builder's nsis.license option because the pages
+; after it need their own defines (install mode leave callback, directory page texts), and only
+; this macro can set them after MUI_PAGE_LICENSE has consumed its own. Do not set nsis.license
+; or add build/license*.txt / eula*.txt: electron-builder would define licensePage too, and the
+; duplicate macro fails the build. Skipped: silent installs (NSIS skips all pages), auto-update
+; (--updated) and the elevated inner instance of a per-machine install (the user has already
+; accepted in the outer instance, before choosing "for all users").
+;
 ; Adds an "options" page after the directory page with three checkboxes:
 ;   - desktop shortcut      (default on)
 ;   - Start menu shortcut   (default on)
@@ -57,22 +70,49 @@ Var anvOldVersion        ; DisplayVersion of the installation this setup replace
 Var anvUpgradeText       ; directory page top text
 Var anvUpgradeSubtitle   ; directory page header subtitle
 
-; Upgrade notice on the directory page. MUI_PAGE_DIRECTORY (assistedInstaller.nsh) takes its top
-; text and header subtitle from these defines; this file is included before it, and no earlier
-; page uses them. The variables are filled by anvDetectInstalled: the stock texts when nothing
-; is installed, the upgrade / reinstall / downgrade notice otherwise.
-!ifdef allowToChangeInstallationDirectory
-  !define MUI_DIRECTORYPAGE_TEXT_TOP "$anvUpgradeText"
-  !define MUI_PAGE_HEADER_SUBTEXT "$anvUpgradeSubtitle"
-!endif
+; License page, inserted by assistedInstaller.nsh right after skipPageIfUpdated (which has just
+; defined MUI_PAGE_CUSTOMFUNCTION_PRE) and before the install mode page.
+!macro licensePage
+  !ifdef MUI_PAGE_CUSTOMFUNCTION_PRE
+    !define ANV_LICENSE_SKIP_UPDATED "${MUI_PAGE_CUSTOMFUNCTION_PRE}"
+    !undef MUI_PAGE_CUSTOMFUNCTION_PRE
+  !endif
+  Function anvLicensePre
+    ${If} ${isUpdated}
+    ${OrIf} ${UAC_IsInnerInstance}
+      Abort
+    ${EndIf}
+    !ifdef ANV_LICENSE_SKIP_UPDATED
+      ; electron-builder's skipPageIfUpdated: a no-op here (the --updated case aborted above),
+      ; called so the function stays referenced (an unreferenced function is a warning).
+      Call ${ANV_LICENSE_SKIP_UPDATED}
+    !endif
+  FunctionEnd
+  !define MUI_PAGE_CUSTOMFUNCTION_PRE anvLicensePre
+  !define MUI_PAGE_HEADER_SUBTEXT "$(anvLicenseSubtitle)"
+  !define MUI_LICENSEPAGE_CHECKBOX
+  ; One English file for all languages: no LicenseLangString per language needed.
+  !insertmacro MUI_PAGE_LICENSE "${PROJECT_DIR}\LICENSE"
 
-; The install mode page (per user / per machine, multiUserUi.nsh) is the first MUI page and calls
-; MUI_PAGE_CUSTOMFUNCTION_LEAVE after it has applied the user's choice: detect again for that
-; mode before the directory page. (An elevated inner instance skips that page and always installs
-; per machine; anvDetectInstalled treats it so when customInit calls it.)
-!ifndef INSTALL_MODE_PER_ALL_USERS
-  !define MUI_PAGE_CUSTOMFUNCTION_LEAVE anvDetectInstalled
-!endif
+  ; Defines for the next pages (MUI_PAGE_LICENSE has consumed and undefined its own).
+
+  ; The install mode page (per user / per machine, multiUserUi.nsh) calls
+  ; MUI_PAGE_CUSTOMFUNCTION_LEAVE after it has applied the user's choice: detect again for that
+  ; mode before the directory page. (An elevated inner instance skips that page and always
+  ; installs per machine; anvDetectInstalled treats it so when customInit calls it.)
+  !ifndef INSTALL_MODE_PER_ALL_USERS
+    !define MUI_PAGE_CUSTOMFUNCTION_LEAVE anvDetectInstalled
+  !endif
+
+  ; Upgrade notice on the directory page: MUI_PAGE_DIRECTORY takes its top text and header
+  ; subtitle from these defines (the install mode page in between uses neither). The variables
+  ; are filled by anvDetectInstalled: the stock texts when nothing is installed, the upgrade /
+  ; reinstall / downgrade notice otherwise.
+  !ifdef allowToChangeInstallationDirectory
+    !define MUI_DIRECTORYPAGE_TEXT_TOP "$anvUpgradeText"
+    !define MUI_PAGE_HEADER_SUBTEXT "$anvUpgradeSubtitle"
+  !endif
+!macroend
 
 ; ---------------------------------------------------------------------------------------------
 ; Labels. tr, en and ru are translated; every other language electron-builder bundles gets the
@@ -81,6 +121,7 @@ Var anvUpgradeSubtitle   ; directory page header subtitle
 ; nsis.installerLanguages is ever restricted, keep this list in step with it.
 
 !macro anvEnglishStrings LANGID
+  LangString anvLicenseSubtitle ${LANGID} "${PRODUCT_NAME} is free software under the Apache License 2.0. It is provided as is, without warranty."
   LangString anvTopUpgrade ${LANGID} "${PRODUCT_NAME} $anvOldVersion is installed. Setup will upgrade it to ${VERSION}. Your settings, signatures, stamps and scan profiles are kept."
   LangString anvTopSame ${LANGID} "${PRODUCT_NAME} ${VERSION} is already installed. Setup will reinstall it (repair). Your settings, signatures, stamps and scan profiles are kept."
   LangString anvTopDowngrade ${LANGID} "A newer version, ${PRODUCT_NAME} $anvOldVersion, is installed. Setup will replace it with the older version ${VERSION}. Your settings, signatures, stamps and scan profiles are kept, but some settings may not work in the older version."
@@ -123,6 +164,7 @@ Var anvUpgradeSubtitle   ; directory page header subtitle
 !insertmacro anvEnglishStrings 1066
 
 ; tr_TR
+LangString anvLicenseSubtitle 1055 "${PRODUCT_NAME}, Apache License 2.0 kapsamında özgür bir yazılımdır. Olduğu gibi, hiçbir garanti olmaksızın sunulur."
 LangString anvTopUpgrade 1055 "${PRODUCT_NAME} $anvOldVersion yüklü. Kurulum bunu ${VERSION} sürümüne yükseltecek. Ayarlarınız, imzalarınız, kaşeleriniz ve tarama profilleriniz korunur."
 LangString anvTopSame 1055 "${PRODUCT_NAME} ${VERSION} zaten yüklü. Kurulum aynı sürümü yeniden yükleyecek (onarım). Ayarlarınız, imzalarınız, kaşeleriniz ve tarama profilleriniz korunur."
 LangString anvTopDowngrade 1055 "Daha yeni bir sürüm yüklü: ${PRODUCT_NAME} $anvOldVersion. Kurulum bunu eski ${VERSION} sürümüyle değiştirecek. Ayarlarınız, imzalarınız, kaşeleriniz ve tarama profilleriniz korunur; ancak bazı ayarlar eski sürümde çalışmayabilir."
@@ -137,6 +179,7 @@ LangString anvOptOpenPdf 1055 "PDF dosyalarını ANVECON PDF ile aç"
 LangString anvOptOpenPdfNote 1055 "Varsayılan uygulamayı Windows'ta yalnızca siz seçebilirsiniz. Kurulumdan sonra Windows'un Varsayılan uygulamalar ayarları açılır: orada .pdf için ANVECON PDF'i seçin."
 
 ; ru_RU
+LangString anvLicenseSubtitle 1049 "${PRODUCT_NAME} — свободное программное обеспечение по лицензии Apache License 2.0. Предоставляется «как есть», без каких-либо гарантий."
 LangString anvTopUpgrade 1049 "Установлена версия ${PRODUCT_NAME} $anvOldVersion. Программа установки обновит её до ${VERSION}. Ваши настройки, подписи, печати и профили сканирования сохранятся."
 LangString anvTopSame 1049 "Версия ${PRODUCT_NAME} ${VERSION} уже установлена. Программа установки переустановит её (восстановление). Ваши настройки, подписи, печати и профили сканирования сохранятся."
 LangString anvTopDowngrade 1049 "Установлена более новая версия ${PRODUCT_NAME} $anvOldVersion. Она будет заменена более старой версией ${VERSION}. Настройки, подписи, печати и профили сканирования сохранятся, но часть настроек может не работать."
