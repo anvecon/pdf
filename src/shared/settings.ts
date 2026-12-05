@@ -22,7 +22,14 @@ export interface AppSettings {
   print: PrintSettings
   /** Last used scanner address and scan dialog options. */
   scan: ScanPrefs
+  /** Last folder a PDF was opened from or saved to ('' = none). Written by main only. */
+  lastFolder: string
+  /** Last folder a stamp or image file was picked from ('' = none). Written by main only. */
+  lastImageFolder: string
 }
+
+/** Settings only the main process writes (after a dialog); updates from the renderer drop them. */
+export const MAIN_ONLY_SETTINGS = ['lastFolder', 'lastImageFolder'] as const
 
 export const PAGE_LAYOUTS = ['single', 'two', 'four'] as const
 export type PageLayoutSetting = (typeof PAGE_LAYOUTS)[number]
@@ -36,15 +43,28 @@ export const DEFAULT_SETTINGS: Readonly<AppSettings> = Object.freeze({
   coverPage: false,
   defaultTool: 'select',
   print: DEFAULT_PRINT_SETTINGS,
-  scan: DEFAULT_SCAN_PREFS
+  scan: DEFAULT_SCAN_PREFS,
+  lastFolder: '',
+  lastImageFolder: ''
 })
 
 /** BCP 47-ish tag ('de', 'pt-BR', 'zh-CN') or 'system'. */
 const LANGUAGE_RE = /^(system|[a-zA-Z]{2,3}(-[a-zA-Z0-9]{2,8})*)$/
 
+const MAX_FOLDER_LENGTH = 1024
+
+/** An absolute folder path (Windows drive or UNC, or POSIX), or '' to forget it. */
+function isFolderSetting(value: unknown): value is string {
+  if (typeof value !== 'string' || value.length > MAX_FOLDER_LENGTH) return false
+  if (value === '') return true
+  // eslint-disable-next-line no-control-regex
+  if (/[\u0000-\u001f\u007f]/.test(value)) return false
+  return /^([a-zA-Z]:[\\/]|\\\\[^\\/]|\/)/.test(value)
+}
+
 /**
  * Returns only the valid, known fields of `input` (anything else is ignored).
- * Used for both the file on disk and partial updates coming from the renderer.
+ * Used for the file on disk; updates from the renderer go through {@link sanitizeRendererSettings}.
  */
 export function sanitizeSettings(input: unknown): Partial<AppSettings> {
   const out: Partial<AppSettings> = {}
@@ -62,5 +82,14 @@ export function sanitizeSettings(input: unknown): Partial<AppSettings> {
   }
   if (src.print && typeof src.print === 'object') out.print = { ...DEFAULT_PRINT_SETTINGS, ...sanitizePrintSettings(src.print) }
   if (src.scan && typeof src.scan === 'object') out.scan = { ...DEFAULT_SCAN_PREFS, ...sanitizeScanPrefs(src.scan) }
+  if (isFolderSetting(src.lastFolder)) out.lastFolder = src.lastFolder
+  if (isFolderSetting(src.lastImageFolder)) out.lastImageFolder = src.lastImageFolder
+  return out
+}
+
+/** Like {@link sanitizeSettings}, without the {@link MAIN_ONLY_SETTINGS}: for updates coming from the renderer. */
+export function sanitizeRendererSettings(input: unknown): Partial<AppSettings> {
+  const out = sanitizeSettings(input)
+  for (const key of MAIN_ONLY_SETTINGS) delete out[key]
   return out
 }

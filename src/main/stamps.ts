@@ -7,6 +7,7 @@ import { app, BrowserWindow, clipboard, dialog, ipcMain } from 'electron'
 import { randomUUID } from 'node:crypto'
 import { mkdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises'
 import { basename, extname, join, resolve, sep } from 'node:path'
+import { imageDialogStart, rememberImageFolder } from './dialogStart'
 import {
   EDIT_IPC,
   MAX_IMAGE_BYTES,
@@ -126,13 +127,16 @@ export function registerStampIpc(getWindow: () => BrowserWindow | null): void {
     const win = getWindow()
     const options: Electron.OpenDialogOptions = {
       title: typeof title === 'string' ? title : undefined,
+      defaultPath: await imageDialogStart(),
       properties: ['openFile'],
       filters: [{ name: 'PNG, JPEG', extensions: ['png', 'jpg', 'jpeg'] }]
     }
     const result = win ? await dialog.showOpenDialog(win, options) : await dialog.showOpenDialog(options)
     const path = result.filePaths[0]
     if (result.canceled || !path) return null
-    return { name: basename(path), bytes: await readImageFile(path) }
+    const picked = { name: basename(path), bytes: await readImageFile(path) }
+    await rememberImageFolder(path)
+    return picked
   })
 
   // Electron's W3C-style clipboard: the OS bitmap is offered as image/png.

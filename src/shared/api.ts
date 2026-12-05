@@ -46,14 +46,20 @@ export interface OpenFileError {
  * {@link ScanApi} (scan.ts) and {@link EditApi} (stamps.ts).
  */
 export interface AnveconApi extends PrintApi, ScanApi, EditApi {
-  /** Shows the native "open" dialog; resolves to null when cancelled. */
-  openFileDialog(title: string): Promise<OpenedFile | null>
+  /**
+   * Shows the native "open" dialog; resolves to null when cancelled. It starts in the folder of
+   * `docPath` (the open document), else in the last used folder, else in Documents.
+   */
+  openFileDialog(title: string, docPath?: string | null): Promise<OpenedFile | null>
   /** Reads a PDF file from disk. */
   readFile(path: string): Promise<Uint8Array>
   /** Writes bytes to an existing/known path. */
   saveFile(path: string, bytes: Uint8Array): Promise<SaveResult>
-  /** Shows the native "save as" dialog and writes the bytes; ok=false when cancelled. */
-  saveAsDialog(defaultName: string, bytes: Uint8Array, title: string): Promise<SaveResult>
+  /**
+   * Shows the native "save as" dialog and writes the bytes; ok=false when cancelled. It suggests
+   * `defaultName` in the folder of `docPath`, else in the last used folder, else in Documents.
+   */
+  saveAsDialog(defaultName: string, bytes: Uint8Array, title: string, docPath?: string | null): Promise<SaveResult>
   /** Returns the file the app was launched with (argv), once; null if none. */
   getInitialFile(): Promise<OpenedFile | null>
   /**

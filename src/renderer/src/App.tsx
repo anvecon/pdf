@@ -180,9 +180,9 @@ export default function App() {
   // ---- File operations ----------------------------------------------------------
   /** Saves under a new name; resolves true when written. */
   const saveAs = useCallback(async (): Promise<boolean> => {
-    const { bytes, name } = documentStore.getState()
+    const { bytes, name, path } = documentStore.getState()
     if (!bytes) return false
-    const res = await window.api.saveAsDialog(name || t('untitled'), bytes, t('saveAsDialogTitle'))
+    const res = await window.api.saveAsDialog(name || t('untitled'), bytes, t('saveAsDialogTitle'), path)
     if (res.ok && res.path) {
       documentStore.markSaved(res.path, bytes)
       showToast('info', t('saved', { name: fileNameOf(res.path) }))
@@ -244,7 +244,7 @@ export default function App() {
   const openFile = useCallback(async () => {
     if (!(await confirmDiscard())) return
     try {
-      const file = await window.api.openFileDialog(t('openDialogTitle'))
+      const file = await window.api.openFileDialog(t('openDialogTitle'), documentStore.getState().path)
       if (file) documentStore.open(file.bytes, file.path)
     } catch (err) {
       showToast('error', t('errorDetail', { message: t('errorOpen'), detail: errorText(t, err) }))
@@ -511,7 +511,7 @@ export default function App() {
   const insertFromFile = useCallback(async () => {
     if (!doc) return
     try {
-      const file = await window.api.openFileDialog(t('insertDialogTitle'))
+      const file = await window.api.openFileDialog(t('insertDialogTitle'), documentStore.getState().path)
       if (!file) return
       const pageCount = await getPageCount(file.bytes)
       setInsertSource({ name: fileNameOf(file.path), bytes: file.bytes, pageCount })
@@ -548,13 +548,13 @@ export default function App() {
   )
 
   const extractTargets = useCallback(async () => {
-    const { bytes, name } = documentStore.getState()
+    const { bytes, name, path } = documentStore.getState()
     if (!bytes) return
     const indices = currentTargets().sort((a, b) => a - b)
     try {
       const out = await extractPages(bytes, indices)
       const stem = (name || t('untitled')).replace(/\.pdf$/i, '')
-      const res = await window.api.saveAsDialog(t('extractFileName', { name: stem, pages: pagesLabel(indices) }) + '.pdf', out, t('extractDialogTitle'))
+      const res = await window.api.saveAsDialog(t('extractFileName', { name: stem, pages: pagesLabel(indices) }) + '.pdf', out, t('extractDialogTitle'), path)
       if (res.ok && res.path) showToast('info', t('pagesExtracted', { count: indices.length, name: fileNameOf(res.path) }))
       else if (res.error) showToast('error', t('errorDetail', { message: t('errorSave'), detail: errorText(t, res.error) }))
     } catch (err) {

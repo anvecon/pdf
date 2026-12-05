@@ -27,6 +27,7 @@ import {
 } from '../../shared/scan'
 import { parseFolder, previewScanFileNames, resolveScanFolder, ScanFileError, ScanFolderStore, writeScanFiles } from './files'
 import { discoverScanners } from './discovery'
+import { firstExistingFolder, folderExists } from '../dialogFolders'
 import { EsclClient } from './escl-client'
 
 /** Listening window of one network search. */
@@ -140,9 +141,10 @@ export function registerScanIpc(): void {
 
   ipcMain.handle(SCAN_IPC.chooseFolder, async (event, current: unknown, title: unknown): Promise<ScanResponse<string | null>> => {
     const parent = BrowserWindow.fromWebContents(event.sender)
-    const start = parseFolder(current) ?? defaultFolder()
+    // A target folder that no longer exists (deleted, offline drive) falls back to Documents.
+    const start = (await firstExistingFolder([parseFolder(current), defaultFolder()], folderExists)) ?? undefined
     const options: Electron.OpenDialogOptions = {
-      defaultPath: start,
+      ...(start ? { defaultPath: start } : {}),
       properties: ['openDirectory', 'createDirectory', 'dontAddToRecent'],
       ...(typeof title === 'string' && title.length <= 200 ? { title } : {})
     }

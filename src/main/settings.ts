@@ -44,3 +44,17 @@ export async function updateSettings(partial: unknown): Promise<AppSettings> {
   await writeChain
   return { ...next }
 }
+
+/**
+ * Remembers the folder of a file the user opened or saved (`lastFolder`) or
+ * picked as an image (`lastImageFolder`). Writes only on change; never throws.
+ */
+export async function rememberFolder(key: 'lastFolder' | 'lastImageFolder', folder: string | null): Promise<void> {
+  if (!folder) return
+  try {
+    if ((await loadSettings())[key] === folder) return
+    await updateSettings({ [key]: folder })
+  } catch (err) {
+    console.error('Could not remember folder', err)
+  }
+}

@@ -5,10 +5,10 @@ import { EDIT_IPC } from '../shared/stamps'
 import { IPC, type AnveconApi, type OpenedFile, type OpenFileError } from '../shared/api'
 
 const api: AnveconApi = {
-  openFileDialog: (title) => ipcRenderer.invoke(IPC.openFileDialog, title),
+  openFileDialog: (title, docPath) => ipcRenderer.invoke(IPC.openFileDialog, title, docPath ?? null),
   readFile: (path) => ipcRenderer.invoke(IPC.readFile, path),
   saveFile: (path, bytes) => ipcRenderer.invoke(IPC.saveFile, path, bytes),
-  saveAsDialog: (defaultName, bytes, title) => ipcRenderer.invoke(IPC.saveAsDialog, defaultName, bytes, title),
+  saveAsDialog: (defaultName, bytes, title, docPath) => ipcRenderer.invoke(IPC.saveAsDialog, defaultName, bytes, title, docPath ?? null),
   getInitialFile: () => ipcRenderer.invoke(IPC.getInitialFile),
   onOpenFile: (callback, onError) => {
     const listener = (_event: IpcRendererEvent, file: OpenedFile): void => callback(file)

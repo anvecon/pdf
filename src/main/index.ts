@@ -4,6 +4,8 @@ import { existsSync } from 'node:fs'
 import { basename, extname, join, resolve } from 'node:path'
 import { IPC, type OpenedFile, type OpenFileError, type SaveResult } from '../shared/api'
 import { loadSettings, updateSettings } from './settings'
+import { openDialogStart, rememberFileFolder, saveDialogStart } from './dialogStart'
+import { sanitizeRendererSettings } from '../shared/settings'
 import { registerPrintIpc } from './print'
 import { registerScanIpc } from './scan'
 import { registerStampIpc } from './stamps'
@@ -176,34 +178,42 @@ function createWindow(): void {
 
 function registerIpc(): void {
   // Dialog titles come from the renderer, which owns the UI language.
-  ipcMain.handle(IPC.openFileDialog, async (_e, title: unknown): Promise<OpenedFile | null> => {
+  // The start folder follows the current document (`docPath`), then the remembered folder (dialogStart.ts).
+  ipcMain.handle(IPC.openFileDialog, async (_e, title: unknown, docPath: unknown): Promise<OpenedFile | null> => {
     const result = await dialog.showOpenDialog(mainWindow!, {
       title: typeof title === 'string' ? title : undefined,
+      defaultPath: await openDialogStart(docPath),
       properties: ['openFile'],
       filters: [{ name: 'PDF', extensions: ['pdf'] }]
     })
     if (result.canceled || result.filePaths.length === 0) return null
-    return openedFile(result.filePaths[0])
+    const file = await openedFile(result.filePaths[0])
+    await rememberFileFolder(file.path)
+    return file
   })
 
   ipcMain.handle(IPC.readFile, (_e, path: string) => readPdf(path))
 
-  ipcMain.handle(IPC.saveFile, (_e, path: string, bytes: Uint8Array) => writePdf(path, bytes))
+  ipcMain.handle(IPC.saveFile, async (_e, path: string, bytes: Uint8Array) => {
+    const res = await writePdf(path, bytes)
+    if (res.ok && res.path) await rememberFileFolder(res.path)
+    return res
+  })
 
   ipcMain.handle(
     IPC.saveAsDialog,
-    async (_e, defaultName: string, bytes: Uint8Array, title: unknown): Promise<SaveResult> => {
-      let name = typeof defaultName === 'string' && defaultName ? basename(defaultName) : 'document.pdf'
-      if (!isPdfPath(name)) name += '.pdf'
+    async (_e, defaultName: string, bytes: Uint8Array, title: unknown, docPath: unknown): Promise<SaveResult> => {
       const result = await dialog.showSaveDialog(mainWindow!, {
         title: typeof title === 'string' ? title : undefined,
-        defaultPath: name,
+        defaultPath: await saveDialogStart(docPath, defaultName),
         filters: [{ name: 'PDF', extensions: ['pdf'] }]
       })
       if (result.canceled || !result.filePath) return { ok: false }
       let target = result.filePath
       if (!isPdfPath(target)) target += '.pdf'
-      return writePdf(target, bytes)
+      const res = await writePdf(target, bytes)
+      if (res.ok && res.path) await rememberFileFolder(res.path)
+      return res
     }
   )
 
@@ -245,7 +255,8 @@ function registerIpc(): void {
     }
   })
   ipcMain.handle(IPC.getSettings, () => loadSettings())
-  ipcMain.handle(IPC.setSettings, (_e, partial: unknown) => updateSettings(partial))
+  // lastFolder / lastImageFolder are written only here in main, after a dialog.
+  ipcMain.handle(IPC.setSettings, (_e, partial: unknown) => updateSettings(sanitizeRendererSettings(partial)))
 }
 
 // ---- Single instance ------------------------------------------------------
