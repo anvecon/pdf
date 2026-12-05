@@ -29,6 +29,7 @@ const api: AnveconApi = {
   },
   getSystemLocales: () => ipcRenderer.invoke(IPC.getSystemLocales),
   isTestInstance: () => ipcRenderer.invoke(IPC.isTestInstance),
+  getAppVersion: () => ipcRenderer.invoke(IPC.getAppVersion),
   getSettings: () => ipcRenderer.invoke(IPC.getSettings),
   setSettings: (partial) => ipcRenderer.invoke(IPC.setSettings, partial),
   setDocumentDirty: (dirty) => ipcRenderer.send(IPC.setDocumentDirty, dirty === true),

@@ -68,6 +68,8 @@ export interface AnveconApi extends PrintApi, ScanApi, EditApi {
   getSystemLocales(): Promise<string[]>
   /** True for a test copy of the app (see shared/testInstance.ts); the UI then shows a TEST badge. */
   isTestInstance(): Promise<boolean>
+  /** The app version from package.json (e.g. '0.2.0'). */
+  getAppVersion(): Promise<string>
   /** Reads the persisted settings (defaults filled in). */
   getSettings(): Promise<AppSettings>
   /** Merges and persists a partial update; resolves to the full new settings. */
@@ -97,6 +99,7 @@ export const IPC = {
   openFileError: 'app:open-file-error',
   getSystemLocales: 'app:system-locales',
   isTestInstance: 'app:is-test-instance',
+  getAppVersion: 'app:version',
   getSettings: 'settings:get',
   setSettings: 'settings:set',
   setDocumentDirty: 'window:document-dirty',

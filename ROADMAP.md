@@ -1,0 +1,28 @@
+# Roadmap
+
+Planned and open work for ANVECON PDF. Items move to the changelog / release notes when shipped.
+
+## Next
+
+- [ ] **Automatic updates** — check for a new version on start, download in the background, offer "Restart to update". Use electron-updater (MIT) with a release feed (GitHub Releases of `github.com/anvecon` or anvecon.com). Needs a decision on where installers are published; unsigned builds work but show SmartScreen.
+- [ ] **Version shown in "Installed apps"** — verify after the first upgrade install (0.1.0 → 0.2.0) that settings, stamps and scan profiles in `%APPDATA%\ANVECON PDF` survive.
+
+## To verify on real hardware
+
+- [ ] Manual two-sided printing on the HP M478f (3-page job, long edge; then short edge).
+- [ ] Copies, grayscale and driver two-sided after the printer is re-added as an IPP device / with the HP driver.
+- [ ] "System dialog…" print path.
+- [ ] Native file dialogs: insert pages from PDF, save pages as new PDF, stamp/image from file.
+- [ ] Explorer `.pdf` icon, shortcuts and uninstaller after installing.
+
+## Later
+
+- [ ] Annotations: highlight, comment, arrow, box.
+- [ ] Form filling UI.
+- [ ] OCR for scanned documents (tesseract.js, Apache-2.0).
+- [ ] Code signing certificate (removes the SmartScreen warning).
+- [ ] Native-speaker review of machine-translated locales (uk, az, kk, uz, de, fr, es, it, pt-BR, zh-CN, ja).
+
+## Out of scope
+
+- In-place editing of existing PDF text.

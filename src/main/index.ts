@@ -229,6 +229,7 @@ function registerIpc(): void {
   })
 
   ipcMain.handle(IPC.isTestInstance, () => testInstance)
+  ipcMain.handle(IPC.getAppVersion, () => app.getVersion())
   ipcMain.handle(IPC.getSettings, () => loadSettings())
   ipcMain.handle(IPC.setSettings, (_e, partial: unknown) => updateSettings(partial))
 }

@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { LANGUAGES, SYSTEM_LANGUAGE, setLanguage, useI18n } from '../i18n'
 import { Icon } from './Icons'
 
@@ -12,6 +12,11 @@ export function SettingsDialog({ onClose }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const titleId = useId()
   const languageId = useId()
+  const [version, setVersion] = useState('')
+
+  useEffect(() => {
+    void window.api.getAppVersion().then(setVersion)
+  }, [])
 
   useEffect(() => {
     const dialog = dialogRef.current
@@ -50,6 +55,8 @@ export function SettingsDialog({ onClose }: Props) {
             ))}
           </select>
         </div>
+
+        {version && <p className="settings-version">ANVECON PDF {version}</p>}
       </div>
     </dialog>
   )
