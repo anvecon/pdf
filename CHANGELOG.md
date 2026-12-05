@@ -10,6 +10,13 @@ planned work is in [ROADMAP.md](ROADMAP.md).
   The Store version keeps its own settings and is updated only by the Store.
 - **Privacy policy** (PRIVACY.md), linked from the README and the About dialog.
 
+## 0.5.3
+
+- **Microsoft Store listing in all 14 languages:** Store page drafts for Ukrainian, Azerbaijani,
+  Kazakh, Uzbek, German, French, Spanish, Italian, Portuguese (Brazil), Simplified Chinese and
+  Japanese next to English, Turkish and Russian; the Store package declares all 14 languages
+  again.
+
 ## 0.5.2
 
 - **Microsoft Store package** (MSIX) next to the installer; Store listing in English, Turkish and

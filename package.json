@@ -1,7 +1,7 @@
 {
   "name": "anvecon-pdf",
   "productName": "Anvecon PDF",
-  "version": "0.5.2",
+  "version": "0.5.3",
   "description": "View, edit, print and scan PDFs.",
   "main": "./out/main/index.js",
   "author": "Anvecon <contact@anvecon.com> (https://anvecon.com)",

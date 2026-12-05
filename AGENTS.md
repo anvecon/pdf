@@ -40,7 +40,7 @@ Before every commit: `npm run typecheck`, `npm test` and `npm run build` must pa
 | `build/appx/`, `build/appx-manifest.xml`, `build/store-identity.json` | Microsoft Store (MSIX) package: generated logos (PNG only in that folder), manifest template, package identity from Partner Center. Store build differences: `isStorePackage` in `src/main/index.ts` |
 | `samples/` | Generated sample PDFs only |
 | `docs/screenshots/` | README screenshots: English UI, 1280×800, generated demo documents only, no real printer or scanner names |
-| `docs/store/` | Store listing drafts (en, tr, ru), Store screenshots (1920×1080, same rules), Partner Center steps |
+| `docs/store/` | Store listing drafts (14 languages), Store screenshots (1920×1080, same rules), Partner Center steps |
 
 ## Rules
 

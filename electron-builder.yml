@@ -88,13 +88,25 @@ appx:
   # Tile plate, splash screen and Start list plate: the dark end of the brand gradient (#5565EC -> #2B37B0).
   backgroundColor: "#2B37B0"
   # Store listing languages (MSIX resource languages). Partner Center asks for a Store listing in
-  # every language declared here, so only languages with a listing (docs/store/listing-*.md) are
-  # declared. The app UI itself keeps all 14 languages (src/renderer/src/i18n/languages.ts);
-  # add more tags here together with their listings. The first is the package default.
+  # every language declared here; every declared language has a listing in docs/store/
+  # (listing-<code>.md, table in docs/store/README.md). These are the app's 14 UI languages
+  # (src/renderer/src/i18n/languages.ts); add a tag only together with its listing. The first is
+  # the package default.
   languages:
     - en-US
     - tr-TR
     - ru-RU
+    - uk-UA
+    - az-Latn-AZ
+    - kk-KZ
+    - uz-Latn-UZ
+    - de-DE
+    - fr-FR
+    - es-ES
+    - it-IT
+    - pt-BR
+    - zh-Hans-CN
+    - ja-JP
   # Only runFullTrust (electron-builder adds it anyway). The app runs as a full-trust desktop
   # process, outside an AppContainer, so the network capabilities (internetClient,
   # privateNetworkClientServer) are not enforced for it: printing (spooler) and eSCL scanning

@@ -64,7 +64,7 @@ PDF'teki mevcut metni düzenleme desteklenmez.
 
 ## Bu sürümdeki yenilikler (en fazla 1.500 karakter)
 
-Microsoft Store'daki ilk sürüm (0.5.1).
+Microsoft Store'daki ilk sürüm (0.5.3); Store sayfası 14 dilde.
 - Belge sekmeleri: birden çok PDF'i aynı anda açın.
 - Sayfa işlemleri, kırpma, işaretleme, imza ve kaşe; geri al ve yinele.
 - Canlı önizlemeli yazdırma ve elle çift taraflı yazdırma.

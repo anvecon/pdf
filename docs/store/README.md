@@ -6,9 +6,33 @@ needs besides the package.
 
 | File | What |
 |---|---|
-| `listing-en.md`, `listing-tr.md`, `listing-ru.md` | Store listing drafts: descriptions, features, search terms, category, screenshots, captions |
-| `screenshots/en/`, `screenshots/tr/` | Store screenshots, 1920 × 1080, English and Turkish UI, generated demo documents only |
+| `listing-<code>.md` (14) | Store listing drafts, one per package language (table below): descriptions, features, search terms, category, screenshots, captions. en, tr and ru written first; the other 11 are machine-assisted translations, native review welcome |
+| `screenshots/en/`, `screenshots/tr/` | Store screenshots, 1920 × 1080, English and Turkish UI, generated demo documents only. Every listing except tr reuses the English set (the Store allows the same screenshots in several languages); only the captions are translated |
 | `../../PRIVACY.md` | Privacy policy; its GitHub URL is the Store privacy policy URL |
+
+### Listing languages (14)
+
+Every language declared in `electron-builder.yml` > `appx.languages` has a listing here; Partner
+Center asks for one per declared package language. en-US is first (package default). The
+Partner Center names are the ones expected in Store listings > language list; check them there
+(see "Open questions").
+
+| MSIX tag | Listing file | Partner Center language | Screenshots |
+|---|---|---|---|
+| en-US | `listing-en.md` | English (United States) | `screenshots/en/` |
+| tr-TR | `listing-tr.md` | Turkish | `screenshots/tr/` |
+| ru-RU | `listing-ru.md` | Russian | `screenshots/en/` |
+| uk-UA | `listing-uk.md` | Ukrainian | `screenshots/en/` |
+| az-Latn-AZ | `listing-az.md` | Azerbaijani (Latin) | `screenshots/en/` |
+| kk-KZ | `listing-kk.md` | Kazakh | `screenshots/en/` |
+| uz-Latn-UZ | `listing-uz.md` | Uzbek (Latin) | `screenshots/en/` |
+| de-DE | `listing-de.md` | German (Germany) | `screenshots/en/` |
+| fr-FR | `listing-fr.md` | French (France) | `screenshots/en/` |
+| es-ES | `listing-es.md` | Spanish (Spain) | `screenshots/en/` |
+| it-IT | `listing-it.md` | Italian (Italy) | `screenshots/en/` |
+| pt-BR | `listing-pt-BR.md` | Portuguese (Brazil) | `screenshots/en/` |
+| zh-Hans-CN | `listing-zh-CN.md` | Chinese (Simplified) | `screenshots/en/` |
+| ja-JP | `listing-ja.md` | Japanese | `screenshots/en/` |
 
 ## Build
 
@@ -50,10 +74,11 @@ public (every installed package shows them), so the file is committed.
 ### Manifest summary
 
 - `Identity`: Name / Publisher from the file above, `ProcessorArchitecture="x64"`, version
-  `0.5.1.0` (package.json version + `.0`; the Store needs the last part to be 0).
+  `0.5.3.0` (package.json version + `.0`; the Store needs the last part to be 0).
 - `Properties`: DisplayName "Anvecon PDF", PublisherDisplayName, description from package.json.
-- `Resources`: 3 Store listing languages (en-US, tr-TR, ru-RU) since 0.5.2; the app UI keeps all 14. Before 0.5.2: en-US, tr-TR, ru-RU, uk-UA, az-Latn-AZ, kk-KZ,
-  uz-Latn-UZ, de-DE, fr-FR, es-ES, it-IT, pt-BR, zh-Hans-CN, ja-JP.
+- `Resources`: 14 languages, one per Store listing (table above): en-US, tr-TR, ru-RU, uk-UA,
+  az-Latn-AZ, kk-KZ, uz-Latn-UZ, de-DE, fr-FR, es-ES, it-IT, pt-BR, zh-Hans-CN, ja-JP. (0.5.2
+  declared only en-US, tr-TR and ru-RU; 0.5.3 restored all 14 with their listings.)
 - `TargetDeviceFamily`: Windows.Desktop, MinVersion 10.0.17763.0, MaxVersionTested 10.0.26100.0.
 - `Capabilities`: `runFullTrust` only. The app is a full-trust desktop process, so
   `internetClient` / `privateNetworkClientServer` are not enforced for it; printing and eSCL
@@ -110,7 +135,7 @@ package itself.
 1. Settings > System > For developers > **Developer Mode**: On.
 2. In PowerShell (not as administrator):
    ```powershell
-   $pkg = "D:\dev\anvecon\pdf\release\Anvecon-PDF-0.5.1-store-x64.msix"
+   $pkg = "D:\dev\anvecon\pdf\release\Anvecon-PDF-0.5.3-store-x64.msix"
    $dir = "$env:TEMP\anvecon-pdf-msix"
    Copy-Item $pkg "$env:TEMP\anvecon-pdf-msix.zip"
    Expand-Archive "$env:TEMP\anvecon-pdf-msix.zip" $dir -Force
@@ -158,9 +183,9 @@ package itself.
      browser). Expected result: the lowest rating (e.g. IARC 3+ / Everyone).
    - **Packages:** upload `release/Anvecon-PDF-<version>-store-x64.msix`. Partner Center checks
      that Name, Publisher and PublisherDisplayName match the reservation. Device family: Desktop.
-   - **Store listings:** English first (`listing-en.md`), then Turkish and Russian. Partner Center
-     offers one listing per language declared in the package (14); see "Open questions".
-     Screenshots from `screenshots/en/` and `screenshots/tr/`.
+   - **Store listings:** English first (`listing-en.md`), then the other 13 from the table in
+     "Listing languages". Partner Center offers one listing per language declared in the package
+     (14). Screenshots: `screenshots/tr/` for Turkish, `screenshots/en/` for every other language.
    - **Submission options > Notes for certification:**
      > No account or sign-in is needed. Open any PDF (File > Open, drag and drop, or "Open
      > with"). Printing works with any installed printer, including Microsoft Print to PDF.
@@ -174,9 +199,11 @@ package itself.
 
 ## Open questions
 
-- Partner Center may require a listing for each of the 14 package languages. If so, either add
-  short listings for the other 11, or reduce
-  `appx.languages` in electron-builder.yml to the languages with a listing (the app UI keeps all
-  14 either way).
+- The Partner Center language names in the "Listing languages" table (especially Azerbaijani
+  (Latin), Kazakh and Uzbek (Latin)) are expected names, not checked in Partner Center; match
+  the listings by MSIX tag if a name differs.
+- The 11 listings added in 0.5.3 (uk, az, kk, uz, de, fr, es, it, pt-BR, zh-CN, ja) are
+  machine-assisted translations; a native review before or after the first submission is
+  welcome.
 - Character limits and screenshot rules were taken from the documentation known when this was
   written; Partner Center's own checks decide.

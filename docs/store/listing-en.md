@@ -61,7 +61,7 @@ Editing the existing text of a PDF is not supported.
 
 ## What's new in this version (max 1,500 characters)
 
-First release in the Microsoft Store (version 0.5.1).
+First release in the Microsoft Store (version 0.5.3); the Store page is available in 14 languages.
 - Document tabs: open several PDFs at once.
 - Page operations, crop, markup, signatures and stamps, with undo and redo.
 - Print dialog with live preview and manual two-sided printing.
