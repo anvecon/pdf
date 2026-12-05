@@ -8,6 +8,7 @@
 
 import { DEFAULT_PRINT_SETTINGS, sanitizePrintSettings, type PrintSettings } from './print'
 import { DEFAULT_SCAN_PREFS, sanitizeScanPrefs, type ScanPrefs } from './scan'
+import { normalizeVersion, sanitizeUpdateInfo, type UpdateInfo } from './updates'
 
 export interface AppSettings {
   /** UI language: 'system' (follow the OS) or a supported locale code such as 'de' or 'pt-BR'. */
@@ -26,10 +27,20 @@ export interface AppSettings {
   lastFolder: string
   /** Last folder a stamp or image file was picked from ('' = none). Written by main only. */
   lastImageFolder: string
+  /** Installer build: look for a new version on GitHub once a day (src/main/updates.ts). */
+  checkForUpdates: boolean
+  /** Version the user chose to skip in the update banner ('' = none); a newer one shows again. */
+  skippedVersion: string
+  /** Time of the last update check (ms since 1970, 0 = never). Written by main only. */
+  lastUpdateCheck: number
+  /** Newest release found by the last check, or null. Written by main only. */
+  latestRelease: UpdateInfo | null
+  /** Version that last ran ('' = first start); "What's new" compares it. Written by main only. */
+  lastSeenVersion: string
 }
 
 /** Settings only the main process writes (after a dialog); updates from the renderer drop them. */
-export const MAIN_ONLY_SETTINGS = ['lastFolder', 'lastImageFolder'] as const
+export const MAIN_ONLY_SETTINGS = ['lastFolder', 'lastImageFolder', 'lastUpdateCheck', 'latestRelease', 'lastSeenVersion'] as const
 
 export const PAGE_LAYOUTS = ['single', 'two', 'four'] as const
 export type PageLayoutSetting = (typeof PAGE_LAYOUTS)[number]
@@ -45,7 +56,12 @@ export const DEFAULT_SETTINGS: Readonly<AppSettings> = Object.freeze({
   print: DEFAULT_PRINT_SETTINGS,
   scan: DEFAULT_SCAN_PREFS,
   lastFolder: '',
-  lastImageFolder: ''
+  lastImageFolder: '',
+  checkForUpdates: true,
+  skippedVersion: '',
+  lastUpdateCheck: 0,
+  latestRelease: null,
+  lastSeenVersion: ''
 })
 
 /** BCP 47-ish tag ('de', 'pt-BR', 'zh-CN') or 'system'. */
@@ -84,6 +100,16 @@ export function sanitizeSettings(input: unknown): Partial<AppSettings> {
   if (src.scan && typeof src.scan === 'object') out.scan = { ...DEFAULT_SCAN_PREFS, ...sanitizeScanPrefs(src.scan) }
   if (isFolderSetting(src.lastFolder)) out.lastFolder = src.lastFolder
   if (isFolderSetting(src.lastImageFolder)) out.lastImageFolder = src.lastImageFolder
+  if (typeof src.checkForUpdates === 'boolean') out.checkForUpdates = src.checkForUpdates
+  if (src.skippedVersion === '') out.skippedVersion = ''
+  else if (normalizeVersion(src.skippedVersion)) out.skippedVersion = normalizeVersion(src.skippedVersion)!
+  if (typeof src.lastUpdateCheck === 'number' && Number.isFinite(src.lastUpdateCheck) && src.lastUpdateCheck >= 0) {
+    out.lastUpdateCheck = src.lastUpdateCheck
+  }
+  if (src.latestRelease === null) out.latestRelease = null
+  else if (sanitizeUpdateInfo(src.latestRelease)) out.latestRelease = sanitizeUpdateInfo(src.latestRelease)
+  if (src.lastSeenVersion === '') out.lastSeenVersion = ''
+  else if (normalizeVersion(src.lastSeenVersion)) out.lastSeenVersion = normalizeVersion(src.lastSeenVersion)!
   return out
 }
 

@@ -513,7 +513,32 @@ const it = {
   unsavedManyMessage: { one: '{count} documento ha modifiche non salvate:', other: '{count} documenti hanno modifiche non salvate:' },
   saveAll: 'Salva tutto',
   scrollTabsLeft: 'Scorri le schede a sinistra',
-  scrollTabsRight: 'Scorri le schede a destra'
+  scrollTabsRight: 'Scorri le schede a destra',
+
+  // Update notification and "What's new"
+  updateAvailable: 'Anvecon PDF {version} è disponibile',
+  updateBannerLabel: 'Notifica di aggiornamento',
+  updateWhatsNew: 'Novità',
+  updateNoNotes: 'Nessuna nota di rilascio.',
+  updateDownload: 'Scarica',
+  updateDownloadTooltip: 'Apri la pagina della versione nel browser',
+  updateLater: 'Più tardi',
+  updateLaterTooltip: 'Nascondi fino al prossimo avvio',
+  updateSkip: 'Salta questa versione',
+  updateSkipTooltip: 'Non mostrare più questa versione; una più recente verrà mostrata',
+  updatesSection: 'Aggiornamenti',
+  checkForUpdates: 'Controlla aggiornamenti',
+  checkForUpdatesHint: 'Una volta al giorno chiede a update.anvecon.com (o a GitHub se non risponde) se è uscita una nuova versione. Nessun dato personale viene inviato.',
+  updatesStoreNote: 'Microsoft Store aggiorna l’app; l’app non controlla da sola.',
+  updateCheckNow: 'Controlla ora',
+  updateChecking: 'Controllo in corso…',
+  updateUpToDate: 'Stai usando la versione più recente',
+  updateVersionAvailable: 'È disponibile la versione {version}',
+  updateCheckFailed: 'Impossibile controllare',
+  whatsNewTitle: 'Novità',
+  whatsNewIntro: 'Anvecon PDF è stato aggiornato alla versione {version}.',
+  whatsNewEmpty: 'Nessuna nota per questa versione.',
+  aboutWhatsNew: 'Novità'
 } satisfies Messages
 
 export default it

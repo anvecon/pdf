@@ -1,0 +1,14 @@
+# Cloudflare Worker for https://update.anvecon.com/pdf/latest (see README.md).
+name = "anvecon-update"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = false
+
+# The custom domain creates the DNS record and certificate for update.anvecon.com.
+routes = [
+  { pattern = "update.anvecon.com", custom_domain = true }
+]
+
+# No logs are kept: Workers Logs (observability) stays off.
+[observability]
+enabled = false

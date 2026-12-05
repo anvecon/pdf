@@ -515,7 +515,32 @@ const tr = {
   unsavedManyMessage: { other: '{count} belgede kaydedilmemiş değişiklik var:' },
   saveAll: 'Tümünü kaydet',
   scrollTabsLeft: 'Sekmeleri sola kaydır',
-  scrollTabsRight: 'Sekmeleri sağa kaydır'
+  scrollTabsRight: 'Sekmeleri sağa kaydır',
+
+  // Update notification and "What's new"
+  updateAvailable: 'Anvecon PDF {version} çıktı',
+  updateBannerLabel: 'Güncelleme bildirimi',
+  updateWhatsNew: 'Yenilikler',
+  updateNoNotes: 'Sürüm notu yok.',
+  updateDownload: 'İndir',
+  updateDownloadTooltip: 'Sürüm sayfasını tarayıcıda aç',
+  updateLater: 'Sonra',
+  updateLaterTooltip: 'Bir sonraki açılışa kadar gizle',
+  updateSkip: 'Bu sürümü atla',
+  updateSkipTooltip: 'Bu sürüm için bir daha gösterme; daha yenisi çıkınca yine gösterilir',
+  updatesSection: 'Güncellemeler',
+  checkForUpdates: 'Güncellemeleri denetle',
+  checkForUpdatesHint: 'Günde bir kez update.anvecon.com\'a (olmazsa GitHub\'a) yeni sürüm olup olmadığını sorar. Kişisel veri gönderilmez.',
+  updatesStoreNote: 'Güncellemeleri Microsoft Store yapar; uygulama kendisi denetlemez.',
+  updateCheckNow: 'Şimdi denetle',
+  updateChecking: 'Denetleniyor…',
+  updateUpToDate: 'Güncel sürümü kullanıyorsunuz',
+  updateVersionAvailable: '{version} sürümü çıktı',
+  updateCheckFailed: 'Denetlenemedi',
+  whatsNewTitle: 'Yenilikler',
+  whatsNewIntro: 'Anvecon PDF {version} sürümüne güncellendi.',
+  whatsNewEmpty: 'Bu sürüm için not yok.',
+  aboutWhatsNew: 'Yenilikler'
 } as const
 
 export default tr

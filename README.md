@@ -86,10 +86,19 @@ Requirements: Windows 10 or 11, 64-bit.
 
 ## Privacy
 
-Anvecon PDF sends no data anywhere. There is no telemetry, no account and no update check.
-The only network traffic is what you start yourself: printing, and talking to scanners on
-your local network. Links in the About dialog open in your browser only when you click them.
-Settings, signatures, stamps and scan profiles are stored only on your computer. Details:
+Anvecon PDF collects no personal data. There is no telemetry and no account. Apart from the
+update check below, the only network traffic is what you start yourself: printing, and talking
+to scanners on your local network. Links in the About dialog open in your browser only when you
+click them. Settings, signatures, stamps and scan profiles are stored only on your computer.
+
+**Update check:** the installer version asks once a day whether a new version is out. The
+request goes to `update.anvecon.com`, run by Anvecon on Cloudflare, which stores no IP addresses
+or personal data (Cloudflare processes the IP address to deliver the request;
+[Cloudflare privacy policy](https://www.cloudflare.com/privacypolicy/)). If that fails, it goes
+to GitHub's public API, and GitHub sees the IP address like for any web request
+([GitHub privacy statement](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement)).
+The request contains no personal data, and the app downloads nothing by itself. Turn it off in
+Settings. The Microsoft Store version doesn't check: the Store updates it. Details:
 [PRIVACY.md](PRIVACY.md).
 
 ## Build from source

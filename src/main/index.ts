@@ -9,6 +9,7 @@ import { sanitizeRendererSettings } from '../shared/settings'
 import { registerPrintIpc } from './print'
 import { registerScanIpc } from './scan'
 import { registerStampIpc } from './stamps'
+import { registerUpdates } from './updates'
 import { isTestInstance, OFFICIAL_APP_NAME, testTitle } from '../shared/testInstance'
 import { checkExternalUrl } from '../shared/externalLinks'
 // Window and taskbar icon, also for dev runs (the packaged exe carries build/icon.ico too).
@@ -27,8 +28,8 @@ const isDev = !app.isPackaged
  *   itself shows none of these, so nothing in the UI needs hiding today. Anything NSIS-only added
  *   to the app later must check this flag.
  * - Never self-update: the Store build must not check for, download or install updates by itself
- *   (Store policy). There is no updater today; if one is added for the NSIS build, it must stay
- *   off when this is true.
+ *   (Store policy). The NSIS build's update notification (src/main/updates.ts, a daily look at
+ *   GitHub's latest release) stays off when this is true; Settings explains why.
  * - %APPDATA% writes are redirected to the package's private folder, so userData (settings.json,
  *   stamps/, scan-folders.json) is separate from an NSIS install's and is removed on uninstall.
  * - The AppUserModelID comes from the package (<PackageFamilyName>!AnveconPDF); see whenReady.
@@ -314,6 +315,11 @@ function registerIpc(): void {
     if (!mainWindow || event.sender !== mainWindow.webContents) return false
     const safe = checkExternalUrl(url)
     if (!safe) return false
+    // Test instances only: log instead of opening the developer's browser.
+    if (testInstance && process.env.ANVECON_TEST_LOG_EXTERNAL === '1') {
+      console.log(`[test] openExternal ${safe}`)
+      return true
+    }
     try {
       await shell.openExternal(safe)
       return true
@@ -348,6 +354,7 @@ if (!app.requestSingleInstanceLock()) {
     registerPrintIpc(() => mainWindow)
     registerScanIpc()
     registerStampIpc(() => mainWindow)
+    registerUpdates({ storeBuild: isStorePackage, testInstance, env: process.env, getWindow: () => mainWindow })
     createWindow()
 
     app.on('activate', () => {

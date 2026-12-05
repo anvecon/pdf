@@ -513,7 +513,32 @@ const zhCN = {
   unsavedManyMessage: { other: '{count} 个文档有未保存的更改：' },
   saveAll: '全部保存',
   scrollTabsLeft: '向左滚动标签页',
-  scrollTabsRight: '向右滚动标签页'
+  scrollTabsRight: '向右滚动标签页',
+
+  // Update notification and "What's new"
+  updateAvailable: 'Anvecon PDF {version} 现已推出',
+  updateBannerLabel: '更新通知',
+  updateWhatsNew: '新功能',
+  updateNoNotes: '没有发行说明。',
+  updateDownload: '下载',
+  updateDownloadTooltip: '在浏览器中打开发行页面',
+  updateLater: '稍后',
+  updateLaterTooltip: '隐藏到下次启动',
+  updateSkip: '跳过此版本',
+  updateSkipTooltip: '不再显示此版本；有更新的版本时会再次提示',
+  updatesSection: '更新',
+  checkForUpdates: '检查更新',
+  checkForUpdatesHint: '每天向 update.anvecon.com（失败时向 GitHub）查询一次是否有新版本。不会发送任何个人数据。',
+  updatesStoreNote: '应用由 Microsoft Store 更新，应用本身不检查更新。',
+  updateCheckNow: '立即检查',
+  updateChecking: '正在检查…',
+  updateUpToDate: '已是最新版本',
+  updateVersionAvailable: '版本 {version} 现已推出',
+  updateCheckFailed: '无法检查',
+  whatsNewTitle: '新功能',
+  whatsNewIntro: 'Anvecon PDF 已更新到 {version}。',
+  whatsNewEmpty: '此版本没有说明。',
+  aboutWhatsNew: '新功能'
 } satisfies Messages
 
 export default zhCN

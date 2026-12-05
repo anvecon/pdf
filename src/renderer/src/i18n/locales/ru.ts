@@ -515,7 +515,32 @@ const ru = {
   unsavedManyMessage: { one: 'Несохранённые изменения в {count} документе:', few: 'Несохранённые изменения в {count} документах:', many: 'Несохранённые изменения в {count} документах:', other: 'Несохранённые изменения в {count} документах:' },
   saveAll: 'Сохранить все',
   scrollTabsLeft: 'Прокрутить вкладки влево',
-  scrollTabsRight: 'Прокрутить вкладки вправо'
+  scrollTabsRight: 'Прокрутить вкладки вправо',
+
+  // Update notification and "What's new"
+  updateAvailable: 'Доступна Anvecon PDF {version}',
+  updateBannerLabel: 'Уведомление об обновлении',
+  updateWhatsNew: 'Что нового',
+  updateNoNotes: 'Нет описания выпуска.',
+  updateDownload: 'Скачать',
+  updateDownloadTooltip: 'Открыть страницу выпуска в браузере',
+  updateLater: 'Позже',
+  updateLaterTooltip: 'Скрыть до следующего запуска',
+  updateSkip: 'Пропустить эту версию',
+  updateSkipTooltip: 'Больше не показывать эту версию; о более новой появится уведомление',
+  updatesSection: 'Обновления',
+  checkForUpdates: 'Проверять обновления',
+  checkForUpdatesHint: 'Раз в день спрашивает update.anvecon.com (если недоступен — GitHub), вышла ли новая версия. Персональные данные не передаются.',
+  updatesStoreNote: 'Приложение обновляет Microsoft Store; само оно обновления не проверяет.',
+  updateCheckNow: 'Проверить сейчас',
+  updateChecking: 'Проверка…',
+  updateUpToDate: 'У вас последняя версия',
+  updateVersionAvailable: 'Доступна версия {version}',
+  updateCheckFailed: 'Не удалось проверить',
+  whatsNewTitle: 'Что нового',
+  whatsNewIntro: 'Anvecon PDF обновлена до версии {version}.',
+  whatsNewEmpty: 'Для этой версии нет заметок.',
+  aboutWhatsNew: 'Что нового'
 } satisfies Messages
 
 export default ru

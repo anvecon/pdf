@@ -513,7 +513,32 @@ const ptBR = {
   unsavedManyMessage: { one: '{count} documento tem alterações não salvas:', other: '{count} documentos têm alterações não salvas:' },
   saveAll: 'Salvar tudo',
   scrollTabsLeft: 'Rolar abas para a esquerda',
-  scrollTabsRight: 'Rolar abas para a direita'
+  scrollTabsRight: 'Rolar abas para a direita',
+
+  // Update notification and "What's new"
+  updateAvailable: 'Anvecon PDF {version} está disponível',
+  updateBannerLabel: 'Aviso de atualização',
+  updateWhatsNew: 'Novidades',
+  updateNoNotes: 'Sem notas da versão.',
+  updateDownload: 'Baixar',
+  updateDownloadTooltip: 'Abrir a página da versão no navegador',
+  updateLater: 'Mais tarde',
+  updateLaterTooltip: 'Ocultar até a próxima inicialização',
+  updateSkip: 'Pular esta versão',
+  updateSkipTooltip: 'Não mostrar mais esta versão; uma mais nova será mostrada',
+  updatesSection: 'Atualizações',
+  checkForUpdates: 'Verificar atualizações',
+  checkForUpdatesHint: 'Uma vez por dia pergunta a update.anvecon.com (ou ao GitHub, se falhar) se saiu uma nova versão. Nenhum dado pessoal é enviado.',
+  updatesStoreNote: 'A Microsoft Store atualiza o aplicativo; ele não verifica sozinho.',
+  updateCheckNow: 'Verificar agora',
+  updateChecking: 'Verificando…',
+  updateUpToDate: 'Você está com a versão mais recente',
+  updateVersionAvailable: 'A versão {version} está disponível',
+  updateCheckFailed: 'Não foi possível verificar',
+  whatsNewTitle: 'Novidades',
+  whatsNewIntro: 'O Anvecon PDF foi atualizado para a versão {version}.',
+  whatsNewEmpty: 'Sem notas para esta versão.',
+  aboutWhatsNew: 'Novidades'
 } satisfies Messages
 
 export default ptBR

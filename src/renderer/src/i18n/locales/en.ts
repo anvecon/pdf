@@ -510,7 +510,32 @@ const en = {
   unsavedManyMessage: { one: '{count} document has unsaved changes:', other: '{count} documents have unsaved changes:' },
   saveAll: 'Save all',
   scrollTabsLeft: 'Scroll tabs left',
-  scrollTabsRight: 'Scroll tabs right'
+  scrollTabsRight: 'Scroll tabs right',
+
+  // Update notification and "What's new"
+  updateAvailable: 'Anvecon PDF {version} is available',
+  updateBannerLabel: 'Update notification',
+  updateWhatsNew: 'What\'s new',
+  updateNoNotes: 'No release notes.',
+  updateDownload: 'Download',
+  updateDownloadTooltip: 'Open the release page in your browser',
+  updateLater: 'Later',
+  updateLaterTooltip: 'Hide until the next start',
+  updateSkip: 'Skip this version',
+  updateSkipTooltip: 'Don\'t show this version again; a newer one will show',
+  updatesSection: 'Updates',
+  checkForUpdates: 'Check for updates',
+  checkForUpdatesHint: 'Once a day, asks update.anvecon.com (or GitHub if that fails) whether a new version is out. No personal data is sent.',
+  updatesStoreNote: 'The Microsoft Store updates the app; it does not check by itself.',
+  updateCheckNow: 'Check now',
+  updateChecking: 'Checking…',
+  updateUpToDate: 'You\'re up to date',
+  updateVersionAvailable: 'Version {version} is available',
+  updateCheckFailed: 'Could not check',
+  whatsNewTitle: 'What\'s new',
+  whatsNewIntro: 'Anvecon PDF was updated to {version}.',
+  whatsNewEmpty: 'No notes for this version.',
+  aboutWhatsNew: 'What\'s new'
 } satisfies Messages
 
 export default en

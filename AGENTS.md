@@ -40,6 +40,7 @@ Before every commit: `npm run typecheck`, `npm test` and `npm run build` must pa
 | `build/appx/`, `build/appx-manifest.xml`, `build/store-identity.json` | Microsoft Store (MSIX) package: generated logos (PNG only in that folder), manifest template, package identity from Partner Center. Store build differences: `isStorePackage` in `src/main/index.ts` |
 | `samples/` | Generated sample PDFs only |
 | `docs/screenshots/` | README screenshots: English UI, 1280×800, generated demo documents only, no real printer or scanner names |
+| `infra/update-worker/` | Cloudflare Worker behind `update.anvecon.com/pdf/latest` (update check endpoint; GitHub API is the app's fallback). Deployed by hand, see its README |
 | `docs/store/` | Store listing drafts (14 languages), Store screenshots (1920×1080, same rules), Partner Center steps |
 
 ## Rules

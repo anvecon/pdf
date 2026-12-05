@@ -10,6 +10,18 @@ planned work is in [ROADMAP.md](ROADMAP.md).
   The Store version keeps its own settings and is updated only by the Store.
 - **Privacy policy** (PRIVACY.md), linked from the README and the About dialog.
 
+## 0.6.0
+
+- **Update notification** (installer version): once a day the app asks update.anvecon.com, or
+  GitHub's public API if that fails, whether a new version is out. A slim bar below the toolbar
+  then offers What's new, Download (opens the release page in the browser), Later and Skip this
+  version. Nothing is downloaded or installed by the app, and the request carries no personal
+  data. Turn it off in Settings, or use **Check now** there. The Microsoft Store version never
+  checks; the Store updates it.
+- **What's new** after an update: a small dialog with the changes since the version you used
+  before; also in the About dialog.
+- `infra/update-worker/`: the Cloudflare Worker behind update.anvecon.com.
+
 ## 0.5.3
 
 - **Microsoft Store listing in all 14 languages:** Store page drafts for Ukrainian, Azerbaijani,

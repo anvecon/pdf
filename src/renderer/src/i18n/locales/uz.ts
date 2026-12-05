@@ -513,7 +513,32 @@ const uz = {
   unsavedManyMessage: { other: '{count} ta hujjatda saqlanmagan oʻzgarishlar bor:' },
   saveAll: 'Hammasini saqlash',
   scrollTabsLeft: 'Varaqlarni chapga surish',
-  scrollTabsRight: 'Varaqlarni oʻngga surish'
+  scrollTabsRight: 'Varaqlarni oʻngga surish',
+
+  // Update notification and "What's new"
+  updateAvailable: 'Anvecon PDF {version} chiqdi',
+  updateBannerLabel: 'Yangilanish haqida xabar',
+  updateWhatsNew: 'Yangiliklar',
+  updateNoNotes: 'Reliz izohi yoʻq.',
+  updateDownload: 'Yuklab olish',
+  updateDownloadTooltip: 'Reliz sahifasini brauzerda ochish',
+  updateLater: 'Keyinroq',
+  updateLaterTooltip: 'Keyingi ishga tushirishgacha yashirish',
+  updateSkip: 'Bu versiyani oʻtkazib yuborish',
+  updateSkipTooltip: 'Bu versiyani boshqa koʻrsatmaslik; yangirogʻi chiqsa koʻrsatiladi',
+  updatesSection: 'Yangilanishlar',
+  checkForUpdates: 'Yangilanishlarni tekshirish',
+  checkForUpdatesHint: 'Kuniga bir marta update.anvecon.com (boʻlmasa GitHub) dan yangi versiya chiqqanini soʻraydi. Shaxsiy maʼlumot yuborilmaydi.',
+  updatesStoreNote: 'Ilovani Microsoft Store yangilaydi; ilovaning oʻzi tekshirmaydi.',
+  updateCheckNow: 'Hozir tekshirish',
+  updateChecking: 'Tekshirilmoqda…',
+  updateUpToDate: 'Sizda eng soʻnggi versiya',
+  updateVersionAvailable: '{version} versiyasi chiqdi',
+  updateCheckFailed: 'Tekshirib boʻlmadi',
+  whatsNewTitle: 'Yangiliklar',
+  whatsNewIntro: 'Anvecon PDF {version} versiyasiga yangilandi.',
+  whatsNewEmpty: 'Bu versiya uchun izoh yoʻq.',
+  aboutWhatsNew: 'Yangiliklar'
 } satisfies Messages
 
 export default uz

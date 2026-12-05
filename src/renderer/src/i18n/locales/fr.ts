@@ -514,7 +514,32 @@ const fr = {
   unsavedManyMessage: { one: '{count} document contient des modifications non enregistrées :', other: '{count} documents contiennent des modifications non enregistrées :' },
   saveAll: 'Tout enregistrer',
   scrollTabsLeft: 'Faire défiler les onglets vers la gauche',
-  scrollTabsRight: 'Faire défiler les onglets vers la droite'
+  scrollTabsRight: 'Faire défiler les onglets vers la droite',
+
+  // Update notification and "What's new"
+  updateAvailable: 'Anvecon PDF {version} est disponible',
+  updateBannerLabel: 'Notification de mise à jour',
+  updateWhatsNew: 'Nouveautés',
+  updateNoNotes: 'Aucune note de version.',
+  updateDownload: 'Télécharger',
+  updateDownloadTooltip: 'Ouvrir la page de la version dans le navigateur',
+  updateLater: 'Plus tard',
+  updateLaterTooltip: 'Masquer jusqu’au prochain démarrage',
+  updateSkip: 'Ignorer cette version',
+  updateSkipTooltip: 'Ne plus afficher cette version ; une version plus récente sera signalée',
+  updatesSection: 'Mises à jour',
+  checkForUpdates: 'Rechercher les mises à jour',
+  checkForUpdatesHint: 'Une fois par jour, demande à update.anvecon.com (ou à GitHub en cas d’échec) si une nouvelle version est parue. Aucune donnée personnelle n’est envoyée.',
+  updatesStoreNote: 'Le Microsoft Store met l’application à jour ; elle ne vérifie rien elle-même.',
+  updateCheckNow: 'Vérifier maintenant',
+  updateChecking: 'Vérification…',
+  updateUpToDate: 'Vous utilisez la dernière version',
+  updateVersionAvailable: 'La version {version} est disponible',
+  updateCheckFailed: 'Vérification impossible',
+  whatsNewTitle: 'Nouveautés',
+  whatsNewIntro: 'Anvecon PDF a été mis à jour en version {version}.',
+  whatsNewEmpty: 'Aucune note pour cette version.',
+  aboutWhatsNew: 'Nouveautés'
 } satisfies Messages
 
 export default fr

@@ -2,6 +2,7 @@ import { contextBridge, ipcRenderer, webUtils, type IpcRendererEvent } from 'ele
 import { PRINT_IPC } from '../shared/print'
 import { SCAN_IPC, type ScanProgress } from '../shared/scan'
 import { EDIT_IPC } from '../shared/stamps'
+import { UPDATE_IPC, type UpdateInfo } from '../shared/updates'
 import { IPC, type AnveconApi, type OpenedFile, type OpenFileError } from '../shared/api'
 
 const api: AnveconApi = {
@@ -65,6 +66,15 @@ const api: AnveconApi = {
   deleteStamp: (id) => ipcRenderer.invoke(EDIT_IPC.deleteStamp, id),
   openImageDialog: (title) => ipcRenderer.invoke(EDIT_IPC.openImageDialog, title),
   readClipboardImage: () => ipcRenderer.invoke(EDIT_IPC.readClipboardImage),
+  getUpdateStatus: () => ipcRenderer.invoke(UPDATE_IPC.getStatus),
+  checkForUpdatesNow: () => ipcRenderer.invoke(UPDATE_IPC.checkNow),
+  onUpdateAvailable: (callback) => {
+    const listener = (_event: IpcRendererEvent, update: UpdateInfo): void => callback(update)
+    ipcRenderer.on(UPDATE_IPC.available, listener)
+    return () => {
+      ipcRenderer.removeListener(UPDATE_IPC.available, listener)
+    }
+  },
   onScanProgress: (callback) => {
     const listener = (_event: IpcRendererEvent, progress: ScanProgress): void => callback(progress)
     ipcRenderer.on(SCAN_IPC.progress, listener)

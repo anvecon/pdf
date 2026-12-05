@@ -513,7 +513,32 @@ const ja = {
   unsavedManyMessage: { other: '{count} 件のドキュメントに未保存の変更があります:' },
   saveAll: 'すべて保存',
   scrollTabsLeft: 'タブを左にスクロール',
-  scrollTabsRight: 'タブを右にスクロール'
+  scrollTabsRight: 'タブを右にスクロール',
+
+  // Update notification and "What's new"
+  updateAvailable: 'Anvecon PDF {version} が利用可能です',
+  updateBannerLabel: '更新のお知らせ',
+  updateWhatsNew: '新機能',
+  updateNoNotes: 'リリースノートはありません。',
+  updateDownload: 'ダウンロード',
+  updateDownloadTooltip: 'リリースページをブラウザーで開く',
+  updateLater: '後で',
+  updateLaterTooltip: '次回の起動まで非表示',
+  updateSkip: 'このバージョンをスキップ',
+  updateSkipTooltip: 'このバージョンは今後表示しません。より新しいバージョンは表示されます',
+  updatesSection: '更新',
+  checkForUpdates: '更新を確認する',
+  checkForUpdatesHint: '1 日 1 回、新しいバージョンがあるか update.anvecon.com（失敗時は GitHub）に問い合わせます。個人データは送信されません。',
+  updatesStoreNote: 'アプリは Microsoft Store が更新します。アプリ自身は確認しません。',
+  updateCheckNow: '今すぐ確認',
+  updateChecking: '確認中…',
+  updateUpToDate: '最新バージョンです',
+  updateVersionAvailable: 'バージョン {version} が利用可能です',
+  updateCheckFailed: '確認できませんでした',
+  whatsNewTitle: '新機能',
+  whatsNewIntro: 'Anvecon PDF は {version} に更新されました。',
+  whatsNewEmpty: 'このバージョンの説明はありません。',
+  aboutWhatsNew: '新機能'
 } satisfies Messages
 
 export default ja

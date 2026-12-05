@@ -41,10 +41,12 @@ const LICENSE_PARAGRAPHS: readonly string[] = licenseText
 
 interface Props {
   onClose(): void
+  /** Reopens "What's new" (the CHANGELOG entry of this version). */
+  onWhatsNew(): void
 }
 
 /** Modal About dialog (native <dialog>, like SettingsDialog). */
-export function AboutDialog({ onClose }: Props) {
+export function AboutDialog({ onClose, onWhatsNew }: Props) {
   const { t } = useI18n()
   const dialogRef = useRef<HTMLDialogElement>(null)
   const titleId = useId()
@@ -91,7 +93,15 @@ export function AboutDialog({ onClose }: Props) {
           <img src={appIcon} width={56} height={56} alt="" />
           <div>
             <div className="about-name">Anvecon PDF</div>
-            {version && <div className="about-muted">{t('aboutVersion', { version })}</div>}
+            {version && (
+              <div className="about-muted">
+                {t('aboutVersion', { version })}
+                {' · '}
+                <button className="about-link" onClick={onWhatsNew}>
+                  {t('aboutWhatsNew')}
+                </button>
+              </div>
+            )}
             <div className="about-muted">Copyright © 2026 Anvecon</div>
           </div>
         </div>

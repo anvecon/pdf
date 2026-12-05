@@ -19,6 +19,9 @@ import { ThumbnailPanel } from './viewer/ThumbnailPanel'
 import { FindBar } from './viewer/FindBar'
 import { SettingsDialog } from './components/SettingsDialog'
 import { AboutDialog } from './components/AboutDialog'
+import { UpdateBanner } from './components/UpdateBanner'
+import { WhatsNewDialog } from './components/WhatsNewDialog'
+import { shouldOfferUpdate, type UpdateInfo } from '../../shared/updates'
 import { PrintDialog } from './print/PrintDialog'
 import { ScanDialog, type ScanResultNote } from './scan/ScanDialog'
 import { insertIndex, scanFileName } from './scan/options'
@@ -138,6 +141,13 @@ export default function App() {
   const [aboutOpen, setAboutOpen] = useState(false)
   const [printOpen, setPrintOpen] = useState(false)
   const [scanOpen, setScanOpen] = useState(false)
+  // Update notification (installer build) and "What's new" after an update.
+  const [appVersion, setAppVersion] = useState('')
+  const [updatesSupported, setUpdatesSupported] = useState(true)
+  const [update, setUpdate] = useState<UpdateInfo | null>(null)
+  /** "Later": hidden until the next start or the next daily check finds a release. */
+  const [updateLater, setUpdateLater] = useState(false)
+  const [whatsNew, setWhatsNew] = useState<{ from: string | null; to: string } | null>(null)
   /** The open "unsaved changes" question (documents and how to answer); null when none is shown. */
   const [unsavedPrompt, setUnsavedPrompt] = useState<{ names: string[]; answer(choice: UnsavedChoice): void } | null>(null)
   /** Right click on a tab. */
@@ -1530,6 +1540,37 @@ export default function App() {
   }
   const currentMatch = findOpen && findMatches.length > 0 ? findMatches[findIndex] : null
 
+  useEffect(() => {
+    let alive = true
+    void Promise.all([window.api.getAppVersion(), window.api.getUpdateStatus()])
+      .then(([version, status]) => {
+        if (!alive) return
+        setAppVersion(version)
+        setUpdatesSupported(status.supported)
+        if (status.available) setUpdate(status.available)
+        if (status.whatsNew) setWhatsNew(status.whatsNew)
+      })
+      .catch((err: unknown) => console.debug('update status unavailable', err))
+    const off = window.api.onUpdateAvailable((info) => {
+      setUpdate(info)
+      setUpdateLater(false)
+    })
+    return () => {
+      alive = false
+      off()
+    }
+  }, [])
+  // Never while printing or scanning: the banner waits until those dialogs are closed.
+  const showUpdate =
+    !!update &&
+    !!appVersion &&
+    updatesSupported &&
+    settings.checkForUpdates &&
+    !updateLater &&
+    !printOpen &&
+    !scanOpen &&
+    shouldOfferUpdate(update.version, appVersion, settings.skippedVersion)
+
   // ---- Render ---------------------------------------------------------------------------
   return (
     <div className="app">
@@ -1573,6 +1614,14 @@ export default function App() {
         onFind={openFind}
         onSettings={() => setSettingsOpen(true)}
       />
+
+      {showUpdate && update && (
+        <UpdateBanner
+          update={update}
+          onLater={() => setUpdateLater(true)}
+          onSkip={() => settingsStore.update({ skippedVersion: update.version })}
+        />
+      )}
 
       {tabsState.tabs.length > 0 && (
         <TabBar
@@ -1735,13 +1784,23 @@ export default function App() {
       {settingsOpen && (
         <SettingsDialog
           onClose={() => setSettingsOpen(false)}
+          updatesSupported={updatesSupported}
           onAbout={() => {
             setSettingsOpen(false)
             setAboutOpen(true)
           }}
         />
       )}
-      {aboutOpen && <AboutDialog onClose={() => setAboutOpen(false)} />}
+      {aboutOpen && (
+        <AboutDialog
+          onClose={() => setAboutOpen(false)}
+          onWhatsNew={() => {
+            setAboutOpen(false)
+            if (appVersion) setWhatsNew({ from: null, to: appVersion })
+          }}
+        />
+      )}
+      {whatsNew && <WhatsNewDialog from={whatsNew.from} to={whatsNew.to} onClose={() => setWhatsNew(null)} />}
       {printOpen && doc && docState.bytes && (
         <PrintDialog
           bytes={docState.bytes}

@@ -513,7 +513,32 @@ const kk = {
   unsavedManyMessage: { other: '{count} құжатта сақталмаған өзгерістер бар:' },
   saveAll: 'Барлығын сақтау',
   scrollTabsLeft: 'Қойындыларды солға жылжыту',
-  scrollTabsRight: 'Қойындыларды оңға жылжыту'
+  scrollTabsRight: 'Қойындыларды оңға жылжыту',
+
+  // Update notification and "What's new"
+  updateAvailable: 'Anvecon PDF {version} қолжетімді',
+  updateBannerLabel: 'Жаңарту туралы хабарлама',
+  updateWhatsNew: 'Не жаңа',
+  updateNoNotes: 'Шығарылым сипаттамасы жоқ.',
+  updateDownload: 'Жүктеп алу',
+  updateDownloadTooltip: 'Шығарылым бетін браузерде ашу',
+  updateLater: 'Кейінірек',
+  updateLaterTooltip: 'Келесі іске қосуға дейін жасыру',
+  updateSkip: 'Бұл нұсқаны өткізіп жіберу',
+  updateSkipTooltip: 'Бұл нұсқаны енді көрсетпеу; жаңасы шыққанда көрсетіледі',
+  updatesSection: 'Жаңартулар',
+  checkForUpdates: 'Жаңартуларды тексеру',
+  checkForUpdatesHint: 'Күніне бір рет update.anvecon.com-нан (болмаса GitHub-тан) жаңа нұсқа шыққанын сұрайды. Жеке деректер жіберілмейді.',
+  updatesStoreNote: 'Қолданбаны Microsoft Store жаңартады; қолданба өзі тексермейді.',
+  updateCheckNow: 'Қазір тексеру',
+  updateChecking: 'Тексерілуде…',
+  updateUpToDate: 'Сізде соңғы нұсқа',
+  updateVersionAvailable: '{version} нұсқасы қолжетімді',
+  updateCheckFailed: 'Тексеру мүмкін болмады',
+  whatsNewTitle: 'Не жаңа',
+  whatsNewIntro: 'Anvecon PDF {version} нұсқасына жаңартылды.',
+  whatsNewEmpty: 'Бұл нұсқа үшін жазба жоқ.',
+  aboutWhatsNew: 'Не жаңа'
 } satisfies Messages
 
 export default kk

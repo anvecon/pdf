@@ -513,7 +513,32 @@ const az = {
   unsavedManyMessage: { other: '{count} sənəddə yadda saxlanılmamış dəyişikliklər var:' },
   saveAll: 'Hamısını yadda saxla',
   scrollTabsLeft: 'Tabları sola sürüşdür',
-  scrollTabsRight: 'Tabları sağa sürüşdür'
+  scrollTabsRight: 'Tabları sağa sürüşdür',
+
+  // Update notification and "What's new"
+  updateAvailable: 'Anvecon PDF {version} mövcuddur',
+  updateBannerLabel: 'Yeniləmə bildirişi',
+  updateWhatsNew: 'Yeniliklər',
+  updateNoNotes: 'Buraxılış qeydi yoxdur.',
+  updateDownload: 'Yüklə',
+  updateDownloadTooltip: 'Buraxılış səhifəsini brauzerdə aç',
+  updateLater: 'Sonra',
+  updateLaterTooltip: 'Növbəti açılışa qədər gizlət',
+  updateSkip: 'Bu versiyanı ötür',
+  updateSkipTooltip: 'Bu versiyanı bir daha göstərmə; daha yenisi çıxanda göstəriləcək',
+  updatesSection: 'Yeniləmələr',
+  checkForUpdates: 'Yeniləmələri yoxla',
+  checkForUpdatesHint: 'Gündə bir dəfə update.anvecon.com-dan (alınmasa GitHub-dan) yeni versiyanın çıxıb-çıxmadığını soruşur. Şəxsi məlumat göndərilmir.',
+  updatesStoreNote: 'Tətbiqi Microsoft Store yeniləyir; tətbiq özü yoxlamır.',
+  updateCheckNow: 'İndi yoxla',
+  updateChecking: 'Yoxlanılır…',
+  updateUpToDate: 'Ən son versiyadan istifadə edirsiniz',
+  updateVersionAvailable: '{version} versiyası mövcuddur',
+  updateCheckFailed: 'Yoxlamaq mümkün olmadı',
+  whatsNewTitle: 'Yeniliklər',
+  whatsNewIntro: 'Anvecon PDF {version} versiyasına yeniləndi.',
+  whatsNewEmpty: 'Bu versiya üçün qeyd yoxdur.',
+  aboutWhatsNew: 'Yeniliklər'
 } satisfies Messages
 
 export default az

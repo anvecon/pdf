@@ -3,22 +3,43 @@ import { LANGUAGES, SYSTEM_LANGUAGE, setLanguage, useI18n } from '../i18n'
 import { Icon } from './Icons'
 import { settingsStore, useSettings } from '../state/settingsStore'
 import { VIEWER_TOOLS, type ViewerTool } from '../../../shared/settings'
+import type { UpdateCheckResult } from '../../../shared/updates'
 
 interface Props {
   onClose(): void
   /** Opens the About dialog (the link next to the version line). */
   onAbout(): void
+  /** False in the Microsoft Store build: the Store updates the app, so the update options are off. */
+  updatesSupported: boolean
 }
 
 /** Modal settings dialog (native <dialog>: focus trap and Esc come for free). */
-export function SettingsDialog({ onClose, onAbout }: Props) {
+export function SettingsDialog({ onClose, onAbout, updatesSupported }: Props) {
   const { t, setting, systemLocale } = useI18n()
   const dialogRef = useRef<HTMLDialogElement>(null)
   const titleId = useId()
   const languageId = useId()
   const toolId = useId()
   const settings = useSettings()
+  const updatesId = useId()
+  const updatesHintId = useId()
   const [version, setVersion] = useState('')
+  const [check, setCheck] = useState<'checking' | UpdateCheckResult | null>(null)
+
+  const checkNow = (): void => {
+    setCheck('checking')
+    window.api.checkForUpdatesNow().then(setCheck, () => setCheck({ status: 'error' }))
+  }
+  const checkText =
+    check === null
+      ? ''
+      : check === 'checking'
+        ? t('updateChecking')
+        : check.status === 'available'
+          ? t('updateVersionAvailable', { version: check.update.version })
+          : check.status === 'upToDate'
+            ? t('updateUpToDate')
+            : t('updateCheckFailed')
 
   useEffect(() => {
     void window.api.getAppVersion().then(setVersion)
@@ -78,6 +99,44 @@ export function SettingsDialog({ onClose, onAbout }: Props) {
             </select>
           </div>
         </div>
+
+        <section className="settings-updates" aria-labelledby={updatesId}>
+          <h3 id={updatesId}>{t('updatesSection')}</h3>
+          {updatesSupported ? (
+            <>
+              <label className="settings-check">
+                <input
+                  type="checkbox"
+                  checked={settings.checkForUpdates}
+                  aria-describedby={updatesHintId}
+                  onChange={(e) => settingsStore.update({ checkForUpdates: e.target.checked })}
+                />
+                {t('checkForUpdates')}
+              </label>
+              <p id={updatesHintId} className="settings-hint">
+                {t('checkForUpdatesHint')}
+              </p>
+              <div className="settings-check-now">
+                <button className="btn" disabled={check === 'checking'} onClick={checkNow}>
+                  {t('updateCheckNow')}
+                </button>
+                <span className={`settings-check-result${check !== null && check !== 'checking' && check.status === 'error' ? ' error' : ''}`} role="status">
+                  {checkText}
+                </span>
+              </div>
+            </>
+          ) : (
+            <>
+              <label className="settings-check disabled">
+                <input type="checkbox" checked={false} disabled aria-describedby={updatesHintId} />
+                {t('checkForUpdates')}
+              </label>
+              <p id={updatesHintId} className="settings-hint">
+                {t('updatesStoreNote')}
+              </p>
+            </>
+          )}
+        </section>
 
         <div className="settings-footer">
           {version && <p className="settings-version">Anvecon PDF {version}</p>}

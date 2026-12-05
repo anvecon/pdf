@@ -118,8 +118,12 @@ Regenerate with `npm run store:assets` (Edge headless, no dependencies) after a 
   removes them. Both can be installed side by side.
 - **No installer.** No `installer.nsh`, license page, options page, upgrade notice or Default apps
   prompt; the Store installs, updates and uninstalls. The app UI has nothing NSIS-only to hide.
-- **No self-update.** The Store build must never update itself (see the comment on
-  `isStorePackage` in `src/main/index.ts`).
+- **No self-update, no update check.** The Store build must never update itself (see the comment
+  on `isStorePackage` in `src/main/index.ts`). The installer build's daily update check
+  (`src/main/updates.ts`: update.anvecon.com, falling back to GitHub's public API) never runs in
+  the Store build; Settings shows "Check for updates" disabled with the note that the Microsoft
+  Store updates the app. "What's new" after an update (from the bundled CHANGELOG, no network)
+  shows in both builds.
 - **Same behavior** for the single-instance lock, "Open with" (the path arrives on the command
   line), file dialogs, "Show in folder" and external links. The AppUserModelID comes from the
   package instead of `com.anvecon.pdf`.
@@ -191,7 +195,8 @@ package itself.
      > with"). Printing works with any installed printer, including Microsoft Print to PDF.
      > Scanning requires an eSCL (AirScan) network scanner on the same local network; without one
      > the scan dialog finds no scanner, which is expected. The app has no
-     > in-app purchases, ads or telemetry. runFullTrust: this is an Electron desktop app packaged
+     > in-app purchases, ads or telemetry, and this Store version makes no update check of its own
+     > (the Store updates it). runFullTrust: this is an Electron desktop app packaged
      > as MSIX; it needs full trust to run its Win32 executable.
 5. **Submit** for certification (usually 1 to 3 business days). Later updates: raise the version
    in package.json (the Store needs a higher package version), `npm run dist:store`, new

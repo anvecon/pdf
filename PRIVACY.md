@@ -7,11 +7,14 @@ GitHub and the Microsoft Store version.
 
 Anvecon PDF does not collect, store on any server, sell or share any personal data. There is no
 telemetry, no analytics, no crash reporting, no advertising, no account and no sign-in. Your
-documents never leave your computer unless you print them or save them somewhere yourself.
+documents never leave your computer unless you print them or save them somewhere yourself. The
+installer version checks once a day whether a new version is out (see "Update check"); you can
+turn that off.
 
 ## Network use
 
-The app itself connects to the network only for actions you start:
+Apart from the daily update check of the installer version (below), the app connects to the
+network only for actions you start:
 
 - **Printing.** When you open the print dialog, the app asks Windows for the list of printers and
   their settings (paper size, two-sided and color support). When you print, the job goes to the
@@ -22,8 +25,26 @@ The app itself connects to the network only for actions you start:
   to the scanner you chose, or the address you typed, over HTTP or HTTPS to receive the scanned
   pages. No scanned image is sent anywhere else.
 
-There is no update check and no other background connection. The links in the About dialog
-(website, GitHub, this policy, e-mail) open in your browser or mail app only when you click them.
+There is no other background connection. The links in the About dialog (website, GitHub, this
+policy, e-mail) and the Download button of the update notice open in your browser or mail app
+only when you click them.
+
+## Update check
+
+- **Installer version (from GitHub), 0.6.0 and later:** once a day the app asks
+  `https://update.anvecon.com/pdf/latest` whether a new version is out. That address is operated
+  by Anvecon on Cloudflare; it returns the latest release and stores no IP addresses or personal
+  data. Cloudflare processes your IP address to deliver the request, like for any website
+  ([Cloudflare privacy policy](https://www.cloudflare.com/privacypolicy/)). Only if that address
+  does not answer, the app asks GitHub's public API instead
+  (`https://api.github.com/repos/anvecon/pdf/releases/latest`); GitHub sees your IP address like
+  for any web request ([GitHub privacy statement](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement)).
+  The request contains no personal data: no identifier, no cookie, no document or setting, only
+  the app's name and version in the `User-Agent` header. Nothing is downloaded or installed by
+  the app; if a new version exists, a notice offers to open the release page in your browser.
+  Turn it off in **Settings > Updates > Check for updates**; **Check now** checks once when you
+  click it.
+- **Microsoft Store version:** never checks. The Microsoft Store updates it.
 
 ## Data stored on your computer
 
@@ -32,7 +53,7 @@ folder:
 
 | What | Where (in the app's data folder) |
 |---|---|
-| Settings: language, page layout, default tool, last print settings (including the printer name), last scanner address and name, scan options and **scan profiles**, last folders used in the file dialogs | `settings.json` |
+| Settings: language, page layout, default tool, last print settings (including the printer name), last scanner address and name, scan options and **scan profiles**, last folders used in the file dialogs; update check on or off, time and result of the last check, a version you chose to skip, and the last version you used (for "What's new") | `settings.json` |
 | Your **signatures and stamps** library (the images you added and their names) | `stamps/` |
 | The list of folders you chose as scan destinations | `scan-folders.json` |
 | Usual cache folders of the app's runtime (Electron/Chromium) | other folders next to these |
@@ -72,8 +93,18 @@ Anvecon PDF hiçbir kişisel veri toplamaz, hiçbir sunucuya göndermez, satmaz 
 Telemetri, analiz, reklam, hesap ve oturum açma yoktur. Uygulama ağı yalnızca sizin
 başlattığınız işler için kullanır: **yazdırma** (Windows yazdırma sistemi üzerinden seçtiğiniz
 yazıcıya) ve **tarama** (yerel ağdaki tarayıcıları mDNS ile bulma ve seçtiğiniz tarayıcıdan
-HTTP/HTTPS ile sayfaları alma). Güncelleme denetimi yoktur. Hakkında penceresindeki bağlantılar
-yalnızca tıkladığınızda tarayıcıda açılır.
+HTTP/HTTPS ile sayfaları alma). Hakkında penceresindeki bağlantılar yalnızca tıkladığınızda
+tarayıcıda açılır.
+
+**Güncelleme denetimi:** Kurulum sürümü (GitHub'dan, 0.6.0 ve sonrası) günde bir kez
+`https://update.anvecon.com/pdf/latest` adresine yeni sürüm olup olmadığını sorar. Bu adresi
+Anvecon, Cloudflare üzerinde işletir; IP adresi veya kişisel veri saklamaz. Cloudflare isteği
+iletmek için IP adresinizi işler ([Cloudflare gizlilik politikası](https://www.cloudflare.com/privacypolicy/)).
+Bu adres yanıt vermezse uygulama GitHub'ın herkese açık API'sine sorar; GitHub, her web isteğinde
+olduğu gibi IP adresinizi görür ([GitHub gizlilik bildirimi](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement)).
+İstekte kişisel veri yoktur (yalnızca uygulama adı ve sürümü). Uygulama hiçbir şey indirmez veya
+kurmaz. **Ayarlar > Güncellemeler > Güncellemeleri denetle** ile kapatılabilir. Microsoft Store
+sürümü denetlemez; onu Store günceller.
 
 Ayarlar (`settings.json`: dil, sayfa düzeni, yazdırma ve tarama seçenekleri, tarama profilleri,
 son klasörler), imza ve kaşe kitaplığı (`stamps/`) ve tarama klasörleri listesi
@@ -88,8 +119,18 @@ Anvecon PDF не собирает персональные данные, не о
 передаёт третьим лицам. Нет телеметрии, аналитики, рекламы, учётной записи и входа в систему.
 Приложение использует сеть только для действий, которые запускаете вы: **печать** (через систему
 печати Windows на выбранный принтер) и **сканирование** (поиск сканеров в локальной сети через
-mDNS и получение страниц с выбранного сканера по HTTP/HTTPS). Проверки обновлений нет. Ссылки в
-окне «О программе» открываются в браузере только по щелчку.
+mDNS и получение страниц с выбранного сканера по HTTP/HTTPS). Ссылки в окне «О программе»
+открываются в браузере только по щелчку.
+
+**Проверка обновлений:** версия с установщиком (с GitHub, 0.6.0 и новее) раз в день спрашивает
+`https://update.anvecon.com/pdf/latest`, вышла ли новая версия. Этот адрес обслуживает Anvecon на
+Cloudflare; он не хранит IP-адреса и персональные данные. Cloudflare обрабатывает ваш IP-адрес,
+чтобы доставить запрос ([политика конфиденциальности Cloudflare](https://www.cloudflare.com/privacypolicy/)).
+Если адрес не отвечает, приложение обращается к открытому API GitHub; GitHub, как при любом
+веб-запросе, видит ваш IP-адрес ([заявление о конфиденциальности GitHub](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement)).
+Запрос не содержит персональных данных (только название и версия приложения). Приложение ничего
+не скачивает и не устанавливает. Отключается в **Настройки > Обновления > Проверять обновления**.
+Версия из Microsoft Store обновления не проверяет: её обновляет Store.
 
 Настройки (`settings.json`: язык, макет страниц, параметры печати и сканирования, профили
 сканирования, последние папки), библиотека подписей и печатей (`stamps/`) и список папок для
