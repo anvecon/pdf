@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 // The module itself, not the core index: the index also pulls in fontkit (~1 MB) for addText.
-import { insertPagesFrom, rotatePages } from '@core/pdf-edit/pages'
+import { deletePages, extractPages, insertBlankPage, insertPagesFrom, movePages, rotatePages } from '@core/pdf-edit/pages'
+import { cropPages, cropPagesByMargins } from '@core/pdf-edit/crop'
+import { addImage } from '@core/pdf-edit/image'
 import { getPageCount } from '@core/pdf-edit/info'
 import { useI18n, getI18n, errorText } from './i18n'
 import { documentStore, useDocumentState, fileNameOf, StaleEditError } from './state/documentStore'
@@ -22,11 +24,42 @@ import type { ScannedPageData, ScanTarget } from '../../shared/scan'
 import { usePdfDocument } from './viewer/usePdfDocument'
 import { findInDocument, type FindMatch } from './viewer/find'
 import { clampScale, nextZoom, type LayoutOptions, type PageLayoutMode } from './viewer/layout'
+import type { PDFDocumentProxy } from './viewer/pdfjs'
+import type { MenuItem } from './edit/MenuButton'
+import { ContextMenu } from './edit/ContextMenu'
+import { ConfirmDialog } from './edit/ConfirmDialog'
+import { InsertPagesDialog, type InsertChoice } from './edit/InsertPagesDialog'
+import { CropBar, CropLayer, type CropState } from './edit/CropTool'
+import { ClickLayer, PlaceBar, PlaceLayer, type PlaceState } from './edit/PlaceTool'
+import { StampPanel } from './edit/StampPanel'
+import { defaultImageWidth, fileBytes, isImageFile, isPdfFile, loadImage, releaseImage } from './edit/imageUtils'
+import { indicesAfterMove, insertionIndex, isNoopMove, stepMoveTarget } from './edit/pageMoves'
+import { placeImageRect, rectToMargins, type PageView, type Point } from './edit/geometry'
+import { DEFAULT_STAMP_WIDTH, type StampInfo } from '../../shared/stamps'
 
 const APP_NAME = 'ANVECON PDF'
 const UNSAVED_MARK = '•'
 
 type Toast = { kind: 'info' | 'error'; text: string } | null
+
+/** Page numbers (0-based in) as compact 1-based text: [0,1,2,4] → "1-3, 5". */
+function pagesLabel(indices: readonly number[]): string {
+  const sorted = [...new Set(indices)].sort((a, b) => a - b)
+  const parts: string[] = []
+  for (let i = 0; i < sorted.length; ) {
+    let j = i
+    while (j + 1 < sorted.length && sorted[j + 1] === sorted[j]! + 1) j++
+    parts.push(j > i ? `${sorted[i]! + 1}-${sorted[j]! + 1}` : String(sorted[i]! + 1))
+    i = j + 1
+  }
+  return parts.join(', ')
+}
+
+/** Reads a dropped file: through main when it has a path (large files), else from the File itself. */
+async function droppedFileBytes(file: File): Promise<Uint8Array> {
+  const path = window.api.getPathForFile(file)
+  return path && isPdfFile(file) ? window.api.readFile(path) : fileBytes(file)
+}
 
 /** Is the event target a text field (where Ctrl+Z, Esc etc. belong to the field)? */
 function isTextField(target: EventTarget | null): boolean {
@@ -57,6 +90,20 @@ export default function App() {
   const [scanOpen, setScanOpen] = useState(false)
   /** Resolves the open "unsaved changes" question; null when no question is shown. */
   const [unsavedPrompt, setUnsavedPrompt] = useState<{ answer(choice: UnsavedChoice): void } | null>(null)
+
+  // Editing tools and dialogs
+  const [crop, setCrop] = useState<CropState | null>(null)
+  const [place, setPlace] = useState<PlaceState | null>(null)
+  const [armed, setArmed] = useState<{ stamp: StampInfo; bytes: Uint8Array } | null>(null)
+  const [toolBusy, setToolBusy] = useState(false)
+  const [stampsOpen, setStampsOpen] = useState(false)
+  const [stampRefresh, setStampRefresh] = useState(0)
+  const [contextMenu, setContextMenu] = useState<{ x: number; y: number } | null>(null)
+  const [confirmDelete, setConfirmDelete] = useState<number[] | null>(null)
+  const [insertSource, setInsertSource] = useState<{ name: string; bytes: Uint8Array; pageCount: number } | null>(null)
+  /** Page to show once the edited document has been re-parsed (the doc it was requested on is replaced). */
+  const [pendingGoTo, setPendingGoTo] = useState<{ page: number; from: PDFDocumentProxy | null } | null>(null)
+  const [dragZone, setDragZone] = useState<'main' | 'thumbs'>('main')
 
   const [findOpen, setFindOpen] = useState(false)
   const [findFocus, setFindFocus] = useState(0)
@@ -228,6 +275,8 @@ export default function App() {
       if (!hasFiles(e)) return
       e.preventDefault()
       if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy'
+      const zone = (e.target as Element | null)?.closest?.('.thumb-panel') ? 'thumbs' : 'main'
+      setDragZone((z) => (z === zone ? z : zone))
     }
     const onLeave = (e: DragEvent): void => {
       if (!hasFiles(e)) return
@@ -238,14 +287,22 @@ export default function App() {
       e.preventDefault()
       depth = 0
       setDragOver(false)
-      const file = Array.from(e.dataTransfer?.files ?? []).find((f) => /\.pdf$/i.test(f.name) || f.type === 'application/pdf')
+      // Dropped on the thumbnails: the panel inserts the pages at the drop position.
+      if ((e.target as Element | null)?.closest?.('.thumb-panel')) return
+      const files = Array.from(e.dataTransfer?.files ?? [])
+      const file = files.find(isPdfFile)
+      const image = files.find(isImageFile)
+      if (!file && image && documentStore.getState().bytes) {
+        dropImageRef.current(image, e.clientX, e.clientY)
+        return
+      }
       if (!file) {
         if (e.dataTransfer?.files.length) showToast('error', t('errorDropNotPdf'))
         return
       }
       try {
         const path = window.api.getPathForFile(file)
-        const bytes = path ? await window.api.readFile(path) : new Uint8Array(await file.arrayBuffer())
+        const bytes = await droppedFileBytes(file)
         await openDocument(bytes, path || null, file.name)
       } catch (err) {
         showToast('error', t('errorDetail', { message: t('errorOpenNamed', { name: file.name }), detail: errorText(t, err) }))
@@ -314,6 +371,368 @@ export default function App() {
     },
     [doc, currentPage, showToast, t]
   )
+
+  // ---- Page operations -------------------------------------------------------------
+  const editError = useCallback(
+    (err: unknown) => {
+      if (err instanceof StaleEditError) return
+      console.error('Düzenleme uygulanamadı', err)
+      showToast('error', t('errorDetail', { message: t('errorEdit'), detail: errorText(t, err) }))
+    },
+    [showToast, t]
+  )
+
+  /**
+   * Applies one edit (one undo step). Afterwards selects `select` and shows
+   * page `goTo` (1-based) once the new document is on screen.
+   */
+  const runEdit = useCallback(
+    async (operation: (bytes: Uint8Array) => Promise<Uint8Array>, after: { select?: number[] | null; goTo?: number } = {}): Promise<boolean> => {
+      try {
+        await documentStore.edit(operation)
+      } catch (err) {
+        editError(err)
+        return false
+      }
+      if (after.select === null) selectionStore.clear()
+      else if (after.select) selectionStore.select(after.select)
+      if (after.goTo) setPendingGoTo({ page: after.goTo, from: doc })
+      return true
+    },
+    [doc, editError]
+  )
+
+  useEffect(() => {
+    if (!pendingGoTo || !doc || doc === pendingGoTo.from) return
+    viewerRef.current?.scrollToPage(Math.min(Math.max(1, pendingGoTo.page), doc.numPages))
+    setPendingGoTo(null)
+  }, [doc, pendingGoTo])
+
+  const currentTargets = useCallback(() => targetPages(selectionStore.getState(), currentPage - 1), [currentPage])
+
+  const doDelete = useCallback(
+    (indices: number[]) => {
+      const first = Math.min(...indices)
+      void runEdit((bytes) => deletePages(bytes, indices), { select: null, goTo: first + 1 }).then((ok) => {
+        if (ok) showToast('info', t('pagesDeleted', { count: indices.length }))
+      })
+    },
+    [runEdit, showToast, t]
+  )
+  /** Deletes the target pages; asks first when more than one page goes. */
+  const deleteTargets = useCallback(() => {
+    if (!doc) return
+    const indices = currentTargets()
+    if (indices.length >= doc.numPages) {
+      showToast('error', t('errorDeleteAll'))
+      return
+    }
+    if (indices.length > 1) setConfirmDelete(indices)
+    else doDelete(indices)
+  }, [doc, currentTargets, doDelete, showToast, t])
+
+  const insertBlank = useCallback(
+    (position: 'before' | 'after') => {
+      if (!doc) return
+      const at = insertionIndex(position, currentTargets())
+      void runEdit((bytes) => insertBlankPage(bytes, at), { select: [at], goTo: at + 1 })
+    },
+    [doc, currentTargets, runEdit]
+  )
+
+  const duplicateTargets = useCallback(() => {
+    if (!doc) return
+    const indices = currentTargets()
+    const at = Math.max(...indices) + 1
+    const inserted = indices.map((_, k) => at + k)
+    void runEdit((bytes) => insertPagesFrom(bytes, bytes, indices, at), { select: inserted, goTo: at + 1 })
+  }, [doc, currentTargets, runEdit])
+
+  /** Inserts pages of another PDF at `at` (0..pageCount). */
+  const insertPdf = useCallback(
+    async (sources: { bytes: Uint8Array; pages: number[] | 'all' }[], at: number): Promise<void> => {
+      let counts: number[]
+      try {
+        counts = await Promise.all(sources.map(async (s) => (s.pages === 'all' ? getPageCount(s.bytes) : s.pages.length)))
+      } catch (err) {
+        showToast('error', t('errorDetail', { message: t('errorOpen'), detail: t('errorInvalid') }))
+        console.error('Eklenecek PDF okunamadı', err)
+        return
+      }
+      const total = counts.reduce((a, b) => a + b, 0)
+      const ok = await runEdit(
+        async (bytes) => {
+          let out = bytes
+          let pos = at
+          for (const [k, s] of sources.entries()) {
+            out = await insertPagesFrom(out, s.bytes, s.pages, pos)
+            pos += counts[k]!
+          }
+          return out
+        },
+        { select: Array.from({ length: total }, (_, k) => at + k), goTo: at + 1 }
+      )
+      if (ok) showToast('info', t('pagesInserted', { count: total }))
+    },
+    [runEdit, showToast, t]
+  )
+
+  const insertFromFile = useCallback(async () => {
+    if (!doc) return
+    try {
+      const file = await window.api.openFileDialog(t('insertDialogTitle'))
+      if (!file) return
+      const pageCount = await getPageCount(file.bytes)
+      setInsertSource({ name: fileNameOf(file.path), bytes: file.bytes, pageCount })
+    } catch (err) {
+      showToast('error', t('errorDetail', { message: t('errorOpen'), detail: errorText(t, err) }))
+    }
+  }, [doc, showToast, t])
+
+  const onInsertChosen = useCallback(
+    (choice: InsertChoice) => {
+      const source = insertSource
+      setInsertSource(null)
+      if (!source) return
+      void insertPdf([{ bytes: source.bytes, pages: choice.pages }], insertionIndex(choice.position, currentTargets()))
+    },
+    [insertSource, insertPdf, currentTargets]
+  )
+
+  const onThumbDropFiles = useCallback(
+    async (files: File[], at: number) => {
+      const pdfs = files.filter(isPdfFile)
+      if (pdfs.length === 0) {
+        showToast('error', t('errorDropNotPdf'))
+        return
+      }
+      try {
+        const sources = await Promise.all(pdfs.map(async (f) => ({ bytes: await droppedFileBytes(f), pages: 'all' as const })))
+        await insertPdf(sources, at)
+      } catch (err) {
+        showToast('error', t('errorDetail', { message: t('errorOpen'), detail: errorText(t, err) }))
+      }
+    },
+    [insertPdf, showToast, t]
+  )
+
+  const extractTargets = useCallback(async () => {
+    const { bytes, name } = documentStore.getState()
+    if (!bytes) return
+    const indices = currentTargets().sort((a, b) => a - b)
+    try {
+      const out = await extractPages(bytes, indices)
+      const stem = (name || t('untitled')).replace(/\.pdf$/i, '')
+      const res = await window.api.saveAsDialog(t('extractFileName', { name: stem, pages: pagesLabel(indices) }) + '.pdf', out, t('extractDialogTitle'))
+      if (res.ok && res.path) showToast('info', t('pagesExtracted', { count: indices.length, name: fileNameOf(res.path) }))
+      else if (res.error) showToast('error', t('errorDetail', { message: t('errorSave'), detail: errorText(t, res.error) }))
+    } catch (err) {
+      editError(err)
+    }
+  }, [currentTargets, editError, showToast, t])
+
+  const movePagesTo = useCallback(
+    (pages: number[], to: number) => {
+      if (!doc || isNoopMove(doc.numPages, pages, to)) return
+      const after = indicesAfterMove(doc.numPages, pages, to)
+      void runEdit((bytes) => movePages(bytes, pages, to), { select: after, goTo: after[0]! + 1 })
+    },
+    [doc, runEdit]
+  )
+  const moveStep = useCallback(
+    (direction: -1 | 1) => {
+      if (!doc) return
+      const pages = currentTargets()
+      const to = stepMoveTarget(doc.numPages, pages, direction)
+      if (to !== null) movePagesTo(pages, to)
+    },
+    [doc, currentTargets, movePagesTo]
+  )
+
+  // ---- Crop tool ------------------------------------------------------------------------
+  const startCrop = useCallback(() => {
+    if (!doc) return
+    setPlace((p) => (releaseImage(p?.image), null))
+    setArmed(null)
+    setCrop({ page: currentPage - 1, rect: null, mode: 'rect', scope: selectionStore.getState().pages.length > 1 ? 'selection' : 'page' })
+  }, [doc, currentPage])
+
+  const applyCrop = useCallback(async () => {
+    if (!crop?.rect || !doc) return
+    const size = pageSizes[crop.page]
+    if (!size) return
+    const indices =
+      crop.scope === 'page' ? [crop.page] : crop.scope === 'all' ? Array.from({ length: doc.numPages }, (_, i) => i) : currentTargets()
+    const rect = crop.rect
+    const margins = rectToMargins(rect, size)
+    setToolBusy(true)
+    const ok = await runEdit((bytes) => (crop.mode === 'margins' ? cropPagesByMargins(bytes, indices, margins) : cropPages(bytes, indices, rect)))
+    setToolBusy(false)
+    if (ok) {
+      setCrop(null)
+      showToast('info', t('pagesCropped', { count: indices.length }))
+    }
+  }, [crop, doc, pageSizes, currentTargets, runEdit, showToast, t])
+
+  // ---- Image placement (paste, image files, stamps) ----------------------------------------
+  /** Shows the placement overlay for an image on page `page`, centred on `center` (default: page centre). */
+  const startPlace = useCallback(
+    (bytes: Uint8Array, page: number, options: { center?: Point; width?: number; opacity?: number; stampId?: string | null } = {}) => {
+      const size = pageSizes[page]
+      if (!size) return
+      let image
+      try {
+        image = loadImage(bytes)
+      } catch (err) {
+        showToast('error', t('errorDetail', { message: t('errorImage'), detail: errorText(t, err) }))
+        return
+      }
+      const center = options.center ?? { x: size.width / 2, y: size.height / 2 }
+      const width = options.width ?? defaultImageWidth(image.size, size)
+      setCrop(null)
+      setPlace((old) => {
+        releaseImage(old?.image)
+        return { page, rect: placeImageRect(image.size, center, width, size), image, opacity: options.opacity ?? 1, stampId: options.stampId ?? null }
+      })
+    },
+    [pageSizes, showToast, t]
+  )
+
+  const cancelPlace = useCallback(() => {
+    setPlace((p) => (releaseImage(p?.image), null))
+  }, [])
+
+  const commitPlace = useCallback(async () => {
+    const p = place
+    if (!p) return
+    setToolBusy(true)
+    const ok = await runEdit((bytes) => addImage(bytes, p.page, p.image.bytes, p.rect, p.opacity < 1 ? { opacity: p.opacity } : {}))
+    setToolBusy(false)
+    if (!ok) return
+    releaseImage(p.image)
+    setPlace(null)
+    if (p.stampId) {
+      window.api
+        .updateStamp(p.stampId, { width: p.rect.width, opacity: p.opacity })
+        .then(() => setStampRefresh((n) => n + 1))
+        .catch((err: unknown) => console.error('Kaşe ayarı saklanamadı', err))
+    }
+  }, [place, runEdit])
+
+  const pasteImage = useCallback(async () => {
+    if (!doc) return
+    try {
+      const bytes = await window.api.readClipboardImage()
+      if (!bytes) {
+        showToast('error', t('pasteNoImage'))
+        return
+      }
+      setArmed(null)
+      startPlace(bytes, currentPage - 1)
+    } catch (err) {
+      showToast('error', t('errorDetail', { message: t('errorImage'), detail: errorText(t, err) }))
+    }
+  }, [doc, currentPage, startPlace, showToast, t])
+
+  const imageFromFile = useCallback(async () => {
+    if (!doc) return
+    try {
+      const picked = await window.api.openImageDialog(t('imageDialogTitle'))
+      if (picked) {
+        setArmed(null)
+        startPlace(picked.bytes, currentPage - 1)
+      }
+    } catch (err) {
+      showToast('error', t('errorDetail', { message: t('errorImage'), detail: errorText(t, err) }))
+    }
+  }, [doc, currentPage, startPlace, showToast, t])
+
+  // Image files dropped on the main view go onto the page under the pointer.
+  const dropImageRef = useRef<(file: File, x: number, y: number) => void>(() => undefined)
+  dropImageRef.current = (file, x, y) => {
+    const hit = viewerRef.current?.pageAt(x, y)
+    fileBytes(file)
+      .then((bytes) => startPlace(bytes, hit ? hit.index : currentPage - 1, hit ? { center: hit.point } : {}))
+      .catch((err: unknown) => showToast('error', t('errorDetail', { message: t('errorImage'), detail: errorText(t, err) })))
+  }
+
+  const pickStamp = useCallback((stamp: StampInfo, bytes: Uint8Array) => {
+    setCrop(null)
+    setPlace((p) => (releaseImage(p?.image), null))
+    setArmed((a) => (a?.stamp.id === stamp.id ? null : { stamp, bytes }))
+  }, [])
+
+  const placeArmedAt = useCallback(
+    (page: number, at: Point) => {
+      if (!armed) return
+      const { stamp, bytes } = armed
+      setArmed(null)
+      startPlace(bytes, page, { center: at, width: stamp.width ?? DEFAULT_STAMP_WIDTH, opacity: stamp.opacity, stampId: stamp.id })
+    },
+    [armed, startPlace]
+  )
+
+  // Tools end when their page disappears (undo, delete) or another file is opened.
+  useEffect(() => {
+    const count = doc?.numPages ?? 0
+    setCrop((c) => (c && c.page >= count ? null : c))
+    setPlace((p) => (p && p.page >= count ? (releaseImage(p.image), null) : p))
+  }, [doc])
+  useEffect(() => {
+    setCrop(null)
+    setPlace((p) => (releaseImage(p?.image), null))
+    setArmed(null)
+  }, [docState.openId])
+
+  const renderOverlay = useMemo(() => {
+    if (crop) return (index: number, view: PageView) => <CropLayer index={index} view={view} crop={crop} onChange={setCrop} />
+    if (place) return (index: number, view: PageView) => <PlaceLayer index={index} view={view} place={place} onChange={setPlace} />
+    if (armed) return (index: number, view: PageView) => <ClickLayer index={index} view={view} onPick={placeArmedAt} />
+    return null
+  }, [crop, place, armed, placeArmedAt])
+
+  // ---- Menus ------------------------------------------------------------------------------
+  const pagesMenu = useMemo<MenuItem[]>(
+    () => [
+      { label: t('deletePages'), icon: Icon.trash, shortcut: t('shortcutDelete'), danger: true, onSelect: deleteTargets },
+      { kind: 'separator' },
+      { label: t('insertBlankBefore'), icon: Icon.pageBefore, onSelect: () => insertBlank('before') },
+      { label: t('insertBlankAfter'), icon: Icon.pageAfter, onSelect: () => insertBlank('after') },
+      { label: t('insertFromFile'), icon: Icon.fileInsert, onSelect: () => void insertFromFile() },
+      { label: t('duplicatePages'), icon: Icon.duplicate, onSelect: duplicateTargets },
+      { label: t('extractPages'), icon: Icon.extract, onSelect: () => void extractTargets() },
+      { kind: 'separator' },
+      { label: t('moveUp'), icon: Icon.moveUp, shortcut: t('shortcutMoveUp'), onSelect: () => moveStep(-1) },
+      { label: t('moveDown'), icon: Icon.moveDown, shortcut: t('shortcutMoveDown'), onSelect: () => moveStep(1) }
+    ],
+    [t, deleteTargets, insertBlank, insertFromFile, duplicateTargets, extractTargets, moveStep]
+  )
+  const insertMenu = useMemo<MenuItem[]>(
+    () => [
+      { label: t('imageFromFile'), icon: Icon.image, onSelect: () => void imageFromFile() },
+      { label: t('pasteImage'), icon: Icon.clipboard, shortcut: t('shortcutPaste'), onSelect: () => void pasteImage() },
+      { kind: 'separator' },
+      { label: t('stampsMenu'), icon: Icon.stamp, onSelect: () => setStampsOpen(true) }
+    ],
+    [t, imageFromFile, pasteImage]
+  )
+  const contextItems = useMemo<MenuItem[]>(
+    () => [
+      ...pagesMenu,
+      { kind: 'separator' },
+      { label: t('rotateLeft'), icon: Icon.rotateLeft, onSelect: () => rotateSelectedPages(-90) },
+      { label: t('rotateRight'), icon: Icon.rotateRight, onSelect: () => rotateSelectedPages(90) },
+      { label: t('cropTooltip'), icon: Icon.crop, onSelect: startCrop }
+    ],
+    [pagesMenu, t, rotateSelectedPages, startCrop]
+  )
+
+  /** Right click on a page or thumbnail: an unselected page becomes the selection first. */
+  const openContextMenu = useCallback((index: number, x: number, y: number) => {
+    if (!selectionStore.getState().pages.includes(index)) selectionStore.click(index)
+    setContextMenu({ x, y })
+  }, [])
+  const closeContextMenu = useCallback(() => setContextMenu(null), [])
 
   /**
    * Puts scanned pages into a new unsaved document or into the open one (one
@@ -386,14 +805,37 @@ export default function App() {
         } else if (k === 'p') {
           e.preventDefault()
           if (doc) setPrintOpen(true)
+        } else if (k === 'v' && !e.shiftKey && !e.altKey) {
+          if (isTextField(e.target) || !doc) return
+          e.preventDefault()
+          void pasteImage()
         }
         return
       }
       if (isTextField(e.target)) return
       if (!doc) return
+      if (e.altKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
+        e.preventDefault()
+        moveStep(e.key === 'ArrowUp' ? -1 : 1)
+        return
+      }
+      if (e.key === 'Enter' && (crop || place)) {
+        e.preventDefault()
+        if (toolBusy) return
+        if (place) void commitPlace()
+        else void applyCrop()
+        return
+      }
       if (e.key === 'Escape') {
-        if (findOpen) setFindOpen(false)
+        if (place) cancelPlace()
+        else if (crop) setCrop(null)
+        else if (armed) setArmed(null)
+        else if (findOpen) setFindOpen(false)
         else selectionStore.clear()
+      } else if (e.key === 'Delete') {
+        if (crop || place) return
+        e.preventDefault()
+        deleteTargets()
       } else if (e.key === 'Home') {
         e.preventDefault()
         goToPage(1)
@@ -404,7 +846,27 @@ export default function App() {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [doc, findOpen, goToPage, openFile, openFind, pageCount, save, saveAs, zoom])
+  }, [
+    doc,
+    findOpen,
+    goToPage,
+    openFile,
+    openFind,
+    pageCount,
+    save,
+    saveAs,
+    zoom,
+    pasteImage,
+    moveStep,
+    crop,
+    place,
+    armed,
+    toolBusy,
+    commitPlace,
+    applyCrop,
+    cancelPlace,
+    deleteTargets
+  ])
 
   // ---- Find ----------------------------------------------------------------------------
   useEffect(() => {
@@ -470,6 +932,10 @@ export default function App() {
         onCoverChange={setCoverPage}
         onRotateView={() => setRotation((r) => (r + 90) % 360)}
         onToggleThumbnails={() => setThumbsOpen((v) => !v)}
+        pagesMenu={pagesMenu}
+        insertMenu={insertMenu}
+        cropActive={!!crop}
+        onToggleCrop={() => (crop ? setCrop(null) : startCrop())}
         onFind={openFind}
         onSettings={() => setSettingsOpen(true)}
       />
@@ -485,11 +951,38 @@ export default function App() {
               selection={selection}
               onPageClick={onThumbClick}
               onSelectAll={selectAllPages}
+              onMovePages={movePagesTo}
+              onDropFiles={(files, at) => void onThumbDropFiles(files, at)}
+              onPageContextMenu={openContextMenu}
             />
           </aside>
         )}
 
         <main className="main">
+          {doc && crop && pageSizes[crop.page] && (
+            <CropBar
+              crop={crop}
+              pageSize={pageSizes[crop.page]!}
+              selectedCount={selection.pages.length}
+              onChange={setCrop}
+              onApply={() => void applyCrop()}
+              onCancel={() => setCrop(null)}
+              busy={toolBusy}
+            />
+          )}
+          {doc && place && <PlaceBar place={place} onChange={setPlace} onCommit={() => void commitPlace()} onCancel={cancelPlace} busy={toolBusy} />}
+          {doc && armed && !place && (
+            <div className="tool-bar" role="status">
+              <span className="tool-title">
+                <Icon.stamp />
+                {armed.stamp.name}
+              </span>
+              <span className="tool-hint">{t('stampClickHint')}</span>
+              <button className="btn" onClick={() => setArmed(null)} title={t('cancelEsc')}>
+                {t('cancel')}
+              </button>
+            </div>
+          )}
           {findOpen && doc && (
             <FindBar
               query={findQuery}
@@ -521,6 +1014,8 @@ export default function App() {
               selection={selection}
               currentPage={currentPage}
               onPageClick={selectionStore.click}
+              onPageContextMenu={openContextMenu}
+              renderOverlay={renderOverlay}
             />
           ) : (
             <div className="empty">
@@ -536,6 +1031,19 @@ export default function App() {
             </div>
           )}
         </main>
+        {stampsOpen && (
+          <StampPanel
+            api={window.api}
+            armedId={armed?.stamp.id ?? (place?.stampId || null)}
+            onPick={pickStamp}
+            onClose={() => {
+              setStampsOpen(false)
+              setArmed(null)
+            }}
+            onError={(text) => showToast('error', text)}
+            refreshToken={stampRefresh}
+          />
+        )}
       </div>
 
       {doc && (
@@ -553,7 +1061,7 @@ export default function App() {
         </footer>
       )}
 
-      {dragOver && (
+      {dragOver && dragZone === 'main' && (
         <div className="drop-overlay">
           <div className="drop-box">{t('dropHere')}</div>
         </div>
@@ -589,6 +1097,33 @@ export default function App() {
           onPrefsChange={(scan) => settingsStore.update({ scan })}
           onScanned={placeScannedPages}
           onClose={() => setScanOpen(false)}
+        />
+      )}
+      {contextMenu && doc && (
+        <ContextMenu x={contextMenu.x} y={contextMenu.y} items={contextItems} label={t('pagesMenu')} onClose={closeContextMenu} />
+      )}
+      {confirmDelete && (
+        <ConfirmDialog
+          title={t('deleteConfirmTitle')}
+          message={t('deleteConfirmMessage', { count: confirmDelete.length })}
+          confirmLabel={t('delete')}
+          danger
+          onCancel={() => setConfirmDelete(null)}
+          onConfirm={() => {
+            const indices = confirmDelete
+            setConfirmDelete(null)
+            doDelete(indices)
+          }}
+        />
+      )}
+      {insertSource && (
+        <InsertPagesDialog
+          fileName={insertSource.name}
+          sourcePageCount={insertSource.pageCount}
+          beforePage={Math.min(...currentTargets()) + 1}
+          afterPage={Math.max(...currentTargets()) + 1}
+          onInsert={onInsertChosen}
+          onCancel={() => setInsertSource(null)}
         />
       )}
       {unsavedPrompt && <UnsavedChangesDialog name={docState.name || t('untitled')} onChoose={unsavedPrompt.answer} />}

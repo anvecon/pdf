@@ -1,14 +1,17 @@
-import { forwardRef, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type MouseEvent, type PointerEvent } from 'react'
+import { forwardRef, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type MouseEvent, type PointerEvent, type ReactNode } from 'react'
 import type { PDFDocumentProxy, PageSize } from './pdfjs'
 import { PageView, type PageMark } from './PageView'
 import { computeLayout, fitScale, rowIndexAt, VIEW_PADDING, type LayoutOptions, type RowBox, type ViewLayout } from './layout'
 import type { FindMatch } from './find'
 import type { ClickModifiers, PageSelection } from '../state/selection'
+import { screenToVisual, type PageView as PageGeometryView, type Point } from '../edit/geometry'
 
 export interface PdfViewerHandle {
   scrollToPage(pageNumber: number): void
   /** The scroll container (for wheel-zoom etc.). */
   element(): HTMLDivElement | null
+  /** The page under a screen position and the position on it in visual page points. */
+  pageAt(clientX: number, clientY: number): { index: number; point: Point } | null
 }
 
 interface Props {
@@ -28,6 +31,10 @@ interface Props {
   currentPage: number
   /** Click on a page (0-based index) without dragging, with the selection modifiers held. */
   onPageClick(index: number, modifiers: ClickModifiers): void
+  /** Right click on a page (0-based index) at a screen position. */
+  onPageContextMenu?(index: number, clientX: number, clientY: number): void
+  /** Editing tool layer drawn over each rendered page (crop, image placement); pages are not selectable meanwhile. */
+  renderOverlay?: ((index: number, view: PageGeometryView) => ReactNode) | null
 }
 
 /** Pointer movement (px) above which a press counts as a drag (text selection), not a click. */
@@ -41,7 +48,23 @@ function rowOfPage(layout: ViewLayout, pageNumber: number): RowBox | undefined {
 
 /** Continuous scroll view (one or more pages per row) with lazy page rendering. */
 export const PdfViewer = forwardRef<PdfViewerHandle, Props>(function PdfViewer(
-  { doc, pageSizes, scale, rotation, layoutOptions, fitWidth, onFitScale, onCurrentPageChange, findQuery, findMatch, selection, currentPage, onPageClick },
+  {
+    doc,
+    pageSizes,
+    scale,
+    rotation,
+    layoutOptions,
+    fitWidth,
+    onFitScale,
+    onCurrentPageChange,
+    findQuery,
+    findMatch,
+    selection,
+    currentPage,
+    onPageClick,
+    onPageContextMenu,
+    renderOverlay
+  },
   ref
 ) {
   const scrollRef = useRef<HTMLDivElement>(null)
@@ -130,9 +153,31 @@ export const PdfViewer = forwardRef<PdfViewerHandle, Props>(function PdfViewer(
     return () => ro.disconnect()
   }, [fitWidth, pageSizes, rotation, layoutOptions, onFitScale])
 
+  /** Geometry of page `index` as shown now (visual size, box size, view rotation). */
+  const pageView = useCallback(
+    (index: number): PageGeometryView | null => {
+      const box = layoutRef.current.boxes[index]
+      const page = pageSizes[index]
+      return box && page ? { page, box: { width: box.width, height: box.height }, viewRotation: rotation } : null
+    },
+    [pageSizes, rotation]
+  )
+
   useImperativeHandle(
     ref,
     () => ({
+      pageAt(clientX: number, clientY: number) {
+        const el = document
+          .elementsFromPoint(clientX, clientY)
+          .map((e) => e.closest<HTMLElement>('.viewer-content [data-page]'))
+          .find((e) => !!e)
+        if (!el) return null
+        const index = Number(el.dataset.page) - 1
+        const view = pageView(index)
+        if (!view) return null
+        const r = el.getBoundingClientRect()
+        return { index, point: screenToVisual({ x: clientX - r.left, y: clientY - r.top }, view) }
+      },
       scrollToPage(pageNumber: number) {
         const el = scrollRef.current
         const row = rowOfPage(layoutRef.current, pageNumber)
@@ -142,7 +187,7 @@ export const PdfViewer = forwardRef<PdfViewerHandle, Props>(function PdfViewer(
       },
       element: () => scrollRef.current
     }),
-    [setCurrent]
+    [setCurrent, pageView]
   )
 
   // Page selection by clicking a page. Only a click without pointer movement and
@@ -155,6 +200,7 @@ export const PdfViewer = forwardRef<PdfViewerHandle, Props>(function PdfViewer(
   const onClick = (e: MouseEvent<HTMLDivElement>): void => {
     const press = pressRef.current
     pressRef.current = null
+    if (renderOverlay) return // a tool owns the pointer
     if (!press || Math.hypot(e.clientX - press.x, e.clientY - press.y) > CLICK_SLOP) return
     if (e.detail > 1) return // double/triple click selects words and lines
     const textSelection = window.getSelection()
@@ -162,6 +208,15 @@ export const PdfViewer = forwardRef<PdfViewerHandle, Props>(function PdfViewer(
     const page = (e.target as HTMLElement).closest<HTMLElement>('[data-page]')
     if (!page) return
     onPageClick(Number(page.dataset.page) - 1, { toggle: e.ctrlKey || e.metaKey, range: e.shiftKey })
+  }
+  const onContextMenu = (e: MouseEvent<HTMLDivElement>): void => {
+    if (!onPageContextMenu || renderOverlay) return
+    const page = (e.target as HTMLElement).closest<HTMLElement>('[data-page]')
+    if (!page) return
+    const textSelection = window.getSelection()
+    if (textSelection && !textSelection.isCollapsed) return // right click on selected text: no page menu
+    e.preventDefault()
+    onPageContextMenu(Number(page.dataset.page) - 1, e.clientX, e.clientY)
   }
 
   // Bring the row of the current find match into view; PageView scrolls to the exact hit.
@@ -179,10 +234,11 @@ export const PdfViewer = forwardRef<PdfViewerHandle, Props>(function PdfViewer(
   return (
     <div ref={scrollRef} className="viewer-scroll" tabIndex={-1}>
       <div
-        className="viewer-content"
+        className={renderOverlay ? 'viewer-content tool-active' : 'viewer-content'}
         style={{ height: layout.totalHeight, minWidth: layout.maxWidth + VIEW_PADDING * 2 }}
         onPointerDown={onPointerDown}
         onClick={onClick}
+        onContextMenu={onContextMenu}
       >
         {layout.boxes.map((box, i) => {
           if (i < range[0] - 2 || i > range[1] + 2) return null // keep the DOM small for long documents
@@ -204,6 +260,7 @@ export const PdfViewer = forwardRef<PdfViewerHandle, Props>(function PdfViewer(
                 findCurrent={findMatch && findMatch.page === pageNumber ? findMatch.indexInPage : -1}
                 mark={mark}
               />
+              {renderOverlay && renderOverlay(i, { page: pageSizes[i]!, box: { width: box.width, height: box.height }, viewRotation: rotation })}
             </div>
           )
         })}

@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useI18n } from '../i18n'
 import { Icon } from './Icons'
 import { ViewMenu } from './ViewMenu'
+import { MenuButton, type MenuItem } from '../edit/MenuButton'
 import type { PageLayoutMode } from '../viewer/layout'
 
 interface Props {
@@ -36,6 +37,12 @@ interface Props {
   /** Rotates the view of all pages (display only). */
   onRotateView(): void
   onToggleThumbnails(): void
+  /** Page operations (delete, insert, duplicate, extract, move). */
+  pagesMenu: readonly MenuItem[]
+  /** Images, paste, signatures and stamps. */
+  insertMenu: readonly MenuItem[]
+  cropActive: boolean
+  onToggleCrop(): void
   onFind(): void
   onSettings(): void
 }
@@ -144,6 +151,11 @@ export function Toolbar(p: Props) {
         </button>
         <button className="tb-btn" title={t('rotateRight')} aria-label={t('rotateRight')} onClick={() => p.onRotatePages(90)} disabled={d}>
           <Icon.rotateRight />
+        </button>
+        <MenuButton label={t('pagesMenu')} icon={Icon.pages} disabled={d} items={p.pagesMenu} />
+        <MenuButton label={t('insertMenu')} icon={Icon.insert} disabled={d} items={p.insertMenu} />
+        <button className="tb-btn" title={t('cropTooltip')} aria-label={t('cropTooltip')} onClick={p.onToggleCrop} disabled={d} aria-pressed={p.cropActive}>
+          <Icon.crop />
         </button>
       </div>
 

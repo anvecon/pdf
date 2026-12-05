@@ -716,3 +716,433 @@ button {
 [data-main-rotation='270'] {
   transform: rotate(270deg) translateX(-100%);
 }
+
+/* ---- Editing: menus ------------------------------------------------------------------- */
+.menu-icon {
+  display: inline-flex;
+  width: 18px;
+  justify-content: center;
+  color: var(--muted);
+}
+.menu-shortcut {
+  margin-inline-start: 16px;
+  font-size: 11px;
+  color: var(--muted);
+}
+.menu-item.danger .menu-icon,
+.menu-item.danger .menu-label {
+  color: var(--danger);
+}
+.menu.context-menu {
+  position: fixed;
+  transform: none;
+  z-index: 70;
+}
+
+/* ---- Editing: page overlays (crop, image placement, stamp picking) ---------------------- */
+.page-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  touch-action: none;
+}
+.crop-layer,
+.pick-layer {
+  cursor: crosshair;
+}
+.place-layer {
+  cursor: copy;
+}
+.viewer-content.tool-active .textLayer {
+  pointer-events: none;
+}
+.rect-editor {
+  position: absolute;
+  cursor: move;
+  outline: 1px solid var(--accent);
+}
+.rect-editor.crop-frame {
+  /* Dims everything outside the crop rectangle (clipped by the page overlay). */
+  box-shadow: 0 0 0 100000px rgb(16 24 40 / 0.45);
+  outline: 2px dashed #fff;
+  outline-offset: -1px;
+}
+.rect-editor.place-frame {
+  outline: 1px dashed var(--accent);
+}
+.place-image {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  pointer-events: none;
+  user-select: none;
+}
+.rect-handle {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  background: #fff;
+  border: 2px solid var(--accent);
+  border-radius: 3px;
+  z-index: 1;
+}
+.rect-handle.h-edge {
+  border-radius: 50%;
+}
+.rect-label {
+  position: absolute;
+  left: 4px;
+  top: 4px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgb(16 24 40 / 0.75);
+  color: #fff;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* ---- Editing: floating tool bar ------------------------------------------------------- */
+.tool-bar {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 6;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100% - 24px);
+  padding: 6px 8px 6px 12px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 6px 24px rgb(16 24 40 / 0.16);
+}
+.tool-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tool-hint,
+.tool-unit,
+.tool-field {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.tool-bar select,
+.margin-inputs input,
+.text-input,
+.range-input {
+  height: 28px;
+  padding: 0 6px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font: inherit;
+  color: var(--text);
+  background: var(--panel);
+}
+.tool-bar select:focus-visible,
+.margin-inputs input:focus-visible,
+.text-input:focus-visible,
+.range-input:focus-visible,
+.tool-bar input[type='range']:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.segmented {
+  display: inline-flex;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.segmented button {
+  height: 28px;
+  padding: 0 10px;
+  border: none;
+  background: var(--panel);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.segmented button + button {
+  border-inline-start: 1px solid var(--border);
+}
+.segmented button[aria-checked='true'] {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+.margin-inputs {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.margin-inputs label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--muted);
+}
+.margin-inputs input {
+  width: 62px;
+}
+.btn.danger {
+  border-color: var(--danger);
+  background: var(--danger);
+  color: #fff;
+}
+.btn.danger:hover {
+  background: #b91c1c;
+}
+.btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+/* ---- Editing: thumbnails drag & drop ---------------------------------------------------- */
+.thumb-panel {
+  position: relative;
+}
+.thumb-panel.dragging {
+  cursor: grabbing;
+}
+.thumb.dragged {
+  opacity: 0.4;
+}
+.thumb-drop-indicator {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  height: 4px;
+  margin-top: -2px;
+  border-radius: 2px;
+  background: var(--accent);
+  box-shadow: 0 0 0 2px rgb(37 99 235 / 0.2);
+  pointer-events: none;
+}
+.thumb-drop-indicator::before,
+.thumb-drop-indicator::after {
+  content: '';
+  position: absolute;
+  top: -3px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.thumb-drop-indicator::before {
+  left: -5px;
+}
+.thumb-drop-indicator::after {
+  right: -5px;
+}
+.thumb-drag-badge {
+  position: fixed;
+  z-index: 80;
+  padding: 3px 8px;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+/* ---- Editing: dialogs ----------------------------------------------------------------- */
+.edit-dialog .settings-content {
+  padding: 18px 20px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.edit-dialog .confirm-title {
+  margin: 0;
+}
+.dialog-file {
+  margin: 0;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dialog-fieldset {
+  margin: 0;
+  padding: 8px 10px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.dialog-fieldset legend {
+  padding: 0 4px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.radio-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.radio-row > span {
+  display: flex;
+  flex-direction: column;
+}
+.range-input {
+  flex: 1;
+  min-width: 0;
+}
+.range-input[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+.field-error {
+  margin: 0 0 0 26px;
+  color: var(--danger);
+  font-size: 12px;
+}
+.field-row {
+  color: var(--muted);
+  font-size: 12px;
+}
+.text-input {
+  width: 100%;
+}
+.checker {
+  background-color: #fff;
+  background-image:
+    linear-gradient(45deg, #e8eaef 25%, transparent 25%), linear-gradient(-45deg, #e8eaef 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #e8eaef 75%), linear-gradient(-45deg, transparent 75%, #e8eaef 75%);
+  background-size: 12px 12px;
+  background-position: 0 0, 0 6px, 6px -6px, -6px 0;
+}
+.stamp-preview {
+  height: 140px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.stamp-preview img {
+  max-width: 100%;
+  max-height: 100%;
+}
+
+/* ---- Editing: signatures and stamps panel ------------------------------------------------- */
+.stamp-panel {
+  width: 236px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--panel-2);
+  border-left: 1px solid var(--border);
+}
+.stamp-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 6px 4px 12px;
+}
+.stamp-header h2 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+.stamp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0 12px;
+}
+.stamp-actions .btn {
+  padding: 0 8px;
+}
+.stamp-hint {
+  margin: 8px 12px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.stamp-list {
+  list-style: none;
+  margin: 0;
+  padding: 0 12px 12px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.stamp-item {
+  border: 2px solid transparent;
+  border-radius: 8px;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.stamp-item.armed {
+  border-color: var(--accent);
+}
+.stamp-pick {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 84px;
+  padding: 6px;
+  border: none;
+  cursor: pointer;
+}
+.stamp-pick img {
+  max-width: 100%;
+  max-height: 100%;
+}
+.stamp-pick:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.stamp-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 4px 2px 8px;
+  border-top: 1px solid var(--border);
+}
+.stamp-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tb-btn.small {
+  height: 26px;
+  min-width: 26px;
+  padding: 0 4px;
+}
+
+/* Narrow windows: the right group only needs its own width (the centre group is no longer
+   centred) and the zoom percentage is hidden. Depends on the window width only, so it does
+   not interfere with the label collapse in useCompactLabels. */
+@media (max-width: 1060px) {
+  .toolbar {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+  .tb-zoom {
+    display: none;
+  }
+}

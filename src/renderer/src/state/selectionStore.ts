@@ -40,6 +40,12 @@ export const selectionStore = {
     set(selectAll(pageCount, selection.anchor))
   },
 
+  /** Selects exactly `pages` (e.g. pages just moved or inserted); the first becomes the anchor. */
+  select(pages: readonly number[]): void {
+    const sorted = [...new Set(pages)].sort((a, b) => a - b)
+    set(sorted.length > 0 ? { pages: sorted, anchor: sorted[0]! } : EMPTY_SELECTION)
+  },
+
   clear(): void {
     if (selection.pages.length > 0 || selection.anchor !== null) set(EMPTY_SELECTION)
   },
