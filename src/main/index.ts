@@ -1,7 +1,7 @@
 import { app, BrowserWindow, dialog, ipcMain, Menu, shell } from 'electron'
 import { readFile, stat, writeFile, rename } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
-import { basename, extname, join, resolve } from 'node:path'
+import { basename, extname, isAbsolute, join, resolve } from 'node:path'
 import { IPC, type OpenedFile, type OpenFileError, type SaveResult } from '../shared/api'
 import { loadSettings, updateSettings } from './settings'
 import { openDialogStart, rememberFileFolder, saveDialogStart } from './dialogStart'
@@ -62,6 +62,17 @@ async function openedFile(path: string): Promise<OpenedFile> {
   return { path, bytes: await readPdf(path) }
 }
 
+/**
+ * Reads a file that becomes an open document (dialog, drag & drop, Open with,
+ * second instance) and remembers its folder: the next Open dialog starts in
+ * the folder of the last document the user opened, however it was opened.
+ */
+async function openDocumentFile(path: string): Promise<OpenedFile> {
+  const file = await openedFile(path)
+  await rememberFileFolder(file.path)
+  return file
+}
+
 /** Writes via a temp file + rename so a failed write never truncates the original. */
 async function writePdf(path: string, bytes: Uint8Array): Promise<SaveResult> {
   try {
@@ -83,7 +94,7 @@ function sendOpenFile(path: string): void {
     pendingFile = path
     return
   }
-  openedFile(path)
+  openDocumentFile(path)
     .then((file) => mainWindow?.webContents.send(IPC.openFile, file))
     .catch((err) => {
       const info: OpenFileError = { name: basename(path), error: err instanceof Error ? err.message : String(err) }
@@ -178,7 +189,7 @@ function createWindow(): void {
 
 function registerIpc(): void {
   // Dialog titles come from the renderer, which owns the UI language.
-  // The start folder follows the current document (`docPath`), then the remembered folder (dialogStart.ts).
+  // The start folder is the remembered folder, then the current document's (`docPath`; dialogStart.ts).
   ipcMain.handle(IPC.openFileDialog, async (_e, title: unknown, docPath: unknown): Promise<OpenedFile | null> => {
     const result = await dialog.showOpenDialog(mainWindow!, {
       title: typeof title === 'string' ? title : undefined,
@@ -187,12 +198,14 @@ function registerIpc(): void {
       filters: [{ name: 'PDF', extensions: ['pdf'] }]
     })
     if (result.canceled || result.filePaths.length === 0) return null
-    const file = await openedFile(result.filePaths[0])
-    await rememberFileFolder(file.path)
-    return file
+    return openDocumentFile(result.filePaths[0])
   })
 
   ipcMain.handle(IPC.readFile, (_e, path: string) => readPdf(path))
+  ipcMain.handle(IPC.openPath, (_e, path: unknown) => {
+    if (typeof path !== 'string' || !isAbsolute(path)) throw new Error('ERR_NOT_FILE')
+    return openDocumentFile(resolve(path))
+  })
 
   ipcMain.handle(IPC.saveFile, async (_e, path: string, bytes: Uint8Array) => {
     const res = await writePdf(path, bytes)
@@ -222,7 +235,7 @@ function registerIpc(): void {
     pendingFile = null
     if (!path) return null
     // Errors propagate to the renderer, which shows them in the UI language.
-    return openedFile(path)
+    return openDocumentFile(path)
   })
 
   ipcMain.handle(IPC.getSystemLocales, (): string[] => {

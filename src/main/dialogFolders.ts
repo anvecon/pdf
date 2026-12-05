@@ -1,9 +1,9 @@
 /**
  * Start folders of the native file dialogs (pure logic, unit tested).
  *
- * Like Foxit and Acrobat: Open and Save As start in the folder of the current
- * document, then in the last folder the user opened from or saved to, then in
- * Documents. Image pickers use their own last folder, then Pictures, then
+ * The folder the user chose last wins: Open and Save As start in the last
+ * folder a document was opened from or saved to (dialog, drag & drop, Open
+ * with), then in the folder of the current document, then in Documents. Image pickers use their own last folder, then Pictures, then
  * Documents. A candidate is used only if it still exists: a deleted folder or
  * a disconnected network / Google Drive path is skipped. Nothing here throws.
  *
@@ -60,9 +60,12 @@ export interface DocumentFolderInput {
   documents?: unknown
 }
 
-/** Start folder of the Open dialog (and insert pages from PDF); undefined lets the OS choose. */
+/**
+ * Start folder of the Open dialog (and insert pages from PDF): last folder,
+ * current document's folder, Documents; undefined lets the OS choose.
+ */
 export async function openDialogFolder(input: DocumentFolderInput, exists: FolderExists): Promise<string | undefined> {
-  return (await firstExistingFolder([folderOfFile(input.docPath), input.lastFolder, input.documents], exists)) ?? undefined
+  return (await firstExistingFolder([input.lastFolder, folderOfFile(input.docPath), input.documents], exists)) ?? undefined
 }
 
 /** A safe file name for a save dialog: the base name only, with a .pdf extension. */
@@ -74,8 +77,8 @@ export function pdfFileName(name: unknown, fallback = 'document.pdf'): string {
 }
 
 /**
- * `defaultPath` of a Save As / Extract dialog: folder (current document,
- * last folder, Documents) joined with the suggested file name. Without any
+ * `defaultPath` of a Save As / Extract dialog: folder (last folder, current
+ * document's folder, Documents) joined with the suggested file name. Without any
  * existing folder only the file name is returned and the OS picks the folder.
  */
 export async function saveDialogPath(input: DocumentFolderInput & { fileName?: unknown }, exists: FolderExists): Promise<string> {

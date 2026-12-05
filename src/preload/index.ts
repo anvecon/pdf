@@ -7,6 +7,7 @@ import { IPC, type AnveconApi, type OpenedFile, type OpenFileError } from '../sh
 const api: AnveconApi = {
   openFileDialog: (title, docPath) => ipcRenderer.invoke(IPC.openFileDialog, title, docPath ?? null),
   readFile: (path) => ipcRenderer.invoke(IPC.readFile, path),
+  openPath: (path) => ipcRenderer.invoke(IPC.openPath, path),
   saveFile: (path, bytes) => ipcRenderer.invoke(IPC.saveFile, path, bytes),
   saveAsDialog: (defaultName, bytes, title, docPath) => ipcRenderer.invoke(IPC.saveAsDialog, defaultName, bytes, title, docPath ?? null),
   getInitialFile: () => ipcRenderer.invoke(IPC.getInitialFile),

@@ -333,8 +333,11 @@ export default function App() {
       }
       try {
         const path = window.api.getPathForFile(file)
-        const bytes = await droppedFileBytes(file)
-        await openDocument(bytes, path || null, file.name)
+        // With a path, main reads it and remembers its folder for the next Open dialog.
+        if (path) {
+          const opened = await window.api.openPath(path)
+          await openDocument(opened.bytes, opened.path)
+        } else await openDocument(await fileBytes(file), null, file.name)
       } catch (err) {
         showToast('error', t('errorDetail', { message: t('errorOpenNamed', { name: file.name }), detail: errorText(t, err) }))
       }
@@ -1169,7 +1172,8 @@ export default function App() {
   const openSavedScan = useCallback(
     async (path: string): Promise<void> => {
       try {
-        await openDocument(await window.api.readFile(path), path)
+        const opened = await window.api.openPath(path)
+        await openDocument(opened.bytes, opened.path)
       } catch (err) {
         showToast('error', t('errorDetail', { message: t('errorOpenNamed', { name: path }), detail: errorText(t, err) }))
       }

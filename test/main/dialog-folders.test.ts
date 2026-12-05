@@ -48,9 +48,22 @@ test('folderOfFile: folder of an absolute document path', () => {
   assert.equal(folderOfFile(''), null)
 })
 
-test('open: the current document folder comes first', async () => {
+test('open: the last chosen folder comes first, even with a document open elsewhere', async () => {
   const exists = fakeExists([DOC_DIR, LAST, DOCS])
+  assert.equal(await openDialogFolder({ docPath: join(DOC_DIR, 'a.pdf'), lastFolder: LAST, documents: DOCS }, exists), LAST)
+  assert.deepEqual(exists.asked, [LAST])
+})
+
+test('open: without a last folder the current document folder is used', async () => {
+  const exists = fakeExists([DOC_DIR, LAST, DOCS])
+  assert.equal(await openDialogFolder({ docPath: join(DOC_DIR, 'a.pdf'), lastFolder: '', documents: DOCS }, exists), DOC_DIR)
+  assert.equal(await openDialogFolder({ docPath: join(DOC_DIR, 'a.pdf'), documents: DOCS }, exists), DOC_DIR)
+})
+
+test('open: a last folder that no longer exists falls back to the document folder', async () => {
+  const exists = fakeExists([DOC_DIR, DOCS])
   assert.equal(await openDialogFolder({ docPath: join(DOC_DIR, 'a.pdf'), lastFolder: LAST, documents: DOCS }, exists), DOC_DIR)
+  assert.deepEqual(exists.asked, [LAST, DOC_DIR])
 })
 
 test('open: without a document (or an unsaved one) the last folder is used', async () => {
@@ -72,9 +85,11 @@ test('open: nothing usable leaves the choice to the OS', async () => {
 test('a throwing or rejecting existence check counts as missing', async () => {
   const exists: FolderExists = async (folder) => {
     if (folder === DOC_DIR) throw new Error('EIO')
+    if (folder === LAST) return Promise.reject(new Error('ETIMEDOUT'))
     return folder === DOCS
   }
   assert.equal(await openDialogFolder({ docPath: join(DOC_DIR, 'a.pdf'), lastFolder: 'not absolute', documents: DOCS }, exists), DOCS)
+  assert.equal(await openDialogFolder({ docPath: join(DOC_DIR, 'a.pdf'), lastFolder: LAST, documents: DOCS }, exists), DOCS)
 })
 
 test('firstExistingFolder: invalid candidates are not even checked', async () => {
@@ -93,9 +108,18 @@ test('pdfFileName: base name with .pdf', () => {
   assert.equal(pdfFileName('..'), 'document.pdf')
 })
 
-test('save as: document folder plus its name', async () => {
+test('save as: last folder plus the document name', async () => {
   const exists = fakeExists([DOC_DIR, LAST, DOCS])
-  assert.equal(await saveDialogPath({ docPath: join(DOC_DIR, 'a.pdf'), fileName: 'a.pdf', lastFolder: LAST, documents: DOCS }, exists), join(DOC_DIR, 'a.pdf'))
+  assert.equal(await saveDialogPath({ docPath: join(DOC_DIR, 'a.pdf'), fileName: 'a.pdf', lastFolder: LAST, documents: DOCS }, exists), join(LAST, 'a.pdf'))
+})
+
+test('save as / extract: document folder when there is no usable last folder', async () => {
+  const doc = join(DOC_DIR, 'a.pdf')
+  assert.equal(await saveDialogPath({ docPath: doc, fileName: 'a.pdf', lastFolder: '', documents: DOCS }, fakeExists([DOC_DIR, DOCS])), doc)
+  assert.equal(
+    await saveDialogPath({ docPath: doc, fileName: 'a (pages 1-2).pdf', lastFolder: LAST, documents: DOCS }, fakeExists([DOC_DIR, DOCS])),
+    join(DOC_DIR, 'a (pages 1-2).pdf')
+  )
 })
 
 test('save as an unsaved scan: last folder plus the suggested name, else Documents', async () => {

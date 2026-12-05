@@ -32,7 +32,7 @@ async function lastFolders(): Promise<{ lastFolder: string; lastImageFolder: str
   }
 }
 
-/** `defaultPath` of the Open / insert-pages dialog: current document's folder, last folder, Documents. */
+/** `defaultPath` of the Open / insert-pages dialog: last folder, current document's folder, Documents. */
 export async function openDialogStart(docPath: unknown, kind = 'open'): Promise<string | undefined> {
   const { lastFolder } = await lastFolders()
   const start = await openDialogFolder({ docPath, lastFolder, documents: osFolder('documents') }, folderExists)
@@ -56,7 +56,7 @@ export async function imageDialogStart(): Promise<string | undefined> {
   return start
 }
 
-/** After a successful open or save: remember the file's folder. */
+/** After a document was opened (dialog, drag & drop, Open with, second instance) or saved: remember its folder. */
 export const rememberFileFolder = (path: string): Promise<void> => rememberFolder('lastFolder', dirname(resolve(path)))
 /** After a successful image pick: remember its folder. */
 export const rememberImageFolder = (path: string): Promise<void> => rememberFolder('lastImageFolder', dirname(resolve(path)))

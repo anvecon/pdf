@@ -47,17 +47,22 @@ export interface OpenFileError {
  */
 export interface AnveconApi extends PrintApi, ScanApi, EditApi {
   /**
-   * Shows the native "open" dialog; resolves to null when cancelled. It starts in the folder of
-   * `docPath` (the open document), else in the last used folder, else in Documents.
+   * Shows the native "open" dialog; resolves to null when cancelled. It starts in the last used
+   * folder, else in the folder of `docPath` (the open document), else in Documents.
    */
   openFileDialog(title: string, docPath?: string | null): Promise<OpenedFile | null>
-  /** Reads a PDF file from disk. */
+  /** Reads a PDF file from disk (e.g. pages to insert); does not count as opening a document. */
   readFile(path: string): Promise<Uint8Array>
+  /**
+   * Reads a PDF that is opened as a document from a known path (drag & drop, a saved scan) and
+   * remembers its folder for the next Open dialog, like a file picked in the dialog.
+   */
+  openPath(path: string): Promise<OpenedFile>
   /** Writes bytes to an existing/known path. */
   saveFile(path: string, bytes: Uint8Array): Promise<SaveResult>
   /**
    * Shows the native "save as" dialog and writes the bytes; ok=false when cancelled. It suggests
-   * `defaultName` in the folder of `docPath`, else in the last used folder, else in Documents.
+   * `defaultName` in the last used folder, else in the folder of `docPath`, else in Documents.
    */
   saveAsDialog(defaultName: string, bytes: Uint8Array, title: string, docPath?: string | null): Promise<SaveResult>
   /** Returns the file the app was launched with (argv), once; null if none. */
@@ -103,6 +108,7 @@ export interface AnveconApi extends PrintApi, ScanApi, EditApi {
 export const IPC = {
   openFileDialog: 'dialog:open',
   readFile: 'file:read',
+  openPath: 'file:open-path',
   saveFile: 'file:save',
   saveAsDialog: 'dialog:save-as',
   getInitialFile: 'app:initial-file',
