@@ -2,10 +2,18 @@
   "name": "anvecon-pdf",
   "productName": "Anvecon PDF",
   "version": "0.5.1",
-  "description": "Anvecon PDF - masaüstü PDF görüntüleyici ve düzenleyici",
+  "description": "View, edit, print and scan PDFs.",
   "main": "./out/main/index.js",
-  "author": "Anvecon",
+  "author": "Anvecon <contact@anvecon.com> (https://anvecon.com)",
   "license": "Apache-2.0",
+  "homepage": "https://github.com/anvecon/pdf#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/anvecon/pdf.git"
+  },
+  "bugs": {
+    "url": "https://github.com/anvecon/pdf/issues"
+  },
   "private": true,
   "scripts": {
     "predev": "node scripts/copy-pdfjs-assets.mjs",
