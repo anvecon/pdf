@@ -68,6 +68,32 @@ export class SnapshotHistory<T> {
     this.future = []
   }
 
+  /** Bytes held by all stored snapshots (undo + redo). */
+  get byteSize(): number {
+    let total = 0
+    for (const s of this.past) total += this.sizeOf(s)
+    for (const s of this.future) total += this.sizeOf(s)
+    return total
+  }
+
+  /**
+   * Drops one step for an outside budget (e.g. all documents together): the
+   * oldest undo step, else the redo step farthest from the present. With
+   * `keepNewestUndo` the most recent undo step survives. False when nothing
+   * could be dropped.
+   */
+  dropOldest(keepNewestUndo = false): boolean {
+    if (this.past.length > (keepNewestUndo ? 1 : 0)) {
+      this.past.shift()
+      return true
+    }
+    if (this.future.length > 0) {
+      this.future.shift()
+      return true
+    }
+    return false
+  }
+
   private trim(): void {
     while (this.past.length > this.limits.maxSteps) this.past.shift()
     let total = 0
