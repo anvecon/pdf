@@ -70,6 +70,8 @@ const ptBR = {
   aboutChromiumLicenses: 'O Electron inclui o Chromium; as licenças do Chromium e de seus componentes estão em LICENSES.chromium.html, na pasta de instalação.',
   aboutWebsite: 'Site',
   aboutContact: 'Contato',
+  aboutPrivacy: 'Privacidade',
+  aboutPrivacyPolicy: 'Política de privacidade',
   aboutTrademark: 'Anvecon, ANVECON e o logotipo Anvecon são marcas comerciais de seu titular.',
 
   // Editing and view menu

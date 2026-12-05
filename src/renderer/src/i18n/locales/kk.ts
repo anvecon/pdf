@@ -70,6 +70,8 @@ const kk = {
   aboutChromiumLicenses: 'Electron құрамында Chromium бар; Chromium мен оның құрамдастарының лицензиялары орнату қалтасындағы LICENSES.chromium.html файлында.',
   aboutWebsite: 'Веб-сайт',
   aboutContact: 'Байланыс',
+  aboutPrivacy: 'Құпиялылық',
+  aboutPrivacyPolicy: 'Құпиялылық саясаты',
   aboutTrademark: 'Anvecon, ANVECON және Anvecon логотипі иесінің тауар белгілері болып табылады.',
 
   // Editing and view menu

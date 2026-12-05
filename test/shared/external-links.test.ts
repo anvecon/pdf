@@ -6,6 +6,7 @@ test('checkExternalUrl: the About dialog links are allowed', () => {
   assert.equal(checkExternalUrl(EXTERNAL_LINKS.website), 'https://anvecon.com/')
   assert.equal(checkExternalUrl(EXTERNAL_LINKS.github), 'https://github.com/anvecon')
   assert.equal(checkExternalUrl(EXTERNAL_LINKS.email), 'mailto:contact@anvecon.com')
+  assert.equal(checkExternalUrl(EXTERNAL_LINKS.privacy), 'https://github.com/anvecon/pdf/blob/main/PRIVACY.md')
 })
 
 test('checkExternalUrl: allowed hosts and paths', () => {

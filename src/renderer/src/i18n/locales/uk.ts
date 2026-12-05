@@ -70,6 +70,8 @@ const uk = {
   aboutChromiumLicenses: 'Electron містить Chromium; ліцензії Chromium і його компонентів містяться у файлі LICENSES.chromium.html у теці встановлення.',
   aboutWebsite: 'Вебсайт',
   aboutContact: 'Контакти',
+  aboutPrivacy: 'Конфіденційність',
+  aboutPrivacyPolicy: 'Політика конфіденційності',
   aboutTrademark: 'Anvecon, ANVECON і логотип Anvecon є торговельними марками їхнього власника.',
 
   // Editing and view menu

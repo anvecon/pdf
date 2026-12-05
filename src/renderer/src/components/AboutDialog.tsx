@@ -136,6 +136,8 @@ export function AboutDialog({ onClose }: Props) {
           <dd>{link(EXTERNAL_LINKS.website, 'anvecon.com')}</dd>
           <dt>{t('aboutContact')}</dt>
           <dd>{link(EXTERNAL_LINKS.email, 'contact@anvecon.com')}</dd>
+          <dt>{t('aboutPrivacy')}</dt>
+          <dd>{link(EXTERNAL_LINKS.privacy, t('aboutPrivacyPolicy'))}</dd>
         </dl>
 
         <p className="about-note">{t('aboutTrademark')}</p>

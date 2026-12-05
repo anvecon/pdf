@@ -72,6 +72,8 @@ const ru = {
   aboutChromiumLicenses: 'Electron включает Chromium; лицензии Chromium и его компонентов находятся в файле LICENSES.chromium.html в папке установки.',
   aboutWebsite: 'Веб-сайт',
   aboutContact: 'Контакты',
+  aboutPrivacy: 'Конфиденциальность',
+  aboutPrivacyPolicy: 'Политика конфиденциальности',
   aboutTrademark: 'Anvecon, ANVECON и логотип Anvecon являются товарными знаками их владельца.',
 
   // Editing and view menu

@@ -71,6 +71,8 @@ const fr = {
   aboutChromiumLicenses: 'Electron inclut Chromium ; les licences de Chromium et de ses composants se trouvent dans LICENSES.chromium.html, dans le dossier d’installation.',
   aboutWebsite: 'Site web',
   aboutContact: 'Contact',
+  aboutPrivacy: 'Confidentialité',
+  aboutPrivacyPolicy: 'Politique de confidentialité',
   aboutTrademark: 'Anvecon, ANVECON et le logo Anvecon sont des marques de leur propriétaire.',
 
   // Editing and view menu

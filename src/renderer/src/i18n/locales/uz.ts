@@ -70,6 +70,8 @@ const uz = {
   aboutChromiumLicenses: 'Electron tarkibida Chromium bor; Chromium va uning komponentlari litsenziyalari o‘rnatish jildidagi LICENSES.chromium.html faylida.',
   aboutWebsite: 'Veb-sayt',
   aboutContact: 'Aloqa',
+  aboutPrivacy: 'Maxfiylik',
+  aboutPrivacyPolicy: 'Maxfiylik siyosati',
   aboutTrademark: 'Anvecon, ANVECON va Anvecon logotipi egasining savdo belgilaridir.',
 
   // Editing and view menu

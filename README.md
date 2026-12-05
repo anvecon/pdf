@@ -89,6 +89,8 @@ Requirements: Windows 10 or 11, 64-bit.
 Anvecon PDF sends no data anywhere. There is no telemetry, no account and no update check.
 The only network traffic is what you start yourself: printing, and talking to scanners on
 your local network. Links in the About dialog open in your browser only when you click them.
+Settings, signatures, stamps and scan profiles are stored only on your computer. Details:
+[PRIVACY.md](PRIVACY.md).
 
 ## Build from source
 

@@ -72,6 +72,8 @@ const tr = {
   aboutChromiumLicenses: 'Electron, Chromium içerir; Chromium ve bileşenlerinin lisansları kurulum klasöründeki LICENSES.chromium.html dosyasındadır.',
   aboutWebsite: 'Web sitesi',
   aboutContact: 'İletişim',
+  aboutPrivacy: 'Gizlilik',
+  aboutPrivacyPolicy: 'Gizlilik politikası',
   aboutTrademark: 'Anvecon, ANVECON ve Anvecon logosu sahibinin ticari markalarıdır.',
 
   // Editing and view menu

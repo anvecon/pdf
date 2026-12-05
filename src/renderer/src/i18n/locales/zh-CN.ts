@@ -70,6 +70,8 @@ const zhCN = {
   aboutChromiumLicenses: 'Electron 包含 Chromium；Chromium 及其组件的许可证位于安装文件夹中的 LICENSES.chromium.html。',
   aboutWebsite: '网站',
   aboutContact: '联系方式',
+  aboutPrivacy: '隐私',
+  aboutPrivacyPolicy: '隐私政策',
   aboutTrademark: 'Anvecon、ANVECON 和 Anvecon 标志是其所有者的商标。',
 
   // Editing and view menu

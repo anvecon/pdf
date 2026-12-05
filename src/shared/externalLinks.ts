@@ -7,6 +7,8 @@
 export const EXTERNAL_LINKS = {
   website: 'https://anvecon.com',
   github: 'https://github.com/anvecon',
+  /** Privacy policy (also the Microsoft Store privacy policy URL until anvecon.com hosts it). */
+  privacy: 'https://github.com/anvecon/pdf/blob/main/PRIVACY.md',
   email: 'mailto:contact@anvecon.com'
 } as const
 

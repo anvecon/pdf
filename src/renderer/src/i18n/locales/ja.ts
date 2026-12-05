@@ -70,6 +70,8 @@ const ja = {
   aboutChromiumLicenses: 'Electron には Chromium が含まれています。Chromium とそのコンポーネントのライセンスは、インストール フォルダーの LICENSES.chromium.html にあります。',
   aboutWebsite: 'Web サイト',
   aboutContact: 'お問い合わせ',
+  aboutPrivacy: 'プライバシー',
+  aboutPrivacyPolicy: 'プライバシーポリシー',
   aboutTrademark: 'Anvecon、ANVECON および Anvecon ロゴは、その所有者の商標です。',
 
   // Editing and view menu
