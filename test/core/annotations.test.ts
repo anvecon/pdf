@@ -197,7 +197,8 @@ test('annotations: pdf.js sees them where we put them (getAnnotations)', async (
       ['Square', 'Circle', 'Highlight', 'Line', 'Line', 'Ink'],
     );
     const list = await listAnnotations(await annotated(), i);
-    anns.forEach((a: { rect: number[]; subtype: string; hasAppearance?: boolean }, k: number) => {
+    anns.forEach((a: { id: string; rect: number[]; subtype: string; hasAppearance?: boolean }, k: number) => {
+      assert.equal(list[k]!.ref, a.id, `page ${i}: ref matches the pdf.js id`);
       const got = vpRect(vp, a.rect);
       assert.ok(rectClose(got, list[k]!.rect), `page ${i} ${a.subtype}: pdf.js ${fmt(got)} vs ${fmt(list[k]!.rect)}`);
     });

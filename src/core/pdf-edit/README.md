@@ -35,10 +35,30 @@ addText(bytes, pageIndex, text, { x, y, size?, color?, opacity?, lineHeight?, fo
 getPageInfo(bytes): Promise<{ index, width, height, rotation, mediaBox, cropBox }[]>
 getPageCount(bytes): Promise<number>
 
+// İşaretleme / annotation (annotations.ts; fontkit içermez, renderer doğrudan içe aktarır)
+addHighlight(bytes, pageIndex, area: Rect | (Rect | Quad)[], opts?)   // tek Rect = serbest vurgulayıcı; Rect[] = metin seçimi
+addRectangle(bytes, pageIndex, rect, opts?)   addEllipse(bytes, pageIndex, rect, opts?)
+addArrow(bytes, pageIndex, from, to, opts?)   addLine(bytes, pageIndex, from, to, opts?)
+addInk(bytes, pageIndex, paths: Point[][], opts?)
+addAnnotation(bytes, pageIndex, geometry: AnnotationGeometry, opts?)   // yukarıdakilerin genel biçimi
+listAnnotations(bytes, pageIndex): Promise<AnnotationInfo[]>          // bizimkiler + yabancılar (Popup/Widget/Link hariç)
+updateAnnotation(bytes, pageIndex, id, { bounds?, geometry?, style?, contents? })  // taşı/boyutlandır/stil; /AP yeniden üretilir
+deleteAnnotation(bytes, pageIndex, id)                                // /Popup da silinir
+geometryBounds(geometry), mapGeometry(geometry, fromRect, toRect)     // saf yardımcılar
+
 // Koordinat yardımcıları (coords.ts, saf matematik)
 visualRectToUserRect, userRectToVisualRect, visualToUser, userToVisual,
 visualSize, visualRectToImageMatrix, visualUprightMatrix, centeredRect, normalizeRotation, ...
 ```
+
+## İşaretleme (annotation) notları
+
+- Düzleştirilmiş içerik değil, **standart PDF annotation** yazılır: `/Highlight` (QuadPoints: sol üst, sağ üst, sol alt, sağ alt), `/Square`, `/Circle` (`/RD` = kalınlık/2), `/Line` (`/LE [/None /OpenArrow]` ya da `ClosedArrow`; uç `to` noktasında), `/Ink`. Acrobat/Foxit'te düzenlenebilir kalır.
+- Her birinin **görünüm akışı** (`/AP /N`) varsayılan kullanıcı uzayında kurulur: `/BBox` = `/Rect`, `/Matrix` birim. Döndürülmüş ve kırpılmış sayfada pdf.js, Acrobat ve yazdırma birleştiricisi (`print/compose.ts`, BBox→Rect) aynı yeri çizer. `/F 4` (Print), `/NM` (`anv-<uuid>`), `/T` (varsayılan "ANVECON PDF"), `/M`, `/CreationDate`, `/P` yazılır.
+- **Opaklık** `/AP` içindeki ExtGState'e gömülür, annotation'ın `/CA`'sına yazılmaz: pdf.js görünüm varken `/CA`'yı yok sayar, Acrobat çarpar; ikisi de yazılsa Acrobat'ta iki kez uygulanırdı. Değer okunabilsin diye özel `/ANVECON << /Opacity /FillOpacity >>` sözlüğünde de durur (bu anahtar `ours` işaretidir). Yabancı bir annotation düzenlenince `/CA`'sı `/AP`'ye taşınır. Bedeli: Acrobat'ta düzenlenirse görünüm tam opak yeniden üretilir.
+- Vurgu varsayılanı sarı, opaklık 0,5, Multiply karışımı. Ok ucu uzunluğu max(6, 4 × kalınlık), yarım açı 30°.
+- `id`: sayfada tekse `/NM`, değilse `ref:<nesne>-<nesil>`; düzenlemelerde değişmez. `AnnotationInfo.ref` pdf.js `getAnnotations()` kimliği biçimindedir (`12R`), tıklama ile eşleştirmek için.
+- Desteklenmeyen alt türler (FreeText, Stamp…) listelenir, yalnız silinebilir (`kind: null`). Ok dışındaki çizgi uçları (Circle, Square…) yeniden üretilen görünümde çizilmez.
 
 ## Koordinat kuralı
 

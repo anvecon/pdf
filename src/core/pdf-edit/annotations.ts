@@ -97,6 +97,8 @@ export interface ResolvedAnnotationStyle {
 export interface AnnotationInfo {
   /** /NM when present and unique on the page, else 'ref:<obj>-<gen>' (or 'idx:<n>' for a direct dict). */
   id: string;
+  /** Object reference in pdf.js's id format ('12R', or '12R3' for generation 3), for matching pdf.js getAnnotations(); absent for a direct dict. */
+  ref?: string;
   /** Raw /Subtype, e.g. 'Highlight', 'Square', 'FreeText'. */
   subtype: string;
   /** Editable kind, or null for subtypes we only list and delete. */
@@ -449,6 +451,7 @@ function describe(doc: PDFDocument, e: Entry, geom: PageGeometry): AnnotationInf
     geometry,
     style,
   };
+  if (e.ref) info.ref = `${e.ref.objectNumber}R${e.ref.generationNumber ? e.ref.generationNumber : ''}`;
   const author = text(get('T'));
   const contents = text(get('Contents'));
   const modified = text(get('M'));

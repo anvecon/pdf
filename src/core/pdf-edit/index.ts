@@ -29,3 +29,26 @@ export {
 } from './image';
 export { type AddTextOptions, type RGB, addText, assertFontSupports, parseColor } from './text';
 export { type PageInfo, getPageCount, getPageInfo } from './info';
+export {
+  type AnnotationGeometry,
+  type AnnotationInfo,
+  type AnnotationKind,
+  type AnnotationOptions,
+  type AnnotationPatch,
+  type AnnotationStyle,
+  type ArrowHead,
+  type Quad,
+  type ResolvedAnnotationStyle,
+  addAnnotation,
+  addArrow,
+  addEllipse,
+  addHighlight,
+  addInk,
+  addLine,
+  addRectangle,
+  deleteAnnotation,
+  geometryBounds,
+  listAnnotations,
+  mapGeometry,
+  updateAnnotation,
+} from './annotations';
