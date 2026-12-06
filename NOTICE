@@ -21,6 +21,31 @@ Third-party components bundled with the application:
 - pako, MIT AND Zlib
 - tslib, 0BSD
 - React, React DOM, Scheduler, MIT License
+- Text recognition (OCR), all files bundled, run locally:
+  - tesseract.js, Apache License 2.0, Jerome Wu and contributors; its worker
+    script bundles buffer (MIT), base64-js (MIT), ieee754 (BSD-3-Clause),
+    regenerator-runtime (MIT), zlib.js (MIT), bmp-js (MIT), idb-keyval
+    (Apache-2.0), is-url (MIT) and wasm-feature-detect (Apache-2.0)
+  - tesseract.js-core (Tesseract OCR compiled to WebAssembly), Apache License
+    2.0; compiled in: Tesseract OCR (Apache-2.0, Google and contributors),
+    Leptonica (BSD-2-Clause, Dan Bloomberg), libpng (PNG Reference Library
+    License version 2), zlib (Zlib License), libjpeg (IJG License, Independent
+    JPEG Group), libtiff (libtiff License, BSD-style)
+  - wasm-feature-detect, Apache License 2.0, Google
+  - Tesseract trained data tessdata_fast rus, tur, eng, Apache License 2.0,
+    Google and the tesseract-ocr contributors
+    (https://github.com/tesseract-ocr/tessdata_fast)
+  - ONNX Runtime Web (onnxruntime-web, onnxruntime-common), MIT License,
+    Microsoft Corporation; its WebAssembly build contains ONNX Runtime (MIT),
+    ONNX (Apache-2.0), Protocol Buffers (BSD-3-Clause), Abseil (Apache-2.0),
+    RE2 (BSD-3-Clause), FlatBuffers (Apache-2.0), nlohmann/json (MIT), SafeInt
+    (MIT), Eigen (MPL-2.0; unmodified, source at https://gitlab.com/libeigen/eigen)
+    and the Emscripten runtime (MIT); full list in ONNX Runtime's
+    ThirdPartyNotices.txt (https://github.com/microsoft/onnxruntime)
+  - PaddleOCR PP-OCRv5 mobile models (text detection, Latin recognition) and
+    dictionary, Apache License 2.0, PaddlePaddle Authors
+    (https://github.com/PaddlePaddle/PaddleOCR), in the ONNX conversion of
+    RapidOCR, Apache License 2.0, RapidAI (https://github.com/RapidAI/RapidOCR)
 - Electron, MIT License; Chromium and its components are listed in
   LICENSES.chromium.html in the installation folder
 

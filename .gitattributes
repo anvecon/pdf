@@ -1,3 +1,7 @@
 * text=auto eol=lf
 *.pdf binary
 docs/store/**/*.csv -text
+# OCR models are hashed byte for byte (scripts/copy-ocr-assets.mjs)
+resources/ocr/**/*.traineddata binary
+resources/ocr/**/*.onnx binary
+resources/ocr/**/*.dict.txt -text

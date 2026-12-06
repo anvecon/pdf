@@ -8,6 +8,8 @@
 import type { OcrPageResult } from '@core/ocr/types'
 import { recognizeImage, type RecognizeOptions } from './engine'
 
+export { disposeOcrEngine } from './engine'
+
 function mockRequested(): boolean {
   try {
     if (import.meta.env.VITE_OCR_MOCK === '1') return true

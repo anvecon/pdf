@@ -33,6 +33,23 @@ foldForSearch(s); foldWithMap(s); ocrWordRanges(line)
 findMrz(lines: (string | OcrLine)[], { today? }): MrzResult | null   // any order, other text around
 parseMrz(lines, { today? }): MrzResult | null                         // given MRZ lines in order
 mrzCheckDigit(data): number | null;  normalizeMrzLine(raw);  MRZ_LINE_LENGTH
+mrzCandidateLines(lines): number[]                                   // findMrz's cheap pre-filter
+
+// mrz-zone.ts — MRZ second pass
+findMrzZone(result): { box, lines } | null     // band to re-read: MRZ rows ± one row pitch, full width
+mergeMrzReading(result, zone, reading): OcrPageResult | null   // null = keep the first reading
+mrzRows(recognizedLines)
+
+// tesseract.ts — engine parameters and output conversion (no tesseract.js import)
+tesseractLanguages(language); TESSERACT_PARAMETERS; TESSERACT_OEM_LSTM_ONLY
+ppmHeader(w, h); writeRgbRows(rgba, w, y0, y1, out, offset); rgbaToPpm(rgba, w, h)
+pageResultFromTesseract(blocks, { imageWidth, imageHeight, pointsPerPixel? }): OcrPageResult
+tesseractProgress(status, progress): OcrProgress
+
+// ppocr.ts — PP-OCRv5 det + rec on raw RGBA, model runs injected (no onnxruntime import)
+readTextLines(img, models, dict, { allowed?, origin?, options?, checkCancel? }): RecognizedLine[]
+detectTextBoxes; recognizeBox; dbPostprocess; ctcDecode; cropRgba; parseRecDictionary
+ortModels(Tensor, detSession, recSession): PpocrModels;  MRZ_CHARSET;  PPOCR_DEFAULTS
 ```
 
 **Reading order.** Words are chained into line fragments left to right (each word compared with the last word of a fragment, so skewed lines group), split at wide gaps. Fragments are ordered by a recursive XY cut: a vertical gutter wider than `gutterFactor` (1.2) × median line height with two or more lines on two sides splits columns; otherwise horizontal gaps split bands, and bands that together still show a gutter stay together, so baseline-aligned columns are not interleaved while a full-width heading still comes first. Limitation: a key/value table with a wide empty gap reads as two columns.
@@ -52,6 +69,14 @@ Limits worth knowing:
 - A repaired value that passes its check digit is likely, not certain. `MrzLine.corrected` lists every changed position so the UI can mark them.
 - The TD3/TD2 composite check does not independently confirm the document or personal number (its weights line up with theirs).
 - Out of scope: the Russian internal passport zone and other non-ICAO zones (e.g. the old French 2×36 ID card). Such text is either not found or comes back with `valid: false`.
+
+## Engine pipeline (tesseract.ts, ppocr.ts, mrz-zone.ts)
+
+Shared by the renderer engine (`src/renderer/src/ocr/engine`, see the README there) and the Node test (`test/ocr-engine-tesseract.test.ts`), so both run exactly the same parameters and post-processing.
+
+- **Tesseract**: LSTM only, tessdata_fast, page segmentation 11 (sparse text), input as RGB PPM (Tesseract thresholds colour itself; measured better than greyscale input). Words with their boxes are regrouped by `groupWordsIntoLines`, so every line's text is its words joined by single spaces.
+- **MRZ second pass**: `findMrzZone` takes the lines `findMrz` parsed, or, failing that, MRZ-like lines (`mrzCandidateLines`, upper-case MRZ alphabet) stacked with aligned left edges. The band is re-read by PP-OCRv5 (DB detection: max side 1600, threshold 0.3, box threshold 0.5, unclip 1.6; Latin recognition at height 48 with the logits masked to `A–Z 0–9 <`). `mergeMrzReading` keeps the reading whose check digits pass (both pass: the second; neither: the one with more passing checks, ties to the second) and replaces the first reading's MRZ lines by one-word lines with the detected (tight) boxes; with all checks passing the repaired MRZ text is used.
+- Measured on the specimens (`test/fixtures/ocr`, page images at 300 dpi): Tesseract alone parses 5 of 6 identity MRZs with valid check digits but gets a given name wrong on 3 of 3 passports (`IULITA`); with the second pass all 15 MRZ lines of the 6 identity specimens are exact, names included. Names have no check digit: a name that reads plausibly can still be wrong.
 
 ## Planned invisible text layer
 

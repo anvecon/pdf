@@ -51,7 +51,8 @@ export interface OcrPageResult {
   lines: OcrLine[]
 }
 
-export type OcrStage = 'loading' | 'detecting' | 'recognizing'
+/** 'mrz': the machine readable zone of an ID card or passport is read a second time. */
+export type OcrStage = 'loading' | 'detecting' | 'recognizing' | 'mrz'
 
 export interface OcrProgress {
   stage: OcrStage

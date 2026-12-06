@@ -13,6 +13,11 @@ export default defineConfig({
       }
     },
     plugins: [react()],
+    // onnxruntime-web (OCR MRZ worker) finds its wasm with new URL(..., import.meta.url); dev
+    // pre-bundling would move the module away from the wasm file.
+    optimizeDeps: {
+      exclude: ['onnxruntime-web']
+    },
     build: {
       // pdf.js uses top-level await / modern syntax
       target: 'esnext'

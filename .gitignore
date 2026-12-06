@@ -7,3 +7,5 @@ release/
 src/renderer/public/pdfjs/
 # test outputs
 test/.out/
+# OCR runtime files copied at build time (scripts/copy-ocr-assets.mjs)
+src/renderer/public/ocr/

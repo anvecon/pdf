@@ -33,8 +33,11 @@ Before every commit: `npm run typecheck`, `npm test` and `npm run build` must pa
 | `src/renderer/src/i18n/` | Built-in i18n; see its README |
 | `src/renderer/src/edit/` | Editing UI: page operations, crop tool, image placement, stamps panel |
 | `src/core/pdf-edit/` | Pure editing core on pdf-lib; see its README |
+| `src/renderer/src/ocr/` | OCR window (Ctrl+E) and the offline engine in `engine/` (tesseract.js worker, PP-OCR MRZ worker on onnxruntime-web); see its README |
+| `src/core/ocr/` | Pure OCR core: result model, reading order, text/search, MRZ parser, Tesseract and PP-OCR pipeline parts; see its README |
 | `test/` | Unit tests; `test/fixtures/` generated fixtures; `test/.out/` ignored outputs |
 | `resources/fonts/` | Bundled fonts (Noto Sans, OFL) |
+| `resources/ocr/` | OCR models, committed and SHA-256 checked: tessdata_fast `tessdata/`, PP-OCRv5 `ppocr/` (READMEs there). `scripts/copy-ocr-assets.mjs` copies them and the tesseract.js worker/core into `src/renderer/public/ocr/` (git-ignored) → `out/renderer/ocr/` |
 | `resources/icons/` | Window icon (`app.ico`, `app-256.png`); masters in `_shared/brand/anvecon-pdf` |
 | `build/` | electron-builder resources: `icon.ico` (app), `file-pdf.ico` (.pdf association), `installer.nsh` (NSIS hooks: license page, upgrade notice on the directory page, shortcut / PDF options page, remembered choices, uninstall cleanup) |
 | `build/appx/`, `build/appx-manifest.xml`, `build/store-identity.json` | Microsoft Store (MSIX) package: generated logos (PNG only in that folder), manifest template, package identity from Partner Center. Store build differences: `isStorePackage` in `src/main/index.ts` |

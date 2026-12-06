@@ -1043,6 +1043,16 @@ export function findMrz(lines: readonly (string | OcrLine)[], options: MrzOption
 }
 
 /**
+ * Indices of the lines that look like MRZ lines (length, fillers, digits), the same pre-filter
+ * `findMrz` applies. Cheap; used to locate an MRZ zone that `findMrz` could not parse yet.
+ */
+export function mrzCandidateLines(lines: readonly (string | OcrLine)[]): number[] {
+  return prepare(lines)
+    .filter(looksLikeMrz)
+    .map((p) => p.index)
+}
+
+/**
  * Parses MRZ lines given in order (2 or 3 lines, OCR noise allowed). The format is chosen by line
  * count and length. Returns null when the lines cannot be an MRZ.
  */

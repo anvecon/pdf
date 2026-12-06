@@ -46,6 +46,11 @@
 - Own print dialog with live preview, page ranges, paper size, scaling, orientation, color or grayscale
 - Driver two-sided printing, and **manual two-sided printing** for printers without a duplex unit (front sides first, then turn the stack)
 
+**Text recognition (OCR)**
+- Recognises the text of scanned pages and images, offline: Russian, Turkish and English
+- Every recognised word in its place on the page: click to copy a word, double-click for the line, select several, search, copy all or save as .txt
+- Reads the **machine-readable zone (MRZ)** of ID cards and passports into fields, with check digits verified
+
 **Network scanning (eSCL / AirScan)**
 - Finds scanners on the local network automatically (mDNS); no vendor driver needed
 - Glass and document feeder, one- or two-sided, color, resolution and page size
@@ -124,7 +129,7 @@ contributors (and AI coding agents) are in [AGENTS.md](AGENTS.md); see also
 
 ## Roadmap
 
-Planned work, such as automatic updates, form filling and OCR, is listed in
+Planned work, such as automatic updates, form filling and searchable PDFs from OCR, is listed in
 [ROADMAP.md](ROADMAP.md). Released changes are in [CHANGELOG.md](CHANGELOG.md).
 
 ## License

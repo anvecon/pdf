@@ -10,6 +10,23 @@ planned work is in [ROADMAP.md](ROADMAP.md).
   The Store version keeps its own settings and is updated only by the Store.
 - **Privacy policy** (PRIVACY.md), linked from the README and the About dialog.
 
+## 0.7.0
+
+- **Text recognition (OCR)** for scanned pages (Ctrl+E, or the OCR button): the page is shown
+  with a thin box around every recognised word. Click a word to copy it, double-click to copy the
+  line, Ctrl/Shift+click to select several and copy them together. The side panel lists all
+  lines with search, **Copy all** and **Save as .txt**. Languages: Russian, Turkish and English
+  (automatic or chosen).
+- **Passport and ID card fields:** when a page has a machine readable zone (ICAO 9303: TD1, TD2,
+  TD3, visas), surname, given names, document number, nationality, dates and sex are shown as
+  separate fields with check digit validation; one click copies a field. The zone is read a
+  second time by a model restricted to the MRZ alphabet. Names have no check digit: compare them
+  with the document.
+- **After scanning**, the result notice offers "Recognise text (OCR)".
+- Recognition runs on this computer only; no page, image or text is sent anywhere. The models
+  (Tesseract: rus, tur, eng; PP-OCRv5 for the MRZ) come with the installer, which grows by
+  about 20 MB.
+
 ## 0.6.0
 
 - **Update notification** (installer version): once a day the app asks update.anvecon.com, or

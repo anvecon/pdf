@@ -6,7 +6,7 @@ import { Icon } from '../components/Icons'
 import type { PDFDocumentProxy } from '../viewer/pdfjs'
 import { copyText } from './clipboard'
 import { findMrz, joinSelection, pageText, searchResult, type SearchHit } from './coreAdapter'
-import { recognize } from './engineSelect'
+import { disposeOcrEngine, recognize } from './engineSelect'
 import { MrzPanel } from './MrzPanel'
 import { ocrStore } from './ocrStore'
 import {
@@ -53,6 +53,10 @@ type Tab = 'text' | 'mrz'
 type Hover = { line: number; word: number | null; from: 'image' | 'list' } | null
 
 const LANGUAGE_KEYS: Record<OcrLanguage, SimpleKey> = { auto: 'ocrLangAuto', ru: 'ocrLangRu', tr: 'ocrLangTr', en: 'ocrLangEn' }
+/** Error codes thrown by the engine (./engine). */
+const ENGINE_ERROR_KEYS: Partial<Record<string, SimpleKey>> = { ERR_OCR_ENGINE_LOAD: 'ocrErrorEngineLoad', ERR_OCR_RECOGNIZE: 'ocrErrorRecognize' }
+/** A click on a word waits this long for a second click (a double-click copies the line instead). */
+const CLICK_DELAY_MS = 200
 /** Rendered pages kept for display and re-runs (each about 35 MB of pixels at 300 dpi). */
 const MAX_RENDERED = 3
 /** Padding around the page image inside the scroll area (keep in sync with ocr.css). */
@@ -226,6 +230,8 @@ export function OcrDialog(props: OcrDialogProps) {
     () => () => {
       abortRef.current?.abort()
       renderCache.current.clear()
+      // The engine's workers and their memory go with the window.
+      disposeOcrEngine()
     },
     []
   )
@@ -241,7 +247,13 @@ export function OcrDialog(props: OcrDialogProps) {
     [bytes, getRendered, language]
   )
 
-  const errorMessage = useCallback((err: unknown) => fileErrorText(t, err), [t])
+  const errorMessage = useCallback(
+    (err: unknown) => {
+      const key = err instanceof Error ? ENGINE_ERROR_KEYS[err.message] : undefined
+      return key ? t(key) : fileErrorText(t, err)
+    },
+    [t]
+  )
 
   const runPages = useCallback(
     async (indices: readonly number[], all: boolean) => {
@@ -428,13 +440,33 @@ export function OcrDialog(props: OcrDialogProps) {
     return raw === undefined ? null : Number(raw)
   }
 
+  // A plain click on a word copies it after CLICK_DELAY_MS unless a second click follows, so a
+  // double-click copies only the line (without the word copy and its toast first).
+  const clickTimer = useRef<number | undefined>(undefined)
+  const cancelPendingClick = (): void => {
+    window.clearTimeout(clickTimer.current)
+    clickTimer.current = undefined
+  }
+  useEffect(() => () => window.clearTimeout(clickTimer.current), [])
   const onOverlayClick = (e: React.MouseEvent): void => {
     const i = boxIndexOf(e.target)
     if (i === null) return
     setFocusIndex(i)
-    activateBox(i, { toggle: e.ctrlKey || e.metaKey, range: e.shiftKey }, overlay)
+    const mods = { toggle: e.ctrlKey || e.metaKey, range: e.shiftKey }
+    cancelPendingClick()
+    if (overlay !== 'words' || mods.toggle || mods.range) {
+      activateBox(i, mods, overlay)
+      return
+    }
+    // The second click of a double-click: onOverlayDoubleClick copies the line.
+    if (e.detail >= 2) return
+    clickTimer.current = window.setTimeout(() => {
+      clickTimer.current = undefined
+      activateBox(i, mods, 'words')
+    }, CLICK_DELAY_MS)
   }
   const onOverlayDoubleClick = (e: React.MouseEvent): void => {
+    cancelPendingClick()
     const i = boxIndexOf(e.target)
     if (i === null || e.ctrlKey || e.metaKey || e.shiftKey || overlay !== 'words') return
     const ref = refs[i]
@@ -563,7 +595,10 @@ export function OcrDialog(props: OcrDialogProps) {
     if (!p) return t('ocrStageRendering')
     if (p.stage === 'loading') return t('ocrStageLoading')
     if (p.stage === 'detecting') return t('ocrStageDetecting')
-    return p.total > 0 ? t('ocrStageRecognizing', { done: p.done, total: p.total }) : t('ocrStageRecognizingAny')
+    if (p.stage === 'mrz') return t('ocrStageMrz')
+    return p.total > 0
+      ? t('ocrStageRecognizing', { percent: new Intl.NumberFormat(locale, { style: 'percent' }).format(Math.min(1, p.done / p.total)) })
+      : t('ocrStageRecognizingAny')
   }
   const progressValue = (p: OcrProgress | null): number | undefined =>
     p && p.stage === 'recognizing' && p.total > 0 ? Math.round((p.done / p.total) * 100) : undefined

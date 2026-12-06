@@ -24,7 +24,8 @@ Planned and open work for Anvecon PDF. Items move to the changelog / release not
 
 - [x] Annotations: highlight, rectangle, ellipse, arrow, line, pen (0.4.0). Comment text UI still open.
 - [ ] Form filling UI.
-- [ ] OCR for scanned documents (tesseract.js, Apache-2.0).
+- [x] OCR for scanned documents: OCR window, tesseract.js (Apache-2.0) with tessdata_fast rus/tur/eng, MRZ second pass with PP-OCRv5 on onnxruntime-web; all offline.
+- [ ] Searchable PDF: write the OCR result into the page as an invisible text layer (render mode 3, Noto Sans), so recognised pages can be searched and selected in any viewer.
 - [ ] Code signing certificate (removes the SmartScreen warning).
 - [ ] Installer texts (license intro, upgrade notice, shortcut/PDF options page) in all 14 app languages; today tr/en/ru, others fall back to English. Check NSIS support for az/kk/uz.
 - [ ] Native-speaker review of machine-translated locales (uk, az, kk, uz, de, fr, es, it, pt-BR, zh-CN, ja).

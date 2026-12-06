@@ -29,6 +29,14 @@ There is no other background connection. The links in the About dialog (website,
 policy, e-mail) and the Download button of the update notice open in your browser or mail app
 only when you click them.
 
+## Text recognition (OCR)
+
+Text recognition runs entirely on your computer. The recognition engines (Tesseract and, for the
+machine-readable zone of ID cards and passports, PaddleOCR models on ONNX Runtime) and their
+language models are part of the app; nothing is downloaded when you use OCR, and no page image or
+recognised text is sent anywhere. Results are kept in memory only while the document is open;
+they are not stored unless you copy them or save them as a text file yourself.
+
 ## Update check
 
 - **Installer version (from GitHub), 0.6.0 and later:** once a day the app asks
@@ -94,7 +102,9 @@ Telemetri, analiz, reklam, hesap ve oturum açma yoktur. Uygulama ağı yalnızc
 başlattığınız işler için kullanır: **yazdırma** (Windows yazdırma sistemi üzerinden seçtiğiniz
 yazıcıya) ve **tarama** (yerel ağdaki tarayıcıları mDNS ile bulma ve seçtiğiniz tarayıcıdan
 HTTP/HTTPS ile sayfaları alma). Hakkında penceresindeki bağlantılar yalnızca tıkladığınızda
-tarayıcıda açılır.
+tarayıcıda açılır. **Metin tanıma (OCR)** tamamen bilgisayarınızda çalışır: tanıma motorları ve
+dil modelleri uygulamanın içindedir, hiçbir şey indirilmez, sayfa görüntüsü veya tanınan metin
+hiçbir yere gönderilmez.
 
 **Güncelleme denetimi:** Kurulum sürümü (GitHub'dan, 0.6.0 ve sonrası) günde bir kez
 `https://update.anvecon.com/pdf/latest` adresine yeni sürüm olup olmadığını sorar. Bu adresi
@@ -120,7 +130,9 @@ Anvecon PDF не собирает персональные данные, не о
 Приложение использует сеть только для действий, которые запускаете вы: **печать** (через систему
 печати Windows на выбранный принтер) и **сканирование** (поиск сканеров в локальной сети через
 mDNS и получение страниц с выбранного сканера по HTTP/HTTPS). Ссылки в окне «О программе»
-открываются в браузере только по щелчку.
+открываются в браузере только по щелчку. **Распознавание текста (OCR)** выполняется полностью на
+вашем компьютере: модули распознавания и языковые модели входят в приложение, ничего не
+скачивается, изображения страниц и распознанный текст никуда не отправляются.
 
 **Проверка обновлений:** версия с установщиком (с GitHub, 0.6.0 и новее) раз в день спрашивает
 `https://update.anvecon.com/pdf/latest`, вышла ли новая версия. Этот адрес обслуживает Anvecon на

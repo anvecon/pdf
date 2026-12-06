@@ -10,7 +10,9 @@ import appIcon from '../../../../resources/icons/app-256.png'
  * Components bundled into the app, with their licenses (names and license ids stay untranslated).
  * Keep in step with NOTICE and package.json: the renderer bundle (pdf.js, pdf-lib and its
  * dependencies, React), pdf.js runtime assets copied into out/renderer/pdfjs (decoders, fonts,
- * ICC profile; their license files ship next to them) and the Electron runtime.
+ * ICC profile; their license files ship next to them), the OCR engine (tesseract.js and its wasm
+ * core, onnxruntime-web and its wasm, traineddata and PP-OCR models in out/renderer/ocr) and the
+ * Electron runtime.
  */
 const THIRD_PARTY: readonly { name: string; license: string }[] = [
   { name: 'PDF.js', license: 'Apache-2.0' },
@@ -27,6 +29,24 @@ const THIRD_PARTY: readonly { name: string; license: string }[] = [
   { name: 'pako', license: 'MIT AND Zlib' },
   { name: 'tslib', license: '0BSD' },
   { name: 'React, React DOM, Scheduler', license: 'MIT' },
+  { name: 'tesseract.js, tesseract.js-core', license: 'Apache-2.0' },
+  { name: 'Tesseract OCR', license: 'Apache-2.0' },
+  { name: 'Tesseract trained data (tessdata_fast: rus, tur, eng)', license: 'Apache-2.0' },
+  { name: 'Leptonica', license: 'BSD-2-Clause' },
+  { name: 'libpng', license: 'libpng-2.0' },
+  { name: 'zlib', license: 'Zlib' },
+  { name: 'libjpeg (Independent JPEG Group)', license: 'IJG' },
+  { name: 'libtiff', license: 'libtiff' },
+  { name: 'wasm-feature-detect, idb-keyval', license: 'Apache-2.0' },
+  { name: 'buffer, base64-js, regenerator-runtime, zlib.js, bmp-js, is-url', license: 'MIT' },
+  { name: 'ieee754', license: 'BSD-3-Clause' },
+  { name: 'ONNX Runtime Web', license: 'MIT' },
+  { name: 'ONNX, Abseil, FlatBuffers', license: 'Apache-2.0' },
+  { name: 'Protocol Buffers, RE2', license: 'BSD-3-Clause' },
+  { name: 'nlohmann/json, SafeInt, Emscripten runtime', license: 'MIT' },
+  { name: 'Eigen', license: 'MPL-2.0' },
+  { name: 'PaddleOCR PP-OCRv5 models', license: 'Apache-2.0' },
+  { name: 'RapidOCR (ONNX model conversion)', license: 'Apache-2.0' },
   { name: 'Electron', license: 'MIT' }
 ]
 

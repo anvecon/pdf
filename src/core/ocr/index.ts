@@ -1,6 +1,7 @@
 /**
  * Anvecon PDF — OCR core: result model, geometry, reading order, text/search helpers and
- * ICAO 9303 MRZ parsing. Pure: no DOM, no Node; see README.md.
+ * ICAO 9303 MRZ parsing. The Tesseract and PP-OCR pipeline parts (tesseract.ts, ppocr.ts) are
+ * imported directly by the engine. Pure: no DOM, no Node; see README.md.
  */
 export * from './types'
 export { type OcrItemRef, compareOcrItems, ocrItemKey, parseOcrItemKey, toOcrItemRef } from './items'
@@ -47,8 +48,10 @@ export {
   type MrzResult,
   MRZ_LINE_LENGTH,
   findMrz,
+  mrzCandidateLines,
   mrzCharValue,
   mrzCheckDigit,
   normalizeMrzLine,
   parseMrz,
 } from './mrz'
+export { type MrzZone, findMrzZone, mergeMrzReading, mrzRows } from './mrz-zone'
