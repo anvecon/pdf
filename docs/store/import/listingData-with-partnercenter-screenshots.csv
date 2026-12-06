@@ -1,0 +1,916 @@
+﻿Field,ID,Type (Type),default,en-us,tr-tr,ru-ru,uk-ua,az-latn-az,kk-kz,uz-latn-uz,de-de,fr-fr,es-es,it-it,pt-br,zh-hans-cn,ja-jp
+Description,2,Text,,"Anvecon PDF is a free desktop app for working with PDF files on Windows: open several documents in tabs, rearrange their pages, add markup, signatures and stamps, print with a live preview, and scan from scanners on your network.
+
+VIEW
+Fast rendering, page thumbnails and find in document. Single page, two pages side by side (with an optional cover page) or a 2×2 grid. Zoom, fit to width and a hand tool for drag-to-scroll.
+
+PAGES
+Select pages, rotate, delete, reorder, insert pages from another PDF, crop, and save a selection as a new PDF. Every change can be undone and redone.
+
+SIGNATURES, STAMPS AND IMAGES
+Paste an image from the clipboard or place one from a file. Keep a library of your own signatures and stamps, with white-background removal.
+
+MARKUP
+Highlight text, draw rectangles, ellipses, lines, arrows and freehand pen strokes. Move and edit them later; they are saved as standard PDF annotations that other PDF apps show.
+
+PRINTING
+A print dialog with a live preview, page ranges, paper size, scaling, orientation, and color or grayscale. Two-sided printing through the driver, and manual two-sided printing for printers without a duplex unit: the front sides print first, then you turn the stack.
+
+NETWORK SCANNING (eSCL / AirScan)
+Finds scanners on your local network automatically; no vendor driver is needed. Glass or document feeder, one- or two-sided, color, resolution and page size. Preview on the glass, skip blank pages, straighten pages and crop to content. ID card and passport layouts print at real size on A4. Save scan profiles, and scan straight to a folder as PDF, JPEG or PNG.
+
+PRIVATE BY DESIGN
+No account, no ads, no telemetry and no update check. The app connects to the network only to print and to talk to the scanner you use. Your settings, signatures, stamps and scan profiles stay on your computer.
+
+14 LANGUAGES
+English, Türkçe, Русский, Українська, Azərbaycanca, Қазақша, Oʻzbekcha, Deutsch, Français, Español, Italiano, Português (Brasil), 简体中文 and 日本語.
+
+Open source under the Apache License 2.0: https://github.com/anvecon/pdf
+
+Editing the existing text of a PDF is not supported.","Anvecon PDF, Windows'ta PDF dosyalarıyla çalışmak için ücretsiz bir masaüstü uygulamasıdır: birden çok belgeyi sekmelerde açın, sayfalarını düzenleyin, işaretleme, imza ve kaşe ekleyin, canlı önizlemeyle yazdırın ve ağınızdaki tarayıcılardan tarayın.
+
+GÖRÜNTÜLEME
+Hızlı görüntüleme, sayfa küçük resimleri ve belgede arama. Tek sayfa, yan yana iki sayfa (isteğe bağlı kapak sayfasıyla) veya 2×2 ızgara. Yakınlaştırma, genişliğe sığdırma ve sürükleyerek kaydırmak için el aracı.
+
+SAYFALAR
+Sayfa seçme, döndürme, silme, sıralama, başka bir PDF'ten sayfa ekleme, kırpma ve seçili sayfaları yeni PDF olarak kaydetme. Her değişiklik geri alınabilir ve yinelenebilir.
+
+İMZA, KAŞE VE GÖRSELLER
+Panodan görsel yapıştırın veya dosyadan görsel yerleştirin. Kendi imza ve kaşe kitaplığınızı tutun; beyaz arka plan kaldırılabilir.
+
+İŞARETLEME
+Metni vurgulayın; dikdörtgen, elips, çizgi, ok ve serbest kalemle çizin. Sonradan taşıyıp düzenleyin; işaretlemeler diğer PDF uygulamalarının da gösterdiği standart PDF notları olarak kaydedilir.
+
+YAZDIRMA
+Canlı önizlemeli yazdırma penceresi: sayfa aralığı, kâğıt boyutu, ölçek, yön, renkli veya gri tonlamalı. Sürücüyle çift taraflı yazdırma ve dupleks ünitesi olmayan yazıcılar için elle çift taraflı yazdırma: önce ön yüzler basılır, sonra kâğıt destesini çevirirsiniz.
+
+AĞ ÜZERİNDEN TARAMA (eSCL / AirScan)
+Yerel ağdaki tarayıcıları kendiliğinden bulur; üretici sürücüsü gerekmez. Cam veya belge besleyici, tek veya çift taraflı, renk, çözünürlük ve sayfa boyutu. Camda önizleme, boş sayfaları atlama, eğri sayfaları düzeltme ve içeriğe göre kırpma. Kimlik kartı ve pasaport düzenleri A4'e gerçek boyutta yerleşir. Tarama profilleri kaydedin; PDF, JPEG veya PNG olarak doğrudan bir klasöre tarayın.
+
+GİZLİLİK ÖNCELİKLİ
+Hesap, reklam, telemetri ve güncelleme denetimi yok. Uygulama ağa yalnızca yazdırmak ve kullandığınız tarayıcıyla konuşmak için bağlanır. Ayarlarınız, imzalarınız, kaşeleriniz ve tarama profilleriniz bilgisayarınızda kalır.
+
+14 DİL
+English, Türkçe, Русский, Українська, Azərbaycanca, Қазақша, Oʻzbekcha, Deutsch, Français, Español, Italiano, Português (Brasil), 简体中文 ve 日本語.
+
+Apache Lisansı 2.0 ile açık kaynak: https://github.com/anvecon/pdf
+
+PDF'teki mevcut metni düzenleme desteklenmez.","Anvecon PDF — бесплатное настольное приложение для работы с PDF в Windows: открывайте несколько документов во вкладках, меняйте порядок страниц, добавляйте пометки, подписи и печати, печатайте с предварительным просмотром и сканируйте с сетевых сканеров.
+
+ПРОСМОТР
+Быстрая отрисовка, миниатюры страниц и поиск по документу. Одна страница, две страницы рядом (с необязательной обложкой) или сетка 2×2. Масштаб, по ширине и инструмент «рука» для прокрутки перетаскиванием.
+
+СТРАНИЦЫ
+Выделение, поворот, удаление и перестановка страниц, вставка страниц из другого PDF, обрезка и сохранение выделенных страниц в новый PDF. Любое изменение можно отменить и вернуть.
+
+ПОДПИСИ, ПЕЧАТИ И ИЗОБРАЖЕНИЯ
+Вставка изображения из буфера обмена или из файла. Собственная библиотека подписей и печатей с удалением белого фона.
+
+ПОМЕТКИ
+Выделение текста, прямоугольники, эллипсы, линии, стрелки и свободное рисование пером. Пометки можно перемещать и изменять; они сохраняются как стандартные аннотации PDF и видны в других PDF-приложениях.
+
+ПЕЧАТЬ
+Окно печати с предварительным просмотром, диапазоном страниц, размером бумаги, масштабом, ориентацией, цветной или чёрно-белой печатью. Двусторонняя печать через драйвер и ручная двусторонняя печать для принтеров без дуплекса: сначала печатаются лицевые стороны, затем вы переворачиваете стопку.
+
+СЕТЕВОЕ СКАНИРОВАНИЕ (eSCL / AirScan)
+Сканеры в локальной сети находятся автоматически; драйвер производителя не нужен. Стекло или автоподатчик, односторонний или двусторонний режим, цвет, разрешение и размер страницы. Предпросмотр со стекла, пропуск пустых страниц, выравнивание и обрезка по содержимому. Макеты удостоверения личности и паспорта в натуральную величину на A4. Профили сканирования и сохранение прямо в папку в формате PDF, JPEG или PNG.
+
+КОНФИДЕНЦИАЛЬНОСТЬ
+Нет учётной записи, рекламы, телеметрии и проверки обновлений. Приложение обращается к сети только для печати и для связи с выбранным сканером. Настройки, подписи, печати и профили сканирования остаются на вашем компьютере.
+
+14 ЯЗЫКОВ
+English, Türkçe, Русский, Українська, Azərbaycanca, Қазақша, Oʻzbekcha, Deutsch, Français, Español, Italiano, Português (Brasil), 简体中文 и 日本語.
+
+Открытый исходный код, лицензия Apache 2.0: https://github.com/anvecon/pdf
+
+Редактирование существующего текста PDF не поддерживается.","Anvecon PDF — безкоштовний настільний застосунок для роботи з PDF у Windows: відкривайте кілька документів у вкладках, змінюйте порядок сторінок, додавайте позначки, підписи та печатки, друкуйте з попереднім переглядом і скануйте з мережевих сканерів.
+
+ПЕРЕГЛЯД
+Швидке відображення, мініатюри сторінок і пошук у документі. Одна сторінка, дві сторінки поруч (з обкладинкою окремо або без неї) чи сітка 2×2. Масштаб, за шириною сторінки та інструмент «Рука» для прокручування перетягуванням.
+
+СТОРІНКИ
+Виділення, поворот, видалення й упорядкування сторінок, вставлення сторінок з іншого PDF, обрізання та збереження вибраних сторінок у новий PDF. Будь-яку зміну можна скасувати й повторити.
+
+ПІДПИСИ, ПЕЧАТКИ Й ЗОБРАЖЕННЯ
+Вставлення зображення з буфера обміну або з файлу. Власна бібліотека підписів і печаток із прибиранням білого фону.
+
+ПОЗНАЧКИ
+Маркер для тексту, прямокутники, еліпси, лінії, стрілки та малювання пером від руки. Позначки можна переміщувати й змінювати; вони зберігаються як стандартні анотації PDF і видимі в інших PDF-застосунках.
+
+ДРУК
+Вікно друку з попереднім переглядом, діапазоном сторінок, розміром паперу, масштабом, орієнтацією, кольоровим друком або відтінками сірого. Двобічний друк через драйвер і ручний двобічний друк для принтерів без дуплекса: спочатку друкуються лицьові сторони, потім ви перевертаєте стос.
+
+МЕРЕЖЕВЕ СКАНУВАННЯ (eSCL / AirScan)
+Сканери в локальній мережі знаходяться автоматично; драйвер виробника не потрібен. Скло або автоподавач, одностороннє чи двостороннє сканування, колір, роздільна здатність і розмір сторінки. Попередній перегляд зі скла, пропуск порожніх сторінок, вирівнювання та обрізання за вмістом. Макети посвідчення й паспорта в натуральну величину на A4. Профілі сканування та збереження просто в папку у форматі PDF, JPEG або PNG.
+
+КОНФІДЕНЦІЙНІСТЬ
+Без облікового запису, реклами, телеметрії й перевірки оновлень. Застосунок звертається до мережі лише для друку та зв’язку з вибраним сканером. Налаштування, підписи, печатки й профілі сканування залишаються на вашому комп’ютері.
+
+14 МОВ
+English, Türkçe, Русский, Українська, Azərbaycanca, Қазақша, Oʻzbekcha, Deutsch, Français, Español, Italiano, Português (Brasil), 简体中文 і 日本語.
+
+Відкритий код за ліцензією Apache 2.0: https://github.com/anvecon/pdf
+
+Редагування наявного тексту PDF не підтримується.","Anvecon PDF — Windows-da PDF faylları ilə işləmək üçün pulsuz masaüstü tətbiqidir: bir neçə sənədi tablarda açın, səhifələrin sırasını dəyişin, qeydlər, imzalar və möhürlər əlavə edin, canlı önbaxışla çap edin və şəbəkədəki skanerlərdən skan edin.
+
+BAXIŞ
+Sürətli göstərmə, səhifə miniatürləri və sənəddə axtarış. Tək səhifə, yan-yana iki səhifə (istəyə görə üz qabığı ayrıca) və ya 2×2 şəbəkə. Böyütmə, səhifə eninə sığdırma və sürükləyərək sürüşdürmək üçün əl aləti.
+
+SƏHİFƏLƏR
+Səhifələri seçin, döndərin, silin, sırasını dəyişin, başqa PDF-dən səhifə əlavə edin, kəsin və seçilmiş səhifələri yeni PDF kimi saxlayın. Hər dəyişikliyi geri almaq və təkrarlamaq olar.
+
+İMZALAR, MÖHÜRLƏR VƏ ŞƏKİLLƏR
+Mübadilə buferindən şəkil yapışdırın və ya fayldan şəkil yerləşdirin. Ağ fonu silmə imkanı ilə öz imza və möhür kitabxananız.
+
+QEYDLƏR
+Mətni vurğulayın; düzbucaqlı, ellips, xətt, ox və sərbəst qələm çəkin. Qeydləri sonra köçürmək və dəyişmək olar; onlar digər PDF tətbiqlərinin də göstərdiyi standart PDF annotasiyaları kimi saxlanılır.
+
+ÇAP
+Canlı önbaxışlı çap pəncərəsi: səhifə aralığı, kağız ölçüsü, miqyas, istiqamət, rəngli və ya boz tonlarda. Drayver vasitəsilə ikitərəfli çap, dupleks bloku olmayan printerlər üçün isə əl ilə ikitərəfli çap: əvvəl ön üzlər çap olunur, sonra vərəqləri çevirirsiniz.
+
+ŞƏBƏKƏ SKANI (eSCL / AirScan)
+Yerli şəbəkədəki skanerləri avtomatik tapır; istehsalçı drayveri lazım deyil. Şüşə və ya sənəd qidalandırıcısı, birtərəfli və ya ikitərəfli, rəng, ayırdetmə və səhifə ölçüsü. Şüşədən önbaxış, boş səhifələri ötürmə, əyri səhifələri düzəltmə və məzmuna görə kəsmə. Şəxsiyyət vəsiqəsi və pasport düzənləri A4-də real ölçüdə çap olunur. Skan profillərini saxlayın və birbaşa qovluğa PDF, JPEG və ya PNG kimi skan edin.
+
+MƏXFİLİK ƏSASDIR
+Hesab, reklam, telemetriya və yeniləmə yoxlaması yoxdur. Tətbiq şəbəkəyə yalnız çap etmək və istifadə etdiyiniz skanerlə əlaqə üçün qoşulur. Ayarlarınız, imzalarınız, möhürləriniz və skan profilləriniz kompüterinizdə qalır.
+
+14 DİL
+English, Türkçe, Русский, Українська, Azərbaycanca, Қазақша, Oʻzbekcha, Deutsch, Français, Español, Italiano, Português (Brasil), 简体中文 və 日本語.
+
+Apache License 2.0 ilə açıq mənbə: https://github.com/anvecon/pdf
+
+PDF-dəki mövcud mətnin redaktəsi dəstəklənmir.","Anvecon PDF — Windows жүйесінде PDF файлдарымен жұмыс істеуге арналған тегін жұмыс үстелі қолданбасы: бірнеше құжатты қойындыларда ашыңыз, беттердің ретін өзгертіңіз, белгілер, қолтаңбалар мен мөрлер қосыңыз, алдын ала қарап басып шығарыңыз және желідегі сканерлерден сканерлеңіз.
+
+ҚАРАУ
+Жылдам көрсету, бет нобайлары және құжаттан іздеу. Бір бет, қатар екі бет (қаласаңыз мұқаба бөлек) немесе 2×2 тор. Масштабтау, бет еніне сыйғызу және сүйреп айналдыруға арналған қол құралы.
+
+БЕТТЕР
+Беттерді таңдау, бұру, жою, ретін өзгерту, басқа PDF-тен бет кірістіру, қию және таңдалған беттерді жаңа PDF ретінде сақтау. Кез келген өзгерісті болдырмауға және қайталауға болады.
+
+ҚОЛТАҢБАЛАР, МӨРЛЕР ЖӘНЕ СУРЕТТЕР
+Суретті алмасу буферінен қойыңыз немесе файлдан орналастырыңыз. Ақ фонды алып тастау мүмкіндігі бар өз қолтаңбалар мен мөрлер кітапханаңыз.
+
+БЕЛГІЛЕР
+Мәтінді ерекшелеу, тіктөртбұрыш, эллипс, сызық, нұсқар және қаламмен еркін сызу. Белгілерді кейін жылжытуға және өзгертуге болады; олар басқа PDF қолданбалары да көрсететін стандартты PDF аннотациялары ретінде сақталады.
+
+БАСЫП ШЫҒАРУ
+Алдын ала қарауы бар басып шығару терезесі: бет ауқымы, қағаз өлшемі, масштаб, бағдар, түсті немесе сұр реңктер. Драйвер арқылы екі жақты басып шығару, ал дуплекс блогы жоқ принтерлер үшін қолмен екі жақты басып шығару: алдымен алдыңғы беттер басылады, содан кейін буманы аударасыз.
+
+ЖЕЛІЛІК СКАНЕРЛЕУ (eSCL / AirScan)
+Жергілікті желідегі сканерлерді автоматты түрде табады; өндіруші драйвері қажет емес. Әйнек немесе құжат беру құрылғысы, бір немесе екі жақты, түс, ажыратымдылық және бет өлшемі. Әйнектен алдын ала қарау, бос беттерді өткізіп жіберу, қисық беттерді түзету және мазмұн бойынша кесу. Жеке куәлік пен төлқұжат макеттері A4 парағында нақты өлшемде басылады. Сканерлеу профильдерін сақтаңыз және тікелей қалтаға PDF, JPEG немесе PNG ретінде сканерлеңіз.
+
+ҚҰПИЯЛЫЛЫҚ — БАСТЫ ҚАҒИДА
+Тіркелгі, жарнама, телеметрия және жаңартуларды тексеру жоқ. Қолданба желіге тек басып шығару және өзіңіз пайдаланатын сканермен байланысу үшін қосылады. Баптауларыңыз, қолтаңбаларыңыз, мөрлеріңіз және сканерлеу профильдеріңіз компьютеріңізде қалады.
+
+14 ТІЛ
+English, Türkçe, Русский, Українська, Azərbaycanca, Қазақша, Oʻzbekcha, Deutsch, Français, Español, Italiano, Português (Brasil), 简体中文 және 日本語.
+
+Apache License 2.0 лицензиясы бойынша ашық бастапқы код: https://github.com/anvecon/pdf
+
+PDF ішіндегі бар мәтінді өңдеуге қолдау көрсетілмейді.","Anvecon PDF — Windows’da PDF fayllar bilan ishlash uchun bepul ish stoli ilovasi: bir nechta hujjatni varaqlarda oching, sahifalar tartibini oʻzgartiring, belgilar, imzolar va muhrlar qoʻshing, oldindan koʻrish bilan chop eting va tarmoqdagi skanerlardan skanerlang.
+
+KOʻRISH
+Tez koʻrsatish, sahifa eskizlari va hujjatdan qidirish. Bitta sahifa, yonma-yon ikki sahifa (xohishga koʻra muqova alohida) yoki 2×2 toʻr. Masshtab, sahifa kengligiga moslash va sudrab aylantirish uchun qoʻl vositasi.
+
+SAHIFALAR
+Sahifalarni tanlash, burish, oʻchirish, tartibini oʻzgartirish, boshqa PDF’dan sahifa qoʻshish, qirqish va tanlangan sahifalarni yangi PDF sifatida saqlash. Har bir oʻzgarishni ortga qaytarish va takrorlash mumkin.
+
+IMZOLAR, MUHRLAR VA RASMLAR
+Rasmni almashish buferidan qoʻying yoki fayldan joylashtiring. Oq fonni olib tashlash imkoniyati bilan oʻz imzo va muhrlar kutubxonangiz.
+
+BELGILAR
+Matnni ajratish, toʻrtburchak, ellips, chiziq, strelka va qalam bilan erkin chizish. Belgilarni keyin surish va oʻzgartirish mumkin; ular boshqa PDF ilovalari ham koʻrsatadigan standart PDF annotatsiyalari sifatida saqlanadi.
+
+CHOP ETISH
+Oldindan koʻrish oynasi bilan chop etish: sahifalar oraligʻi, qogʻoz oʻlchami, masshtab, yoʻnalish, rangli yoki kulrang tuslarda. Drayver orqali ikki tomonlama chop etish, dupleks bloki boʻlmagan printerlar uchun esa qoʻlda ikki tomonlama chop etish: avval old tomonlar chiqadi, keyin siz qogʻozlar dastasini aylantirasiz.
+
+TARMOQ ORQALI SKANERLASH (eSCL / AirScan)
+Mahalliy tarmoqdagi skanerlarni avtomatik topadi; ishlab chiqaruvchi drayveri kerak emas. Oyna yoki hujjat uzatgichi, bir yoki ikki tomonlama, rang, aniqlik va sahifa oʻlchami. Oynadan oldindan koʻrish, boʻsh sahifalarni oʻtkazib yuborish, qiyshiq sahifalarni toʻgʻrilash va mazmun boʻyicha qirqish. ID karta va pasport maketlari A4 varaqda haqiqiy oʻlchamda chiqadi. Skanerlash profillarini saqlang va toʻgʻridan-toʻgʻri jildga PDF, JPEG yoki PNG sifatida skanerlang.
+
+MAXFIYLIK — ASOSIY TAMOYIL
+Hisob, reklama, telemetriya va yangilanishlarni tekshirish yoʻq. Ilova tarmoqqa faqat chop etish va siz foydalanadigan skaner bilan bogʻlanish uchun ulanadi. Sozlamalaringiz, imzolaringiz, muhrlaringiz va skanerlash profillaringiz kompyuteringizda qoladi.
+
+14 TIL
+English, Türkçe, Русский, Українська, Azərbaycanca, Қазақша, Oʻzbekcha, Deutsch, Français, Español, Italiano, Português (Brasil), 简体中文 va 日本語.
+
+Apache License 2.0 litsenziyasi asosida ochiq kod: https://github.com/anvecon/pdf
+
+PDF ichidagi mavjud matnni tahrirlash qoʻllab-quvvatlanmaydi.","Anvecon PDF ist eine kostenlose Desktop-App für PDF-Dateien unter Windows: Öffnen Sie mehrere Dokumente in Tabs, ordnen Sie Seiten neu, fügen Sie Markierungen, Unterschriften und Stempel hinzu, drucken Sie mit Live-Vorschau und scannen Sie von Scannern in Ihrem Netzwerk.
+
+ANZEIGEN
+Schnelle Darstellung, Miniaturansichten der Seiten und Suche im Dokument. Einzelseite, zwei Seiten nebeneinander (Deckblatt wahlweise einzeln) oder ein 2×2-Raster. Zoom, an Seitenbreite anpassen und ein Hand-Werkzeug zum Verschieben per Ziehen.
+
+SEITEN
+Seiten auswählen, drehen, löschen, neu anordnen, Seiten aus einem anderen PDF einfügen, zuschneiden und eine Auswahl als neues PDF speichern. Jede Änderung lässt sich rückgängig machen und wiederholen.
+
+UNTERSCHRIFTEN, STEMPEL UND BILDER
+Ein Bild aus der Zwischenablage einfügen oder aus einer Datei platzieren. Eine eigene Bibliothek mit Unterschriften und Stempeln, mit Entfernung des weißen Hintergrunds.
+
+MARKIERUNGEN
+Text hervorheben, Rechtecke, Ellipsen, Linien, Pfeile und Freihandstriche mit dem Stift zeichnen. Alles lässt sich später verschieben und bearbeiten und wird als Standard-PDF-Anmerkung gespeichert, die auch andere PDF-Programme anzeigen.
+
+DRUCKEN
+Ein Druckdialog mit Live-Vorschau, Seitenbereich, Papierformat, Skalierung, Ausrichtung sowie Farbe oder Graustufen. Beidseitiger Druck über den Treiber und manueller beidseitiger Druck für Drucker ohne Duplexeinheit: Zuerst werden die Vorderseiten gedruckt, dann drehen Sie den Stapel um.
+
+NETZWERK-SCAN (eSCL / AirScan)
+Findet Scanner im lokalen Netzwerk automatisch; ein Herstellertreiber ist nicht nötig. Vorlagenglas oder Einzug, einseitig oder beidseitig, Farbe, Auflösung und Seitenformat. Vorschau vom Vorlagenglas, leere Seiten überspringen, schiefe Seiten begradigen und auf Inhalt zuschneiden. Vorlagen für Ausweiskarte und Reisepass werden in Originalgröße auf A4 gedruckt. Scanprofile speichern und direkt in einen Ordner als PDF, JPEG oder PNG scannen.
+
+DATENSCHUTZ VON GRUND AUF
+Kein Konto, keine Werbung, keine Telemetrie und keine Update-Prüfung. Die App nutzt das Netzwerk nur zum Drucken und für die Verbindung zu dem Scanner, den Sie verwenden. Einstellungen, Unterschriften, Stempel und Scanprofile bleiben auf Ihrem Computer.
+
+14 SPRACHEN
+English, Türkçe, Русский, Українська, Azərbaycanca, Қазақша, Oʻzbekcha, Deutsch, Français, Español, Italiano, Português (Brasil), 简体中文 und 日本語.
+
+Open Source unter der Apache License 2.0: https://github.com/anvecon/pdf
+
+Das Bearbeiten von vorhandenem Text in einem PDF wird nicht unterstützt.","Anvecon PDF est une application de bureau gratuite pour travailler sur des fichiers PDF sous Windows : ouvrez plusieurs documents dans des onglets, réorganisez les pages, ajoutez des annotations, des signatures et des tampons, imprimez avec un aperçu en direct et numérisez depuis les scanners de votre réseau.
+
+AFFICHAGE
+Rendu rapide, miniatures des pages et recherche dans le document. Page unique, deux pages côte à côte (avec page de couverture seule en option) ou grille 2×2. Zoom, ajustement à la largeur et outil Main pour faire défiler en glissant.
+
+PAGES
+Sélectionnez, faites pivoter, supprimez et réorganisez les pages, insérez des pages d’un autre PDF, rognez, et enregistrez une sélection dans un nouveau PDF. Chaque modification peut être annulée et rétablie.
+
+SIGNATURES, TAMPONS ET IMAGES
+Collez une image depuis le presse-papiers ou placez-la depuis un fichier. Conservez votre propre bibliothèque de signatures et de tampons, avec suppression du fond blanc.
+
+ANNOTATIONS
+Surlignez du texte, dessinez des rectangles, des ellipses, des lignes, des flèches et des traits à main levée au crayon. Déplacez-les et modifiez-les ensuite ; elles sont enregistrées comme annotations PDF standard, visibles dans les autres applications PDF.
+
+IMPRESSION
+Une boîte de dialogue d’impression avec aperçu en direct, plage de pages, format de papier, mise à l’échelle, orientation, couleur ou niveaux de gris. Impression recto verso via le pilote, et recto verso manuel pour les imprimantes sans unité recto verso : les recto s’impriment d’abord, puis vous retournez la pile.
+
+NUMÉRISATION RÉSEAU (eSCL / AirScan)
+Détecte automatiquement les scanners de votre réseau local ; aucun pilote du fabricant n’est nécessaire. Vitre ou chargeur de documents, recto ou recto verso, couleur, résolution et format de page. Aperçu sur la vitre, pages blanches ignorées, redressement des pages et rognage au contenu. Modèles carte d’identité et passeport imprimés en taille réelle sur A4. Enregistrez des profils de numérisation et numérisez directement dans un dossier en PDF, JPEG ou PNG.
+
+CONFIDENTIALITÉ DÈS LA CONCEPTION
+Pas de compte, pas de publicité, pas de télémétrie ni de vérification des mises à jour. L’application n’utilise le réseau que pour imprimer et communiquer avec le scanner que vous choisissez. Vos paramètres, signatures, tampons et profils de numérisation restent sur votre ordinateur.
+
+14 LANGUES
+English, Türkçe, Русский, Українська, Azərbaycanca, Қазақша, Oʻzbekcha, Deutsch, Français, Español, Italiano, Português (Brasil), 简体中文 et 日本語.
+
+Open source sous licence Apache 2.0 : https://github.com/anvecon/pdf
+
+La modification du texte existant d’un PDF n’est pas prise en charge.","Anvecon PDF es una aplicación de escritorio gratuita para trabajar con archivos PDF en Windows: abre varios documentos en pestañas, reorganiza sus páginas, añade anotaciones, firmas y sellos, imprime con vista previa en directo y escanea desde los escáneres de tu red.
+
+VISUALIZACIÓN
+Representación rápida, miniaturas de página y búsqueda en el documento. Una página, dos páginas lado a lado (con portada aparte opcional) o una cuadrícula de 2×2. Zoom, ajustar al ancho de página y herramienta Mano para desplazarte arrastrando.
+
+PÁGINAS
+Selecciona, gira, elimina y reordena páginas, inserta páginas de otro PDF, recorta y guarda una selección como un PDF nuevo. Todos los cambios se pueden deshacer y rehacer.
+
+FIRMAS, SELLOS E IMÁGENES
+Pega una imagen desde el portapapeles o colócala desde un archivo. Ten tu propia biblioteca de firmas y sellos, con eliminación del fondo blanco.
+
+ANOTACIONES
+Resalta texto y dibuja rectángulos, elipses, líneas, flechas y trazos a mano alzada con el lápiz. Puedes moverlos y editarlos después; se guardan como anotaciones PDF estándar que muestran otras aplicaciones de PDF.
+
+IMPRESIÓN
+Un cuadro de impresión con vista previa en directo, intervalo de páginas, tamaño de papel, escala, orientación y color o escala de grises. Impresión a doble cara mediante el controlador e impresión a doble cara manual para impresoras sin unidad dúplex: primero se imprimen las caras delanteras y luego das la vuelta al montón.
+
+ESCANEO EN RED (eSCL / AirScan)
+Encuentra automáticamente los escáneres de tu red local; no hace falta ningún controlador del fabricante. Cristal o alimentador de documentos, una o doble cara, color, resolución y tamaño de página. Vista previa en el cristal, omitir páginas en blanco, enderezar páginas y recortar al contenido. Plantillas de documento de identidad y pasaporte que se imprimen a tamaño real en A4. Guarda perfiles de escaneo y escanea directamente a una carpeta en PDF, JPEG o PNG.
+
+PRIVACIDAD DESDE EL DISEÑO
+Sin cuenta, sin anuncios, sin telemetría y sin comprobación de actualizaciones. La aplicación solo usa la red para imprimir y para comunicarse con el escáner que utilices. Tu configuración, firmas, sellos y perfiles de escaneo se quedan en tu equipo.
+
+14 IDIOMAS
+English, Türkçe, Русский, Українська, Azərbaycanca, Қазақша, Oʻzbekcha, Deutsch, Français, Español, Italiano, Português (Brasil), 简体中文 y 日本語.
+
+Código abierto con licencia Apache 2.0: https://github.com/anvecon/pdf
+
+No se admite la edición del texto existente de un PDF.","Anvecon PDF è un’app desktop gratuita per lavorare con i file PDF su Windows: apri più documenti in schede, riordina le pagine, aggiungi annotazioni, firme e timbri, stampa con anteprima in tempo reale e scansiona dagli scanner della tua rete.
+
+VISUALIZZAZIONE
+Rendering veloce, miniature delle pagine e ricerca nel documento. Pagina singola, due pagine affiancate (con copertina separata facoltativa) o griglia 2×2. Zoom, adattamento alla larghezza della pagina e strumento Mano per scorrere trascinando.
+
+PAGINE
+Seleziona, ruota, elimina e riordina le pagine, inserisci pagine da un altro PDF, ritaglia e salva una selezione come nuovo PDF. Ogni modifica si può annullare e ripetere.
+
+FIRME, TIMBRI E IMMAGINI
+Incolla un’immagine dagli appunti o inseriscila da un file. Tieni una tua raccolta di firme e timbri, con rimozione dello sfondo bianco.
+
+ANNOTAZIONI
+Evidenzia il testo, disegna rettangoli, ellissi, linee, frecce e tratti a mano libera con la penna. Puoi spostarli e modificarli in seguito; vengono salvati come annotazioni PDF standard, visibili anche in altre app PDF.
+
+STAMPA
+Una finestra di stampa con anteprima in tempo reale, intervallo di pagine, formato carta, scala, orientamento, a colori o in scala di grigi. Stampa fronte-retro tramite il driver e fronte-retro manuale per stampanti senza unità duplex: prima si stampano i fronti, poi giri la risma.
+
+SCANSIONE IN RETE (eSCL / AirScan)
+Trova automaticamente gli scanner della rete locale; non serve alcun driver del produttore. Vetro o alimentatore di documenti, solo fronte o fronte/retro, colore, risoluzione e formato pagina. Anteprima dal vetro, salto delle pagine vuote, raddrizzamento delle pagine e ritaglio al contenuto. Layout per carta d’identità e passaporto stampati a grandezza reale su A4. Salva profili di scansione e scansiona direttamente in una cartella come PDF, JPEG o PNG.
+
+PRIVACY FIN DALLA PROGETTAZIONE
+Nessun account, nessuna pubblicità, nessuna telemetria e nessun controllo degli aggiornamenti. L’app usa la rete solo per stampare e per comunicare con lo scanner che utilizzi. Impostazioni, firme, timbri e profili di scansione restano sul tuo computer.
+
+14 LINGUE
+English, Türkçe, Русский, Українська, Azərbaycanca, Қазақша, Oʻzbekcha, Deutsch, Français, Español, Italiano, Português (Brasil), 简体中文 e 日本語.
+
+Open source con licenza Apache 2.0: https://github.com/anvecon/pdf
+
+La modifica del testo esistente di un PDF non è supportata.","Anvecon PDF é um aplicativo gratuito para desktop que trabalha com arquivos PDF no Windows: abra vários documentos em abas, reorganize as páginas, adicione anotações, assinaturas e carimbos, imprima com visualização ao vivo e digitalize em scanners da sua rede.
+
+VISUALIZAÇÃO
+Renderização rápida, miniaturas das páginas e busca no documento. Página única, duas páginas lado a lado (com capa separada opcional) ou grade 2×2. Zoom, ajuste à largura da página e ferramenta Mão para rolar arrastando.
+
+PÁGINAS
+Selecione, gire, exclua e reordene páginas, insira páginas de outro PDF, corte e salve uma seleção como um novo PDF. Toda alteração pode ser desfeita e refeita.
+
+ASSINATURAS, CARIMBOS E IMAGENS
+Cole uma imagem da área de transferência ou insira uma a partir de um arquivo. Mantenha sua própria biblioteca de assinaturas e carimbos, com remoção do fundo branco.
+
+ANOTAÇÕES
+Realce texto e desenhe retângulos, elipses, linhas, setas e traços à mão livre com a caneta. Mova e edite depois; tudo é salvo como anotações PDF padrão, exibidas por outros aplicativos de PDF.
+
+IMPRESSÃO
+Uma caixa de impressão com visualização ao vivo, intervalo de páginas, tamanho do papel, escala, orientação, colorido ou escala de cinza. Impressão frente e verso pelo driver e frente e verso manual para impressoras sem unidade duplex: primeiro saem as frentes, depois você vira a pilha.
+
+DIGITALIZAÇÃO EM REDE (eSCL / AirScan)
+Encontra automaticamente os scanners da rede local; nenhum driver do fabricante é necessário. Vidro ou alimentador de documentos, só frente ou frente e verso, cor, resolução e tamanho da página. Visualização no vidro, pular páginas em branco, endireitar páginas e recortar ao conteúdo. Layouts de cartão de identidade e passaporte impressos em tamanho real no A4. Salve perfis de digitalização e digitalize direto para uma pasta em PDF, JPEG ou PNG.
+
+PRIVACIDADE DESDE A CONCEPÇÃO
+Sem conta, sem anúncios, sem telemetria e sem verificação de atualizações. O aplicativo usa a rede apenas para imprimir e para se comunicar com o scanner que você usa. Suas configurações, assinaturas, carimbos e perfis de digitalização ficam no seu computador.
+
+14 IDIOMAS
+English, Türkçe, Русский, Українська, Azərbaycanca, Қазақша, Oʻzbekcha, Deutsch, Français, Español, Italiano, Português (Brasil), 简体中文 e 日本語.
+
+Código aberto sob a licença Apache 2.0: https://github.com/anvecon/pdf
+
+A edição do texto existente de um PDF não é suportada.","Anvecon PDF 是一款免费的 Windows 桌面 PDF 应用：在标签页中同时打开多个文档，重新排列页面，添加批注、签名和印章，通过实时预览打印，并从网络中的扫描仪扫描。
+
+查看
+快速渲染、页面缩略图和文档内查找。单页、双页并排（可选封面单独显示）或 2×2 网格。缩放、适合页宽，以及可拖动滚动的手形工具。
+
+页面
+选择、旋转、删除、重新排列页面，从其他 PDF 插入页面，裁剪，并将所选页面另存为新 PDF。每项更改都可以撤销和重做。
+
+签名、印章和图像
+从剪贴板粘贴图像，或从文件放置图像。建立自己的签名和印章库，并可去除白色背景。
+
+批注
+高亮文本，绘制矩形、椭圆、直线、箭头和自由画笔笔迹。之后仍可移动和编辑；批注以标准 PDF 注释保存，其他 PDF 应用也能显示。
+
+打印
+带实时预览的打印对话框：页面范围、纸张大小、缩放、方向、彩色或灰度。通过驱动程序进行双面打印；对于没有双面单元的打印机，可使用手动双面打印：先打印正面，再将纸叠翻面。
+
+网络扫描（eSCL / AirScan）
+自动发现局域网中的扫描仪，无需厂商驱动程序。支持玻璃板或进纸器、单面或双面、颜色、分辨率和页面大小。玻璃板预览、跳过空白页、拉直歪斜的页面、裁剪到内容。身份证件卡和护照版式可在 A4 纸上按实际尺寸打印。保存扫描配置文件，并可直接扫描到文件夹，保存为 PDF、JPEG 或 PNG。
+
+隐私至上
+无需账户，无广告，无遥测，也不检查更新。应用仅在打印和与您使用的扫描仪通信时访问网络。您的设置、签名、印章和扫描配置文件都保存在您的电脑上。
+
+14 种语言
+English、Türkçe、Русский、Українська、Azərbaycanca、Қазақша、Oʻzbekcha、Deutsch、Français、Español、Italiano、Português (Brasil)、简体中文和日本語。
+
+基于 Apache License 2.0 开源：https://github.com/anvecon/pdf
+
+不支持编辑 PDF 中已有的文本。","Anvecon PDF は、Windows で PDF ファイルを扱うための無料のデスクトップアプリです。複数の文書をタブで開き、ページを並べ替え、注釈・署名・スタンプを追加し、ライブプレビューを見ながら印刷し、ネットワーク上のスキャナーからスキャンできます。
+
+表示
+高速なレンダリング、ページのサムネイル、文書内検索。単一ページ、見開き 2 ページ（表紙を単独で表示も可能）、2×2 グリッド。ズーム、ページ幅に合わせる、ドラッグでスクロールできる手のひらツール。
+
+ページ
+ページの選択、回転、削除、並べ替え、別の PDF からのページ挿入、トリミング、選択したページを新しい PDF として保存。すべての変更は元に戻す・やり直しができます。
+
+署名、スタンプ、画像
+クリップボードから画像を貼り付けたり、ファイルから配置したりできます。白い背景の削除機能付きで、自分専用の署名とスタンプのライブラリを作れます。
+
+注釈
+テキストのハイライト、四角形、楕円、直線、矢印、ペンによるフリーハンド描画。あとから移動・編集でき、他の PDF アプリでも表示される標準の PDF 注釈として保存されます。
+
+印刷
+ライブプレビュー付きの印刷ダイアログ。ページ範囲、用紙サイズ、拡大縮小、向き、カラーまたはグレースケールを指定できます。ドライバーによる両面印刷に加え、両面ユニットのないプリンター向けに手動両面印刷も可能です。先に表面を印刷し、用紙の束を裏返して裏面を印刷します。
+
+ネットワークスキャン（eSCL / AirScan）
+ローカルネットワーク上のスキャナーを自動で検出します。メーカーのドライバーは不要です。原稿台またはフィーダー、片面または両面、カラー、解像度、ページサイズを指定可能。原稿台でのプレビュー、白紙ページのスキップ、傾いたページの補正、内容に合わせたトリミング。ID カードとパスポートのレイアウトは A4 に実寸で印刷できます。スキャンプロファイルを保存し、PDF、JPEG、PNG 形式でフォルダーに直接スキャンできます。
+
+プライバシー重視の設計
+アカウント不要、広告なし、テレメトリなし、更新の確認もしません。アプリがネットワークを使うのは、印刷するときと、使用するスキャナーと通信するときだけです。設定、署名、スタンプ、スキャンプロファイルはすべてお使いのコンピューターに保存されます。
+
+14 言語に対応
+English、Türkçe、Русский、Українська、Azərbaycanca、Қазақша、Oʻzbekcha、Deutsch、Français、Español、Italiano、Português (Brasil)、简体中文、日本語。
+
+Apache License 2.0 のオープンソース：https://github.com/anvecon/pdf
+
+PDF 内の既存テキストの編集には対応していません。"
+ReleaseNotes,3,Text,,"First release in the Microsoft Store (version 0.5.3); the Store page is available in 14 languages.
+• Document tabs: open several PDFs at once.
+• Page operations, crop, markup, signatures and stamps, with undo and redo.
+• Print dialog with live preview and manual two-sided printing.
+• Network scanning (eSCL / AirScan) with profiles, ID card and passport layouts.
+• 14 UI languages.","Microsoft Store'daki ilk sürüm (0.5.3); Store sayfası 14 dilde.
+• Belge sekmeleri: birden çok PDF'i aynı anda açın.
+• Sayfa işlemleri, kırpma, işaretleme, imza ve kaşe; geri al ve yinele.
+• Canlı önizlemeli yazdırma ve elle çift taraflı yazdırma.
+• Profilli ağ taraması (eSCL / AirScan), kimlik kartı ve pasaport düzenleri.
+• 14 arayüz dili.","Первый выпуск в Microsoft Store (версия 0.5.3); страница в Store доступна на 14 языках.
+• Вкладки документов: несколько PDF одновременно.
+• Операции со страницами, обрезка, пометки, подписи и печати; отмена и повтор.
+• Печать с предварительным просмотром и ручная двусторонняя печать.
+• Сетевое сканирование (eSCL / AirScan) с профилями, макеты удостоверения и паспорта.
+• 14 языков интерфейса.","Перший випуск у Microsoft Store (версія 0.5.3); сторінка в Store доступна 14 мовами.
+• Вкладки документів: кілька PDF одночасно.
+• Операції зі сторінками, обрізання, позначки, підписи та печатки; скасування й повтор.
+• Друк із попереднім переглядом і ручний двобічний друк.
+• Мережеве сканування (eSCL / AirScan) з профілями, макети посвідчення й паспорта.
+• 14 мов інтерфейсу.","Microsoft Store-da ilk buraxılış (versiya 0.5.3); Store səhifəsi 14 dildə.
+• Sənəd tabları: bir neçə PDF-i eyni anda açın.
+• Səhifə əməliyyatları, kəsmə, qeydlər, imzalar və möhürlər; geri al və təkrarla.
+• Canlı önbaxışlı çap və əl ilə ikitərəfli çap.
+• Profilli şəbəkə skanı (eSCL / AirScan), şəxsiyyət vəsiqəsi və pasport düzənləri.
+• 14 interfeys dili.","Microsoft Store-дағы алғашқы шығарылым (0.5.3 нұсқасы); Store беті 14 тілде қолжетімді.
+• Құжат қойындылары: бірнеше PDF бір уақытта.
+• Беттермен әрекеттер, қию, белгілер, қолтаңбалар мен мөрлер; болдырмау және қайталау.
+• Алдын ала қарап басып шығару және қолмен екі жақты басып шығару.
+• Профильдері бар желілік сканерлеу (eSCL / AirScan), жеке куәлік пен төлқұжат макеттері.
+• 14 интерфейс тілі.","Microsoft Store’dagi birinchi reliz (0.5.3 versiyasi); Store sahifasi 14 tilda mavjud.
+• Hujjat varaqlari: bir nechta PDF bir vaqtda.
+• Sahifa amallari, qirqish, belgilar, imzolar va muhrlar; ortga qaytarish va takrorlash.
+• Oldindan koʻrish bilan chop etish va qoʻlda ikki tomonlama chop etish.
+• Profilli tarmoq skanerlash (eSCL / AirScan), ID karta va pasport maketlari.
+• 14 interfeys tili.","Erste Version im Microsoft Store (Version 0.5.3); der Store-Eintrag ist in 14 Sprachen verfügbar.
+• Dokument-Tabs: mehrere PDFs gleichzeitig öffnen.
+• Seitenoperationen, Zuschneiden, Markierungen, Unterschriften und Stempel; rückgängig und wiederholen.
+• Druckdialog mit Live-Vorschau und manuellem beidseitigem Druck.
+• Netzwerk-Scan (eSCL / AirScan) mit Profilen sowie Vorlagen für Ausweis und Reisepass.
+• 14 Sprachen der Benutzeroberfläche.","Première version sur le Microsoft Store (version 0.5.3) ; fiche Store disponible en 14 langues.
+• Onglets de documents : plusieurs PDF ouverts à la fois.
+• Opérations sur les pages, rognage, annotations, signatures et tampons ; annuler et rétablir.
+• Impression avec aperçu en direct et recto verso manuel.
+• Numérisation réseau (eSCL / AirScan) avec profils, modèles carte d’identité et passeport.
+• Interface en 14 langues.","Primera versión en Microsoft Store (versión 0.5.3); ficha de Store disponible en 14 idiomas.
+• Pestañas de documentos: varios PDF abiertos a la vez.
+• Operaciones de página, recorte, anotaciones, firmas y sellos; deshacer y rehacer.
+• Impresión con vista previa en directo e impresión a doble cara manual.
+• Escaneo en red (eSCL / AirScan) con perfiles y plantillas de documento de identidad y pasaporte.
+• Interfaz en 14 idiomas.","Prima versione su Microsoft Store (versione 0.5.3); scheda dello Store disponibile in 14 lingue.
+• Schede dei documenti: più PDF aperti contemporaneamente.
+• Operazioni sulle pagine, ritaglio, annotazioni, firme e timbri; annulla e ripeti.
+• Stampa con anteprima in tempo reale e fronte-retro manuale.
+• Scansione in rete (eSCL / AirScan) con profili e layout per carta d’identità e passaporto.
+• Interfaccia in 14 lingue.","Primeira versão na Microsoft Store (versão 0.5.3); página da Store disponível em 14 idiomas.
+• Abas de documentos: vários PDFs abertos ao mesmo tempo.
+• Operações de página, corte, anotações, assinaturas e carimbos; desfazer e refazer.
+• Impressão com visualização ao vivo e frente e verso manual.
+• Digitalização em rede (eSCL / AirScan) com perfis e layouts de identidade e passaporte.
+• Interface em 14 idiomas.","首次在 Microsoft Store 发布（版本 0.5.3）；商店页面提供 14 种语言。
+• 文档标签页：同时打开多个 PDF。
+• 页面操作、裁剪、批注、签名和印章；支持撤销和重做。
+• 带实时预览的打印和手动双面打印。
+• 网络扫描（eSCL / AirScan），支持配置文件以及身份证件卡和护照版式。
+• 14 种界面语言。","Microsoft Store での初めてのリリースです（バージョン 0.5.3）。ストアページは 14 言語で提供しています。
+• 文書タブ：複数の PDF を同時に開けます。
+• ページ操作、トリミング、注釈、署名とスタンプ。元に戻す・やり直しに対応。
+• ライブプレビュー付きの印刷と手動両面印刷。
+• プロファイル対応のネットワークスキャン（eSCL / AirScan）、ID カードとパスポートのレイアウト。
+• 14 の UI 言語。"
+Title,4,Text,,Anvecon PDF,Anvecon PDF,Anvecon PDF,Anvecon PDF,Anvecon PDF,Anvecon PDF,Anvecon PDF,Anvecon PDF,Anvecon PDF,Anvecon PDF,Anvecon PDF,Anvecon PDF,Anvecon PDF,Anvecon PDF
+ShortTitle,5,Text,,Anvecon PDF,Anvecon PDF,Anvecon PDF,Anvecon PDF,Anvecon PDF,Anvecon PDF,Anvecon PDF,Anvecon PDF,Anvecon PDF,Anvecon PDF,Anvecon PDF,Anvecon PDF,Anvecon PDF,Anvecon PDF
+SortTitle,6,Text,,,,,,,,,,,,,,,
+VoiceTitle,7,Text,,,,,,,,,,,,,,,
+ShortDescription,8,Text,,"View, edit, print and scan PDFs. Free and open source, no account, no ads, no telemetry. Scan straight from network scanners (eSCL / AirScan) without vendor drivers.","PDF görüntüle, düzenle, yazdır ve tara. Ücretsiz ve açık kaynak; hesap, reklam ve telemetri yok. Ağ tarayıcılarından (eSCL / AirScan) üretici sürücüsü olmadan doğrudan tarama.","Просмотр, редактирование, печать и сканирование PDF. Бесплатно и с открытым исходным кодом, без учётной записи, рекламы и телеметрии. Сканирование с сетевых сканеров (eSCL / AirScan) без драйверов производителя.","Перегляд, редагування, друк і сканування PDF. Безкоштовно та з відкритим кодом, без облікового запису, реклами й телеметрії. Сканування з мережевих сканерів (eSCL / AirScan) без драйверів виробника.","PDF-ə baxın, redaktə edin, çap edin və skan edin. Pulsuz və açıq mənbəli; hesab, reklam və telemetriya yoxdur. İstehsalçı drayveri olmadan şəbəkə skanerlərindən (eSCL / AirScan) birbaşa skan edin.","PDF қарау, өңдеу, басып шығару және сканерлеу. Тегін әрі ашық бастапқы кодты: тіркелгі, жарнама және телеметрия жоқ. Желілік сканерлерден (eSCL / AirScan) өндіруші драйверінсіз тікелей сканерлеңіз.","PDF fayllarni koʻring, tahrirlang, chop eting va skanerlang. Bepul va ochiq kodli: hisob, reklama va telemetriya yoʻq. Tarmoq skanerlaridan (eSCL / AirScan) ishlab chiqaruvchi drayverisiz toʻgʻridan-toʻgʻri skanerlang.","PDFs anzeigen, bearbeiten, drucken und scannen. Kostenlos und Open Source, ohne Konto, Werbung oder Telemetrie. Direkt von Netzwerkscannern (eSCL / AirScan) scannen, ganz ohne Herstellertreiber.","Affichez, modifiez, imprimez et numérisez vos PDF. Gratuit et open source, sans compte, sans publicité, sans télémétrie. Numérisez directement depuis les scanners réseau (eSCL / AirScan), sans pilote du fabricant.","Visualiza, edita, imprime y escanea PDF. Gratis y de código abierto, sin cuenta, sin anuncios y sin telemetría. Escanea directamente desde escáneres de red (eSCL / AirScan), sin controladores del fabricante.","Visualizza, modifica, stampa e scansiona PDF. Gratuito e open source, senza account, pubblicità o telemetria. Scansiona direttamente dagli scanner di rete (eSCL / AirScan), senza driver del produttore.","Visualize, edite, imprima e digitalize PDFs. Gratuito e de código aberto, sem conta, sem anúncios e sem telemetria. Digitalize direto de scanners de rede (eSCL / AirScan), sem drivers do fabricante.",查看、编辑、打印和扫描 PDF。免费开源，无需账户，无广告，无遥测。无需厂商驱动程序，直接从网络扫描仪（eSCL / AirScan）扫描。,PDF の表示、編集、印刷、スキャンをこれひとつで。無料のオープンソースで、アカウント不要、広告なし、テレメトリなし。メーカーのドライバーなしで、ネットワークスキャナー（eSCL / AirScan）から直接スキャンできます。
+DevStudio,9,Text,,Anvecon,Anvecon,Anvecon,Anvecon,Anvecon,Anvecon,Anvecon,Anvecon,Anvecon,Anvecon,Anvecon,Anvecon,Anvecon,Anvecon
+CopyrightTrademarkInformation,12,Text,,Copyright © 2026 Anvecon,Copyright © 2026 Anvecon,Copyright © 2026 Anvecon,Copyright © 2026 Anvecon,Copyright © 2026 Anvecon,Copyright © 2026 Anvecon,Copyright © 2026 Anvecon,Copyright © 2026 Anvecon,Copyright © 2026 Anvecon,Copyright © 2026 Anvecon,Copyright © 2026 Anvecon,Copyright © 2026 Anvecon,Copyright © 2026 Anvecon,Copyright © 2026 Anvecon
+AdditionalLicenseTerms,13,Text,,Licensed under the Apache License 2.0: https://github.com/anvecon/pdf/blob/main/LICENSE,Licensed under the Apache License 2.0: https://github.com/anvecon/pdf/blob/main/LICENSE,Licensed under the Apache License 2.0: https://github.com/anvecon/pdf/blob/main/LICENSE,Licensed under the Apache License 2.0: https://github.com/anvecon/pdf/blob/main/LICENSE,Licensed under the Apache License 2.0: https://github.com/anvecon/pdf/blob/main/LICENSE,Licensed under the Apache License 2.0: https://github.com/anvecon/pdf/blob/main/LICENSE,Licensed under the Apache License 2.0: https://github.com/anvecon/pdf/blob/main/LICENSE,Licensed under the Apache License 2.0: https://github.com/anvecon/pdf/blob/main/LICENSE,Licensed under the Apache License 2.0: https://github.com/anvecon/pdf/blob/main/LICENSE,Licensed under the Apache License 2.0: https://github.com/anvecon/pdf/blob/main/LICENSE,Licensed under the Apache License 2.0: https://github.com/anvecon/pdf/blob/main/LICENSE,Licensed under the Apache License 2.0: https://github.com/anvecon/pdf/blob/main/LICENSE,Licensed under the Apache License 2.0: https://github.com/anvecon/pdf/blob/main/LICENSE,Licensed under the Apache License 2.0: https://github.com/anvecon/pdf/blob/main/LICENSE
+DesktopScreenshot1,100,Relative path (or URL to file in Partner Center),,https://developer.microsoft.com/en-us/dashboard/apps/9P8PTXBZ2ZX7/submissions/1152921505702613248/listings/1152922700031401659/listingassets/3067357246190888939,https://developer.microsoft.com/en-us/dashboard/apps/9P8PTXBZ2ZX7/submissions/1152921505702613248/listings/1152922700031401659/listingassets/3067357246190888939,https://developer.microsoft.com/en-us/dashboard/apps/9P8PTXBZ2ZX7/submissions/1152921505702613248/listings/1152922700031401659/listingassets/3067357246190888939,https://developer.microsoft.com/en-us/dashboard/apps/9P8PTXBZ2ZX7/submissions/1152921505702613248/listings/1152922700031401659/listingassets/3067357246190888939,https://developer.microsoft.com/en-us/dashboard/apps/9P8PTXBZ2ZX7/submissions/1152921505702613248/listings/1152922700031401659/listingassets/3067357246190888939,https://developer.microsoft.com/en-us/dashboard/apps/9P8PTXBZ2ZX7/submissions/1152921505702613248/listings/1152922700031401659/listingassets/3067357246190888939,https://developer.microsoft.com/en-us/dashboard/apps/9P8PTXBZ2ZX7/submissions/1152921505702613248/listings/1152922700031401659/listingassets/3067357246190888939,https://developer.microsoft.com/en-us/dashboard/apps/9P8PTXBZ2ZX7/submissions/1152921505702613248/listings/1152922700031401659/listingassets/3067357246190888939,https://developer.microsoft.com/en-us/dashboard/apps/9P8PTXBZ2ZX7/submissions/1152921505702613248/listings/1152922700031401659/listingassets/3067357246190888939,https://developer.microsoft.com/en-us/dashboard/apps/9P8PTXBZ2ZX7/submissions/1152921505702613248/listings/1152922700031401659/listingassets/3067357246190888939,https://developer.microsoft.com/en-us/dashboard/apps/9P8PTXBZ2ZX7/submissions/1152921505702613248/listings/1152922700031401659/listingassets/3067357246190888939,https://developer.microsoft.com/en-us/dashboard/apps/9P8PTXBZ2ZX7/submissions/1152921505702613248/listings/1152922700031401659/listingassets/3067357246190888939,https://developer.microsoft.com/en-us/dashboard/apps/9P8PTXBZ2ZX7/submissions/1152921505702613248/listings/1152922700031401659/listingassets/3067357246190888939,https://developer.microsoft.com/en-us/dashboard/apps/9P8PTXBZ2ZX7/submissions/1152921505702613248/listings/1152922700031401659/listingassets/3067357246190888939
+DesktopScreenshot2,101,Relative path (or URL to file in Partner Center),,https://developer.microsoft.com/en-us/dashboard/apps/9P8PTXBZ2ZX7/submissions/1152921505702613248/listings/1152922700031401659/listingassets/3013840334837390119,https://developer.microsoft.com/en-us/dashboard/apps/9P8PTXBZ2ZX7/submissions/1152921505702613248/listings/1152922700031401659/listingassets/3013840334837390119,https://developer.microsoft.com/en-us/dashboard/apps/9P8PTXBZ2ZX7/submissions/1152921505702613248/listings/1152922700031401659/listingassets/3013840334837390119,https://developer.microsoft.com/en-us/dashboard/apps/9P8PTXBZ2ZX7/submissions/1152921505702613248/listings/1152922700031401659/listingassets/3013840334837390119,https://developer.microsoft.com/en-us/dashboard/apps/9P8PTXBZ2ZX7/submissions/1152921505702613248/listings/1152922700031401659/listingassets/3013840334837390119,https://developer.microsoft.com/en-us/dashboard/apps/9P8PTXBZ2ZX7/submissions/1152921505702613248/listings/1152922700031401659/listingassets/3013840334837390119,https://developer.microsoft.com/en-us/dashboard/apps/9P8PTXBZ2ZX7/submissions/1152921505702613248/listings/1152922700031401659/listingassets/3013840334837390119,https://developer.microsoft.com/en-us/dashboard/apps/9P8PTXBZ2ZX7/submissions/1152921505702613248/listings/1152922700031401659/listingassets/3013840334837390119,https://developer.microsoft.com/en-us/dashboard/apps/9P8PTXBZ2ZX7/submissions/1152921505702613248/listings/1152922700031401659/listingassets/3013840334837390119,https://developer.microsoft.com/en-us/dashboard/apps/9P8PTXBZ2ZX7/submissions/1152921505702613248/listings/1152922700031401659/listingassets/3013840334837390119,https://developer.microsoft.com/en-us/dashboard/apps/9P8PTXBZ2ZX7/submissions/1152921505702613248/listings/1152922700031401659/listingassets/3013840334837390119,https://developer.microsoft.com/en-us/dashboard/apps/9P8PTXBZ2ZX7/submissions/1152921505702613248/listings/1152922700031401659/listingassets/3013840334837390119,https://developer.microsoft.com/en-us/dashboard/apps/9P8PTXBZ2ZX7/submissions/1152921505702613248/listings/1152922700031401659/listingassets/3013840334837390119,https://developer.microsoft.com/en-us/dashboard/apps/9P8PTXBZ2ZX7/submissions/1152921505702613248/listings/1152922700031401659/listingassets/3013840334837390119
+DesktopScreenshot3,102,Relative path (or URL to file in Partner Center),,https://developer.microsoft.com/en-us/dashboard/apps/9P8PTXBZ2ZX7/submissions/1152921505702613248/listings/1152922700031401659/listingassets/3025538425234470223,https://developer.microsoft.com/en-us/dashboard/apps/9P8PTXBZ2ZX7/submissions/1152921505702613248/listings/1152922700031401659/listingassets/3025538425234470223,https://developer.microsoft.com/en-us/dashboard/apps/9P8PTXBZ2ZX7/submissions/1152921505702613248/listings/1152922700031401659/listingassets/3025538425234470223,https://developer.microsoft.com/en-us/dashboard/apps/9P8PTXBZ2ZX7/submissions/1152921505702613248/listings/1152922700031401659/listingassets/3025538425234470223,https://developer.microsoft.com/en-us/dashboard/apps/9P8PTXBZ2ZX7/submissions/1152921505702613248/listings/1152922700031401659/listingassets/3025538425234470223,https://developer.microsoft.com/en-us/dashboard/apps/9P8PTXBZ2ZX7/submissions/1152921505702613248/listings/1152922700031401659/listingassets/3025538425234470223,https://developer.microsoft.com/en-us/dashboard/apps/9P8PTXBZ2ZX7/submissions/1152921505702613248/listings/1152922700031401659/listingassets/3025538425234470223,https://developer.microsoft.com/en-us/dashboard/apps/9P8PTXBZ2ZX7/submissions/1152921505702613248/listings/1152922700031401659/listingassets/3025538425234470223,https://developer.microsoft.com/en-us/dashboard/apps/9P8PTXBZ2ZX7/submissions/1152921505702613248/listings/1152922700031401659/listingassets/3025538425234470223,https://developer.microsoft.com/en-us/dashboard/apps/9P8PTXBZ2ZX7/submissions/1152921505702613248/listings/1152922700031401659/listingassets/3025538425234470223,https://developer.microsoft.com/en-us/dashboard/apps/9P8PTXBZ2ZX7/submissions/1152921505702613248/listings/1152922700031401659/listingassets/3025538425234470223,https://developer.microsoft.com/en-us/dashboard/apps/9P8PTXBZ2ZX7/submissions/1152921505702613248/listings/1152922700031401659/listingassets/3025538425234470223,https://developer.microsoft.com/en-us/dashboard/apps/9P8PTXBZ2ZX7/submissions/1152921505702613248/listings/1152922700031401659/listingassets/3025538425234470223,https://developer.microsoft.com/en-us/dashboard/apps/9P8PTXBZ2ZX7/submissions/1152921505702613248/listings/1152922700031401659/listingassets/3025538425234470223
+DesktopScreenshot4,103,Relative path (or URL to file in Partner Center),,https://developer.microsoft.com/en-us/dashboard/apps/9P8PTXBZ2ZX7/submissions/1152921505702613248/listings/1152922700031401659/listingassets/3062076564268643835,https://developer.microsoft.com/en-us/dashboard/apps/9P8PTXBZ2ZX7/submissions/1152921505702613248/listings/1152922700031401659/listingassets/3062076564268643835,https://developer.microsoft.com/en-us/dashboard/apps/9P8PTXBZ2ZX7/submissions/1152921505702613248/listings/1152922700031401659/listingassets/3062076564268643835,https://developer.microsoft.com/en-us/dashboard/apps/9P8PTXBZ2ZX7/submissions/1152921505702613248/listings/1152922700031401659/listingassets/3062076564268643835,https://developer.microsoft.com/en-us/dashboard/apps/9P8PTXBZ2ZX7/submissions/1152921505702613248/listings/1152922700031401659/listingassets/3062076564268643835,https://developer.microsoft.com/en-us/dashboard/apps/9P8PTXBZ2ZX7/submissions/1152921505702613248/listings/1152922700031401659/listingassets/3062076564268643835,https://developer.microsoft.com/en-us/dashboard/apps/9P8PTXBZ2ZX7/submissions/1152921505702613248/listings/1152922700031401659/listingassets/3062076564268643835,https://developer.microsoft.com/en-us/dashboard/apps/9P8PTXBZ2ZX7/submissions/1152921505702613248/listings/1152922700031401659/listingassets/3062076564268643835,https://developer.microsoft.com/en-us/dashboard/apps/9P8PTXBZ2ZX7/submissions/1152921505702613248/listings/1152922700031401659/listingassets/3062076564268643835,https://developer.microsoft.com/en-us/dashboard/apps/9P8PTXBZ2ZX7/submissions/1152921505702613248/listings/1152922700031401659/listingassets/3062076564268643835,https://developer.microsoft.com/en-us/dashboard/apps/9P8PTXBZ2ZX7/submissions/1152921505702613248/listings/1152922700031401659/listingassets/3062076564268643835,https://developer.microsoft.com/en-us/dashboard/apps/9P8PTXBZ2ZX7/submissions/1152921505702613248/listings/1152922700031401659/listingassets/3062076564268643835,https://developer.microsoft.com/en-us/dashboard/apps/9P8PTXBZ2ZX7/submissions/1152921505702613248/listings/1152922700031401659/listingassets/3062076564268643835,https://developer.microsoft.com/en-us/dashboard/apps/9P8PTXBZ2ZX7/submissions/1152921505702613248/listings/1152922700031401659/listingassets/3062076564268643835
+DesktopScreenshot5,104,Relative path (or URL to file in Partner Center),,https://developer.microsoft.com/en-us/dashboard/apps/9P8PTXBZ2ZX7/submissions/1152921505702613248/listings/1152922700031401659/listingassets/3061509640838532220,https://developer.microsoft.com/en-us/dashboard/apps/9P8PTXBZ2ZX7/submissions/1152921505702613248/listings/1152922700031401659/listingassets/3061509640838532220,https://developer.microsoft.com/en-us/dashboard/apps/9P8PTXBZ2ZX7/submissions/1152921505702613248/listings/1152922700031401659/listingassets/3061509640838532220,https://developer.microsoft.com/en-us/dashboard/apps/9P8PTXBZ2ZX7/submissions/1152921505702613248/listings/1152922700031401659/listingassets/3061509640838532220,https://developer.microsoft.com/en-us/dashboard/apps/9P8PTXBZ2ZX7/submissions/1152921505702613248/listings/1152922700031401659/listingassets/3061509640838532220,https://developer.microsoft.com/en-us/dashboard/apps/9P8PTXBZ2ZX7/submissions/1152921505702613248/listings/1152922700031401659/listingassets/3061509640838532220,https://developer.microsoft.com/en-us/dashboard/apps/9P8PTXBZ2ZX7/submissions/1152921505702613248/listings/1152922700031401659/listingassets/3061509640838532220,https://developer.microsoft.com/en-us/dashboard/apps/9P8PTXBZ2ZX7/submissions/1152921505702613248/listings/1152922700031401659/listingassets/3061509640838532220,https://developer.microsoft.com/en-us/dashboard/apps/9P8PTXBZ2ZX7/submissions/1152921505702613248/listings/1152922700031401659/listingassets/3061509640838532220,https://developer.microsoft.com/en-us/dashboard/apps/9P8PTXBZ2ZX7/submissions/1152921505702613248/listings/1152922700031401659/listingassets/3061509640838532220,https://developer.microsoft.com/en-us/dashboard/apps/9P8PTXBZ2ZX7/submissions/1152921505702613248/listings/1152922700031401659/listingassets/3061509640838532220,https://developer.microsoft.com/en-us/dashboard/apps/9P8PTXBZ2ZX7/submissions/1152921505702613248/listings/1152922700031401659/listingassets/3061509640838532220,https://developer.microsoft.com/en-us/dashboard/apps/9P8PTXBZ2ZX7/submissions/1152921505702613248/listings/1152922700031401659/listingassets/3061509640838532220,https://developer.microsoft.com/en-us/dashboard/apps/9P8PTXBZ2ZX7/submissions/1152921505702613248/listings/1152922700031401659/listingassets/3061509640838532220
+DesktopScreenshot6,105,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+DesktopScreenshot7,106,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+DesktopScreenshot8,107,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+DesktopScreenshot9,108,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+DesktopScreenshot10,109,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+DesktopScreenshot11,110,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+DesktopScreenshot12,111,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+DesktopScreenshot13,112,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+DesktopScreenshot14,113,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+DesktopScreenshot15,114,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+DesktopScreenshot16,115,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+DesktopScreenshot17,116,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+DesktopScreenshot18,117,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+DesktopScreenshot19,118,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+DesktopScreenshot20,119,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+DesktopScreenshot21,120,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+DesktopScreenshot22,121,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+DesktopScreenshot23,122,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+DesktopScreenshot24,123,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+DesktopScreenshot25,124,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+DesktopScreenshot26,125,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+DesktopScreenshot27,126,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+DesktopScreenshot28,127,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+DesktopScreenshot29,128,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+DesktopScreenshot30,129,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+DesktopScreenshotCaption1,150,Text,,"Several documents in tabs, with page thumbnails",Sekmelerde birden çok belge ve sayfa küçük resimleri,"Несколько документов во вкладках, с миниатюрами страниц",Кілька документів у вкладках із мініатюрами сторінок,Tablarda bir neçə sənəd və səhifə miniatürləri,Қойындылардағы бірнеше құжат және бет нобайлары,Varaqlardagi bir nechta hujjat va sahifa eskizlari,"Mehrere Dokumente in Tabs, mit Miniaturansichten der Seiten","Plusieurs documents dans des onglets, avec les miniatures des pages","Varios documentos en pestañas, con miniaturas de página","Più documenti in schede, con le miniature delle pagine","Vários documentos em abas, com miniaturas das páginas",在标签页中打开多个文档，并显示页面缩略图,複数の文書をタブで開き、ページのサムネイルを表示
+DesktopScreenshotCaption2,151,Text,,"Highlight, rectangle, arrow and pen markup, saved as standard PDF annotations","Vurgulama, dikdörtgen, ok ve kalem; standart PDF notu olarak kaydedilir","Выделение, прямоугольник, стрелка и перо; сохраняются как стандартные аннотации PDF","Маркер, прямокутник, стрілка й перо; зберігаються як стандартні анотації PDF","Vurğulama, düzbucaqlı, ox və qələm; standart PDF annotasiyaları kimi saxlanılır","Ерекшелеу, тіктөртбұрыш, нұсқар және қалам; стандартты PDF аннотациялары ретінде сақталады","Ajratish, toʻrtburchak, strelka va qalam; standart PDF annotatsiyalari sifatida saqlanadi","Hervorheben, Rechteck, Pfeil und Stift, gespeichert als Standard-PDF-Anmerkungen","Surligneur, rectangle, flèche et crayon, enregistrés comme annotations PDF standard","Resaltado, rectángulo, flecha y lápiz, guardados como anotaciones PDF estándar","Evidenziatore, rettangolo, freccia e penna, salvati come annotazioni PDF standard","Realce, retângulo, seta e caneta, salvos como anotações PDF padrão",高亮、矩形、箭头和画笔批注，以标准 PDF 注释保存,ハイライト、四角形、矢印、ペンの注釈を標準の PDF 注釈として保存
+DesktopScreenshotCaption3,152,Text,,Print dialog with live preview and manual two-sided printing,Canlı önizlemeli yazdırma ve elle çift taraflı yazdırma,Окно печати с предпросмотром и ручной двусторонней печатью,Вікно друку з попереднім переглядом і ручним двобічним друком,Canlı önbaxışlı çap pəncərəsi və əl ilə ikitərəfli çap,Алдын ала қарауы бар басып шығару терезесі және қолмен екі жақты басып шығару,Oldindan koʻrish bilan chop etish oynasi va qoʻlda ikki tomonlama chop etish,Druckdialog mit Live-Vorschau und manuellem beidseitigem Druck,Impression avec aperçu en direct et recto verso manuel,Impresión con vista previa en directo e impresión a doble cara manual,Stampa con anteprima in tempo reale e fronte-retro manuale,Impressão com visualização ao vivo e frente e verso manual,带实时预览的打印对话框和手动双面打印,ライブプレビュー付きの印刷ダイアログと手動両面印刷
+DesktopScreenshotCaption4,153,Text,,"Open source, with every third-party component and license listed",Açık kaynak; tüm üçüncü taraf bileşenler ve lisansları listelenir,Открытый исходный код; все сторонние компоненты и их лицензии перечислены,Відкритий код; усі сторонні компоненти та їхні ліцензії перелічено,Açıq mənbə; bütün üçüncü tərəf komponentləri və lisenziyaları sadalanır,Ашық бастапқы код; барлық үшінші тарап құрамдастары мен лицензиялары көрсетілген,Ochiq kod; barcha uchinchi tomon komponentlari va litsenziyalari roʻyxati,"Open Source, mit allen Komponenten von Drittanbietern und ihren Lizenzen","Open source, avec la liste de tous les composants tiers et de leurs licences","Código abierto, con todos los componentes de terceros y sus licencias","Open source, con l’elenco di tutti i componenti di terze parti e delle loro licenze","Código aberto, com todos os componentes de terceiros e suas licenças",开源软件，列出所有第三方组件及其许可证,オープンソース。すべてのサードパーティ製コンポーネントとライセンスを一覧表示
+DesktopScreenshotCaption5,154,Text,,"Network scanning with profiles, cleanup and destination options","Profilli ağ taraması, düzeltme ve hedef seçenekleri","Сетевое сканирование с профилями, очисткой и выбором места сохранения","Мережеве сканування з профілями, обробкою та вибором місця збереження","Profillər, təmizləmə və hədəf seçimləri ilə şəbəkə skanı","Профильдер, тазалау және сақтау орны параметрлері бар желілік сканерлеу","Profillar, tozalash va saqlash joyi sozlamalari bilan tarmoq skanerlash","Netzwerk-Scan mit Profilen, Bildkorrektur und Zieloptionen","Numérisation réseau avec profils, nettoyage et choix de la destination","Escaneo en red con perfiles, limpieza y opciones de destino","Scansione in rete con profili, pulizia e scelta della destinazione","Digitalização em rede com perfis, limpeza e opções de destino",网络扫描：配置文件、图像清理和保存位置选项,プロファイル、画像補正、保存先を選べるネットワークスキャン
+DesktopScreenshotCaption6,155,Text,,,,,,,,,,,,,,,
+DesktopScreenshotCaption7,156,Text,,,,,,,,,,,,,,,
+DesktopScreenshotCaption8,157,Text,,,,,,,,,,,,,,,
+DesktopScreenshotCaption9,158,Text,,,,,,,,,,,,,,,
+DesktopScreenshotCaption10,159,Text,,,,,,,,,,,,,,,
+DesktopScreenshotCaption11,160,Text,,,,,,,,,,,,,,,
+DesktopScreenshotCaption12,161,Text,,,,,,,,,,,,,,,
+DesktopScreenshotCaption13,162,Text,,,,,,,,,,,,,,,
+DesktopScreenshotCaption14,163,Text,,,,,,,,,,,,,,,
+DesktopScreenshotCaption15,164,Text,,,,,,,,,,,,,,,
+DesktopScreenshotCaption16,165,Text,,,,,,,,,,,,,,,
+DesktopScreenshotCaption17,166,Text,,,,,,,,,,,,,,,
+DesktopScreenshotCaption18,167,Text,,,,,,,,,,,,,,,
+DesktopScreenshotCaption19,168,Text,,,,,,,,,,,,,,,
+DesktopScreenshotCaption20,169,Text,,,,,,,,,,,,,,,
+DesktopScreenshotCaption21,170,Text,,,,,,,,,,,,,,,
+DesktopScreenshotCaption22,171,Text,,,,,,,,,,,,,,,
+DesktopScreenshotCaption23,172,Text,,,,,,,,,,,,,,,
+DesktopScreenshotCaption24,173,Text,,,,,,,,,,,,,,,
+DesktopScreenshotCaption25,174,Text,,,,,,,,,,,,,,,
+DesktopScreenshotCaption26,175,Text,,,,,,,,,,,,,,,
+DesktopScreenshotCaption27,176,Text,,,,,,,,,,,,,,,
+DesktopScreenshotCaption28,177,Text,,,,,,,,,,,,,,,
+DesktopScreenshotCaption29,178,Text,,,,,,,,,,,,,,,
+DesktopScreenshotCaption30,179,Text,,,,,,,,,,,,,,,
+MobileScreenshot1,200,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+MobileScreenshot2,201,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+MobileScreenshot3,202,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+MobileScreenshot4,203,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+MobileScreenshot5,204,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+MobileScreenshot6,205,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+MobileScreenshot7,206,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+MobileScreenshot8,207,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+MobileScreenshot9,208,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+MobileScreenshot10,209,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+MobileScreenshot11,210,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+MobileScreenshot12,211,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+MobileScreenshot13,212,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+MobileScreenshot14,213,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+MobileScreenshot15,214,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+MobileScreenshot16,215,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+MobileScreenshot17,216,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+MobileScreenshot18,217,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+MobileScreenshot19,218,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+MobileScreenshot20,219,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+MobileScreenshot21,220,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+MobileScreenshot22,221,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+MobileScreenshot23,222,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+MobileScreenshot24,223,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+MobileScreenshot25,224,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+MobileScreenshot26,225,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+MobileScreenshot27,226,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+MobileScreenshot28,227,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+MobileScreenshot29,228,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+MobileScreenshot30,229,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+MobileScreenshotCaption1,250,Text,,,,,,,,,,,,,,,
+MobileScreenshotCaption2,251,Text,,,,,,,,,,,,,,,
+MobileScreenshotCaption3,252,Text,,,,,,,,,,,,,,,
+MobileScreenshotCaption4,253,Text,,,,,,,,,,,,,,,
+MobileScreenshotCaption5,254,Text,,,,,,,,,,,,,,,
+MobileScreenshotCaption6,255,Text,,,,,,,,,,,,,,,
+MobileScreenshotCaption7,256,Text,,,,,,,,,,,,,,,
+MobileScreenshotCaption8,257,Text,,,,,,,,,,,,,,,
+MobileScreenshotCaption9,258,Text,,,,,,,,,,,,,,,
+MobileScreenshotCaption10,259,Text,,,,,,,,,,,,,,,
+MobileScreenshotCaption11,260,Text,,,,,,,,,,,,,,,
+MobileScreenshotCaption12,261,Text,,,,,,,,,,,,,,,
+MobileScreenshotCaption13,262,Text,,,,,,,,,,,,,,,
+MobileScreenshotCaption14,263,Text,,,,,,,,,,,,,,,
+MobileScreenshotCaption15,264,Text,,,,,,,,,,,,,,,
+MobileScreenshotCaption16,265,Text,,,,,,,,,,,,,,,
+MobileScreenshotCaption17,266,Text,,,,,,,,,,,,,,,
+MobileScreenshotCaption18,267,Text,,,,,,,,,,,,,,,
+MobileScreenshotCaption19,268,Text,,,,,,,,,,,,,,,
+MobileScreenshotCaption20,269,Text,,,,,,,,,,,,,,,
+MobileScreenshotCaption21,270,Text,,,,,,,,,,,,,,,
+MobileScreenshotCaption22,271,Text,,,,,,,,,,,,,,,
+MobileScreenshotCaption23,272,Text,,,,,,,,,,,,,,,
+MobileScreenshotCaption24,273,Text,,,,,,,,,,,,,,,
+MobileScreenshotCaption25,274,Text,,,,,,,,,,,,,,,
+MobileScreenshotCaption26,275,Text,,,,,,,,,,,,,,,
+MobileScreenshotCaption27,276,Text,,,,,,,,,,,,,,,
+MobileScreenshotCaption28,277,Text,,,,,,,,,,,,,,,
+MobileScreenshotCaption29,278,Text,,,,,,,,,,,,,,,
+MobileScreenshotCaption30,279,Text,,,,,,,,,,,,,,,
+XboxScreenshot1,300,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+XboxScreenshot2,301,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+XboxScreenshot3,302,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+XboxScreenshot4,303,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+XboxScreenshot5,304,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+XboxScreenshot6,305,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+XboxScreenshot7,306,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+XboxScreenshot8,307,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+XboxScreenshot9,308,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+XboxScreenshot10,309,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+XboxScreenshot11,310,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+XboxScreenshot12,311,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+XboxScreenshot13,312,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+XboxScreenshot14,313,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+XboxScreenshot15,314,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+XboxScreenshot16,315,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+XboxScreenshot17,316,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+XboxScreenshot18,317,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+XboxScreenshot19,318,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+XboxScreenshot20,319,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+XboxScreenshot21,320,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+XboxScreenshot22,321,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+XboxScreenshot23,322,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+XboxScreenshot24,323,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+XboxScreenshot25,324,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+XboxScreenshot26,325,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+XboxScreenshot27,326,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+XboxScreenshot28,327,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+XboxScreenshot29,328,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+XboxScreenshot30,329,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+XboxScreenshotCaption1,350,Text,,,,,,,,,,,,,,,
+XboxScreenshotCaption2,351,Text,,,,,,,,,,,,,,,
+XboxScreenshotCaption3,352,Text,,,,,,,,,,,,,,,
+XboxScreenshotCaption4,353,Text,,,,,,,,,,,,,,,
+XboxScreenshotCaption5,354,Text,,,,,,,,,,,,,,,
+XboxScreenshotCaption6,355,Text,,,,,,,,,,,,,,,
+XboxScreenshotCaption7,356,Text,,,,,,,,,,,,,,,
+XboxScreenshotCaption8,357,Text,,,,,,,,,,,,,,,
+XboxScreenshotCaption9,358,Text,,,,,,,,,,,,,,,
+XboxScreenshotCaption10,359,Text,,,,,,,,,,,,,,,
+XboxScreenshotCaption11,360,Text,,,,,,,,,,,,,,,
+XboxScreenshotCaption12,361,Text,,,,,,,,,,,,,,,
+XboxScreenshotCaption13,362,Text,,,,,,,,,,,,,,,
+XboxScreenshotCaption14,363,Text,,,,,,,,,,,,,,,
+XboxScreenshotCaption15,364,Text,,,,,,,,,,,,,,,
+XboxScreenshotCaption16,365,Text,,,,,,,,,,,,,,,
+XboxScreenshotCaption17,366,Text,,,,,,,,,,,,,,,
+XboxScreenshotCaption18,367,Text,,,,,,,,,,,,,,,
+XboxScreenshotCaption19,368,Text,,,,,,,,,,,,,,,
+XboxScreenshotCaption20,369,Text,,,,,,,,,,,,,,,
+XboxScreenshotCaption21,370,Text,,,,,,,,,,,,,,,
+XboxScreenshotCaption22,371,Text,,,,,,,,,,,,,,,
+XboxScreenshotCaption23,372,Text,,,,,,,,,,,,,,,
+XboxScreenshotCaption24,373,Text,,,,,,,,,,,,,,,
+XboxScreenshotCaption25,374,Text,,,,,,,,,,,,,,,
+XboxScreenshotCaption26,375,Text,,,,,,,,,,,,,,,
+XboxScreenshotCaption27,376,Text,,,,,,,,,,,,,,,
+XboxScreenshotCaption28,377,Text,,,,,,,,,,,,,,,
+XboxScreenshotCaption29,378,Text,,,,,,,,,,,,,,,
+XboxScreenshotCaption30,379,Text,,,,,,,,,,,,,,,
+HolographicScreenshot1,400,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+HolographicScreenshot2,401,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+HolographicScreenshot3,402,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+HolographicScreenshot4,403,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+HolographicScreenshot5,404,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+HolographicScreenshot6,405,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+HolographicScreenshot7,406,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+HolographicScreenshot8,407,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+HolographicScreenshot9,408,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+HolographicScreenshot10,409,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+HolographicScreenshot11,410,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+HolographicScreenshot12,411,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+HolographicScreenshot13,412,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+HolographicScreenshot14,413,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+HolographicScreenshot15,414,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+HolographicScreenshot16,415,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+HolographicScreenshot17,416,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+HolographicScreenshot18,417,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+HolographicScreenshot19,418,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+HolographicScreenshot20,419,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+HolographicScreenshot21,420,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+HolographicScreenshot22,421,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+HolographicScreenshot23,422,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+HolographicScreenshot24,423,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+HolographicScreenshot25,424,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+HolographicScreenshot26,425,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+HolographicScreenshot27,426,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+HolographicScreenshot28,427,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+HolographicScreenshot29,428,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+HolographicScreenshot30,429,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+HolographicScreenshotCaption1,450,Text,,,,,,,,,,,,,,,
+HolographicScreenshotCaption2,451,Text,,,,,,,,,,,,,,,
+HolographicScreenshotCaption3,452,Text,,,,,,,,,,,,,,,
+HolographicScreenshotCaption4,453,Text,,,,,,,,,,,,,,,
+HolographicScreenshotCaption5,454,Text,,,,,,,,,,,,,,,
+HolographicScreenshotCaption6,455,Text,,,,,,,,,,,,,,,
+HolographicScreenshotCaption7,456,Text,,,,,,,,,,,,,,,
+HolographicScreenshotCaption8,457,Text,,,,,,,,,,,,,,,
+HolographicScreenshotCaption9,458,Text,,,,,,,,,,,,,,,
+HolographicScreenshotCaption10,459,Text,,,,,,,,,,,,,,,
+HolographicScreenshotCaption11,460,Text,,,,,,,,,,,,,,,
+HolographicScreenshotCaption12,461,Text,,,,,,,,,,,,,,,
+HolographicScreenshotCaption13,462,Text,,,,,,,,,,,,,,,
+HolographicScreenshotCaption14,463,Text,,,,,,,,,,,,,,,
+HolographicScreenshotCaption15,464,Text,,,,,,,,,,,,,,,
+HolographicScreenshotCaption16,465,Text,,,,,,,,,,,,,,,
+HolographicScreenshotCaption17,466,Text,,,,,,,,,,,,,,,
+HolographicScreenshotCaption18,467,Text,,,,,,,,,,,,,,,
+HolographicScreenshotCaption19,468,Text,,,,,,,,,,,,,,,
+HolographicScreenshotCaption20,469,Text,,,,,,,,,,,,,,,
+HolographicScreenshotCaption21,470,Text,,,,,,,,,,,,,,,
+HolographicScreenshotCaption22,471,Text,,,,,,,,,,,,,,,
+HolographicScreenshotCaption23,472,Text,,,,,,,,,,,,,,,
+HolographicScreenshotCaption24,473,Text,,,,,,,,,,,,,,,
+HolographicScreenshotCaption25,474,Text,,,,,,,,,,,,,,,
+HolographicScreenshotCaption26,475,Text,,,,,,,,,,,,,,,
+HolographicScreenshotCaption27,476,Text,,,,,,,,,,,,,,,
+HolographicScreenshotCaption28,477,Text,,,,,,,,,,,,,,,
+HolographicScreenshotCaption29,478,Text,,,,,,,,,,,,,,,
+HolographicScreenshotCaption30,479,Text,,,,,,,,,,,,,,,
+SurfaceHubScreenshot11,510,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+SurfaceHubScreenshot12,511,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+SurfaceHubScreenshot13,512,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+SurfaceHubScreenshot14,513,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+SurfaceHubScreenshot15,514,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+SurfaceHubScreenshot16,515,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+SurfaceHubScreenshot17,516,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+SurfaceHubScreenshot18,517,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+SurfaceHubScreenshot19,518,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+SurfaceHubScreenshot20,519,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+SurfaceHubScreenshot21,520,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+SurfaceHubScreenshot22,521,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+SurfaceHubScreenshot23,522,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+SurfaceHubScreenshot24,523,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+SurfaceHubScreenshot25,524,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+SurfaceHubScreenshot26,525,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+SurfaceHubScreenshot27,526,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+SurfaceHubScreenshot28,527,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+SurfaceHubScreenshot29,528,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+SurfaceHubScreenshot30,529,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+SurfaceHubScreenshotCaption11,560,Text,,,,,,,,,,,,,,,
+SurfaceHubScreenshotCaption12,561,Text,,,,,,,,,,,,,,,
+SurfaceHubScreenshotCaption13,562,Text,,,,,,,,,,,,,,,
+SurfaceHubScreenshotCaption14,563,Text,,,,,,,,,,,,,,,
+SurfaceHubScreenshotCaption15,564,Text,,,,,,,,,,,,,,,
+SurfaceHubScreenshotCaption16,565,Text,,,,,,,,,,,,,,,
+SurfaceHubScreenshotCaption17,566,Text,,,,,,,,,,,,,,,
+SurfaceHubScreenshotCaption18,567,Text,,,,,,,,,,,,,,,
+SurfaceHubScreenshotCaption19,568,Text,,,,,,,,,,,,,,,
+SurfaceHubScreenshotCaption20,569,Text,,,,,,,,,,,,,,,
+SurfaceHubScreenshotCaption21,570,Text,,,,,,,,,,,,,,,
+SurfaceHubScreenshotCaption22,571,Text,,,,,,,,,,,,,,,
+SurfaceHubScreenshotCaption23,572,Text,,,,,,,,,,,,,,,
+SurfaceHubScreenshotCaption24,573,Text,,,,,,,,,,,,,,,
+SurfaceHubScreenshotCaption25,574,Text,,,,,,,,,,,,,,,
+SurfaceHubScreenshotCaption26,575,Text,,,,,,,,,,,,,,,
+SurfaceHubScreenshotCaption27,576,Text,,,,,,,,,,,,,,,
+SurfaceHubScreenshotCaption28,577,Text,,,,,,,,,,,,,,,
+SurfaceHubScreenshotCaption29,578,Text,,,,,,,,,,,,,,,
+SurfaceHubScreenshotCaption30,579,Text,,,,,,,,,,,,,,,
+StoreLogo720x1080,600,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+StoreLogo1080x1080,601,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+StoreLogo300x300,602,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+OverrideLogosForWin10,603,True/False,,False,False,False,False,False,False,False,False,False,False,False,False,False,False
+StoreLogoOverride150x150,604,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+StoreLogoOverride71x71,605,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+PromoImage1920x1080,606,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+PromoImage2400x1200,607,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+XboxBrandedKeyArt584x800,608,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+XboxTitledHero1920x1080,609,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+XboxFeaturedPromo1080x1080,610,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+OptionalPromo358x358,611,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+OptionalPromo1000x800,612,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+OptionalPromo414x180,613,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+Feature1,700,Text,,Open several PDFs at once in tabs,Birden çok PDF'i sekmelerde aynı anda açın,Несколько PDF одновременно во вкладках,Кілька PDF одночасно у вкладках,Bir neçə PDF-i tablarda eyni anda açın,Бірнеше PDF-ті қойындыларда бір уақытта ашу,Bir nechta PDF’ni varaqlarda bir vaqtda ochish,Mehrere PDFs gleichzeitig in Tabs öffnen,Plusieurs PDF ouverts à la fois dans des onglets,Varios PDF abiertos a la vez en pestañas,Più PDF aperti contemporaneamente in schede,Vários PDFs abertos ao mesmo tempo em abas,在标签页中同时打开多个 PDF,複数の PDF をタブで同時に開ける
+Feature2,701,Text,,Fast page rendering with thumbnails and find in document,Küçük resimlerle hızlı sayfa görüntüleme ve belgede arama,"Быстрая отрисовка страниц, миниатюры и поиск по документу","Швидке відображення сторінок, мініатюри та пошук у документі",Miniatürlərlə sürətli səhifə göstərmə və sənəddə axtarış,Нобайлары бар жылдам бет көрсету және құжаттан іздеу,Eskizlar bilan tez sahifa koʻrsatish va hujjatdan qidirish,Schnelle Seitendarstellung mit Miniaturansichten und Suche im Dokument,"Rendu rapide des pages, miniatures et recherche dans le document",Representación rápida de páginas con miniaturas y búsqueda en el documento,Rendering veloce delle pagine con miniature e ricerca nel documento,Renderização rápida de páginas com miniaturas e busca no documento,快速渲染页面，提供缩略图和文档内查找,サムネイル付きの高速なページ表示と文書内検索
+Feature3,702,Text,,"Single page, two pages side by side (optional cover page) or a 2×2 grid","Tek sayfa, yan yana iki sayfa (isteğe bağlı kapak) veya 2×2 ızgara","Одна страница, две страницы рядом (с обложкой или без) или сетка 2×2","Одна сторінка, дві сторінки поруч (з обкладинкою або без) чи сітка 2×2","Tək səhifə, yan-yana iki səhifə (istəyə görə üz qabığı) və ya 2×2 şəbəkə","Бір бет, қатар екі бет (қаласаңыз мұқабамен) немесе 2×2 тор","Bitta sahifa, yonma-yon ikki sahifa (xohishga koʻra muqova bilan) yoki 2×2 toʻr","Einzelseite, zwei Seiten nebeneinander (Deckblatt wahlweise einzeln) oder 2×2-Raster","Page unique, deux pages côte à côte (page de couverture en option) ou grille 2×2","Una página, dos páginas lado a lado (portada opcional) o cuadrícula de 2×2","Pagina singola, due pagine affiancate (copertina facoltativa) o griglia 2×2","Página única, duas páginas lado a lado (capa opcional) ou grade 2×2",单页、双页并排（可选封面）或 2×2 网格,単一ページ、見開き 2 ページ（表紙の単独表示も可）、2×2 グリッド
+Feature4,703,Text,,"Zoom, fit to width and a hand tool for drag-to-scroll","Yakınlaştırma, genişliğe sığdırma ve sürükleyerek kaydırma için el aracı","Масштаб, по ширине и инструмент «рука» для прокрутки перетаскиванием","Масштаб, за шириною сторінки та інструмент «Рука» для прокручування","Böyütmə, səhifə eninə sığdırma və sürükləyərək sürüşdürmək üçün əl aləti","Масштабтау, бет еніне сыйғызу және сүйреп айналдыруға арналған қол құралы","Masshtab, sahifa kengligiga moslash va sudrab aylantirish uchun qoʻl vositasi","Zoom, an Seitenbreite anpassen und Hand-Werkzeug zum Verschieben per Ziehen","Zoom, ajustement à la largeur et outil Main pour faire défiler en glissant","Zoom, ajustar al ancho de página y herramienta Mano para desplazarte arrastrando","Zoom, adattamento alla larghezza e strumento Mano per scorrere trascinando","Zoom, ajuste à largura da página e ferramenta Mão para rolar arrastando",缩放、适合页宽，以及可拖动滚动的手形工具,ズーム、ページ幅に合わせる、ドラッグでスクロールできる手のひらツール
+Feature5,704,Text,,"Rotate, delete, reorder and insert pages; save selected pages as a new PDF","Sayfa döndürme, silme, sıralama ve ekleme; seçili sayfaları yeni PDF olarak kaydetme","Поворот, удаление, перестановка и вставка страниц; сохранение выделенных страниц в новый PDF","Поворот, видалення, упорядкування й вставлення сторінок; вибрані сторінки в новий PDF","Səhifələri döndərin, silin, sıralayın və əlavə edin; seçilmiş səhifələri yeni PDF kimi saxlayın","Беттерді бұру, жою, ретін өзгерту және кірістіру; таңдалған беттерді жаңа PDF ретінде сақтау","Sahifalarni burish, oʻchirish, tartiblash va qoʻshish; tanlanganlarini yangi PDF sifatida saqlash","Seiten drehen, löschen, neu anordnen und einfügen; ausgewählte Seiten als neues PDF speichern","Pivoter, supprimer, réorganiser et insérer des pages ; enregistrer une sélection dans un nouveau PDF","Girar, eliminar, reordenar e insertar páginas; guardar las páginas seleccionadas como PDF nuevo","Ruota, elimina, riordina e inserisci pagine; salva le pagine selezionate come nuovo PDF","Girar, excluir, reordenar e inserir páginas; salvar páginas selecionadas como novo PDF",旋转、删除、重新排列和插入页面；将所选页面另存为新 PDF,ページの回転・削除・並べ替え・挿入、選択したページを新しい PDF として保存
+Feature6,705,Text,,Crop pages,Sayfa kırpma,Обрезка страниц,Обрізання сторінок,Səhifələri kəsin,Беттерді қию,Sahifalarni qirqish,Seiten zuschneiden,Rognage des pages,Recorte de páginas,Ritaglio delle pagine,Corte de páginas,裁剪页面,ページのトリミング
+Feature7,706,Text,,Undo and redo for every change,Her değişiklik için geri al ve yinele,Отмена и повтор любого изменения,Скасування й повтор будь-якої зміни,Hər dəyişiklik üçün geri al və təkrarla,Әр өзгеріс үшін болдырмау және қайталау,Har bir oʻzgarish uchun ortga qaytarish va takrorlash,Rückgängig und Wiederholen für jede Änderung,Annuler et rétablir pour chaque modification,Deshacer y rehacer cualquier cambio,Annulla e ripeti per ogni modifica,Desfazer e refazer qualquer alteração,每项更改均可撤销和重做,すべての変更を元に戻す・やり直し
+Feature8,707,Text,,Paste an image from the clipboard or place one from a file,Panodan görsel yapıştırma veya dosyadan görsel yerleştirme,Вставка изображения из буфера обмена или из файла,Вставлення зображення з буфера обміну або з файлу,Mübadilə buferindən şəkil yapışdırın və ya fayldan yerləşdirin,Суретті алмасу буферінен қою немесе файлдан орналастыру,Rasmni almashish buferidan qoʻyish yoki fayldan joylashtirish,Bild aus der Zwischenablage einfügen oder aus einer Datei platzieren,Coller une image depuis le presse-papiers ou la placer depuis un fichier,Pegar una imagen desde el portapapeles o colocarla desde un archivo,Incolla un’immagine dagli appunti o inseriscila da un file,Colar uma imagem da área de transferência ou inserir a partir de um arquivo,从剪贴板粘贴图像，或从文件放置图像,クリップボードから画像を貼り付け、またはファイルから配置
+Feature9,708,Text,,"Your own library of signatures and stamps, with white-background removal",Beyaz arka plan kaldırmalı kendi imza ve kaşe kitaplığınız,Собственная библиотека подписей и печатей с удалением белого фона,Власна бібліотека підписів і печаток із прибиранням білого фону,Ağ fonu silmə imkanı ilə öz imza və möhür kitabxananız,Ақ фонды алып тастау мүмкіндігі бар өз қолтаңбалар мен мөрлер кітапханаңыз,Oq fonni olib tashlash imkoniyati bilan oʻz imzo va muhrlar kutubxonangiz,"Eigene Bibliothek mit Unterschriften und Stempeln, mit Entfernung des weißen Hintergrunds","Votre bibliothèque de signatures et de tampons, avec suppression du fond blanc","Tu propia biblioteca de firmas y sellos, con eliminación del fondo blanco","La tua raccolta di firme e timbri, con rimozione dello sfondo bianco","Sua própria biblioteca de assinaturas e carimbos, com remoção do fundo branco",自己的签名和印章库，可去除白色背景,白い背景を削除できる、自分専用の署名とスタンプのライブラリ
+Feature10,709,Text,,"Highlight, rectangle, ellipse, line, arrow and freehand pen, saved as standard PDF annotations","Vurgulama, dikdörtgen, elips, çizgi, ok ve serbest kalem; standart PDF notu olarak kaydedilir","Выделение, прямоугольник, эллипс, линия, стрелка и перо; сохраняются как стандартные аннотации PDF","Маркер, прямокутник, еліпс, лінія, стрілка й перо; зберігаються як стандартні анотації PDF","Vurğulama, düzbucaqlı, ellips, xətt, ox və qələm; standart PDF annotasiyaları kimi saxlanılır","Ерекшелеу, тіктөртбұрыш, эллипс, сызық, нұсқар және қалам; стандартты PDF аннотациялары","Ajratish, toʻrtburchak, ellips, chiziq, strelka va qalam; standart PDF annotatsiyalari sifatida","Hervorheben, Rechteck, Ellipse, Linie, Pfeil und Stift, gespeichert als Standard-PDF-Anmerkungen","Surligneur, rectangle, ellipse, ligne, flèche et crayon, enregistrés comme annotations PDF standard","Resaltado, rectángulo, elipse, línea, flecha y lápiz, guardados como anotaciones PDF estándar","Evidenziatore, rettangolo, ellisse, linea, freccia e penna, salvati come annotazioni PDF standard","Realce, retângulo, elipse, linha, seta e caneta, salvos como anotações PDF padrão",高亮、矩形、椭圆、直线、箭头和画笔，以标准 PDF 注释保存,ハイライト、四角形、楕円、直線、矢印、ペン。標準の PDF 注釈として保存
+Feature11,710,Text,,"Print dialog with live preview, page ranges, paper size, scaling and color or grayscale","Canlı önizlemeli yazdırma: sayfa aralığı, kâğıt boyutu, ölçek, renkli veya gri tonlamalı","Печать с предпросмотром: диапазон страниц, размер бумаги, масштаб, цветная или чёрно-белая","Друк із попереднім переглядом: діапазон сторінок, розмір паперу, масштаб, колір або сірий","Canlı önbaxışlı çap: səhifə aralığı, kağız ölçüsü, miqyas, rəngli və ya boz tonlar","Алдын ала қарап басып шығару: бет ауқымы, қағаз өлшемі, масштаб, түсті немесе сұр","Oldindan koʻrish bilan chop etish: sahifalar oraligʻi, qogʻoz oʻlchami, masshtab, rang yoki kulrang","Druckdialog mit Live-Vorschau, Seitenbereich, Papierformat, Skalierung, Farbe oder Graustufen","Impression avec aperçu en direct, plage de pages, format de papier, échelle, couleur ou niveaux de gris","Impresión con vista previa en directo, intervalo de páginas, tamaño de papel, escala, color o grises","Stampa con anteprima in tempo reale, intervallo di pagine, formato carta, scala, colore o grigi","Impressão com visualização ao vivo, intervalo de páginas, tamanho do papel, escala, cor ou cinza",带实时预览的打印：页面范围、纸张大小、缩放、彩色或灰度,ライブプレビュー付き印刷：ページ範囲、用紙サイズ、拡大縮小、カラーまたはグレースケール
+Feature12,711,Text,,Manual two-sided printing for printers without a duplex unit,Dupleks ünitesi olmayan yazıcılar için elle çift taraflı yazdırma,Ручная двусторонняя печать для принтеров без дуплекса,Ручний двобічний друк для принтерів без дуплекса,Dupleks bloku olmayan printerlər üçün əl ilə ikitərəfli çap,Дуплекс блогы жоқ принтерлер үшін қолмен екі жақты басып шығару,Dupleks bloki boʻlmagan printerlar uchun qoʻlda ikki tomonlama chop etish,Manueller beidseitiger Druck für Drucker ohne Duplexeinheit,Recto verso manuel pour les imprimantes sans unité recto verso,Impresión a doble cara manual para impresoras sin unidad dúplex,Fronte-retro manuale per stampanti senza unità duplex,Frente e verso manual para impressoras sem unidade duplex,为没有双面单元的打印机提供手动双面打印,両面ユニットのないプリンター向けの手動両面印刷
+Feature13,712,Text,,"Scan from network scanners (eSCL / AirScan) found automatically, without vendor drivers",Kendiliğinden bulunan ağ tarayıcılarından (eSCL / AirScan) sürücüsüz tarama,"Сканирование с сетевых сканеров (eSCL / AirScan), найденных автоматически, без драйверов","Сканування з мережевих сканерів (eSCL / AirScan), знайдених автоматично, без драйверів",Avtomatik tapılan şəbəkə skanerlərindən (eSCL / AirScan) drayversiz skan,Автоматты табылатын желілік сканерлерден (eSCL / AirScan) драйверсіз сканерлеу,Avtomatik topiladigan tarmoq skanerlaridan (eSCL / AirScan) drayversiz skanerlash,"Scannen von automatisch gefundenen Netzwerkscannern (eSCL / AirScan), ohne Herstellertreiber","Numérisation depuis les scanners réseau (eSCL / AirScan) détectés automatiquement, sans pilote","Escaneo desde escáneres de red (eSCL / AirScan) detectados automáticamente, sin controladores","Scansione da scanner di rete (eSCL / AirScan) trovati automaticamente, senza driver del produttore","Digitalização em scanners de rede (eSCL / AirScan) encontrados automaticamente, sem drivers",从自动发现的网络扫描仪（eSCL / AirScan）扫描，无需厂商驱动程序,自動検出したネットワークスキャナー（eSCL / AirScan）から、ドライバーなしでスキャン
+Feature14,713,Text,,"Glass or document feeder, one- or two-sided, color, resolution and page size","Cam veya belge besleyici, tek veya çift taraflı, renk, çözünürlük ve sayfa boyutu","Стекло или автоподатчик, одно- или двусторонний режим, цвет, разрешение и размер страницы","Скло або автоподавач, одностороннє чи двостороннє, колір, роздільна здатність, розмір","Şüşə və ya sənəd qidalandırıcısı, birtərəfli və ya ikitərəfli, rəng, ayırdetmə və ölçü","Әйнек немесе беру құрылғысы, бір немесе екі жақты, түс, ажыратымдылық және бет өлшемі","Oyna yoki hujjat uzatgichi, bir yoki ikki tomonlama, rang, aniqlik va sahifa oʻlchami","Vorlagenglas oder Einzug, einseitig oder beidseitig, Farbe, Auflösung und Seitenformat","Vitre ou chargeur, recto ou recto verso, couleur, résolution et format de page","Cristal o alimentador de documentos, una o doble cara, color, resolución y tamaño de página","Vetro o alimentatore, solo fronte o fronte/retro, colore, risoluzione e formato pagina","Vidro ou alimentador, só frente ou frente e verso, cor, resolução e tamanho da página",玻璃板或进纸器、单面或双面、颜色、分辨率和页面大小,原稿台またはフィーダー、片面または両面、カラー、解像度、ページサイズ
+Feature15,714,Text,,"Scan preview, skip blank pages, straighten pages and crop to content","Tarama önizlemesi, boş sayfa atlama, eğri sayfa düzeltme ve içeriğe göre kırpma","Предпросмотр, пропуск пустых страниц, выравнивание и обрезка по содержимому","Попередній перегляд, пропуск порожніх сторінок, вирівнювання й обрізання за вмістом","Skan önbaxışı, boş səhifələri ötürmə, əyri səhifələri düzəltmə və məzmuna görə kəsmə","Алдын ала қарау, бос беттерді өткізу, қисық беттерді түзету және мазмұн бойынша кесу","Oldindan koʻrish, boʻsh sahifalarni oʻtkazish, qiyshiq sahifalarni toʻgʻrilash, mazmun boʻyicha qirqish","Scan-Vorschau, leere Seiten überspringen, Seiten begradigen und auf Inhalt zuschneiden","Aperçu de numérisation, pages blanches ignorées, redressement et rognage au contenu","Vista previa, omitir páginas en blanco, enderezar páginas y recortar al contenido","Anteprima, salto delle pagine vuote, raddrizzamento e ritaglio al contenuto","Visualização, pular páginas em branco, endireitar páginas e recortar ao conteúdo",扫描预览、跳过空白页、拉直页面、裁剪到内容,スキャンのプレビュー、白紙ページのスキップ、傾き補正、内容に合わせたトリミング
+Feature16,715,Text,,ID card and passport layouts at real size on A4,A4'e gerçek boyutta kimlik kartı ve pasaport düzenleri,Макеты удостоверения личности и паспорта в натуральную величину на A4,Макети посвідчення й паспорта в натуральну величину на A4,A4-də real ölçüdə şəxsiyyət vəsiqəsi və pasport düzənləri,A4 парағында нақты өлшемдегі жеке куәлік пен төлқұжат макеттері,A4 varaqda haqiqiy oʻlchamdagi ID karta va pasport maketlari,Vorlagen für Ausweiskarte und Reisepass in Originalgröße auf A4,Modèles carte d’identité et passeport en taille réelle sur A4,Plantillas de documento de identidad y pasaporte a tamaño real en A4,Layout per carta d’identità e passaporto a grandezza reale su A4,Layouts de cartão de identidade e passaporte em tamanho real no A4,身份证件卡和护照版式，在 A4 纸上按实际尺寸打印,ID カードとパスポートを A4 に実寸でレイアウト
+Feature17,716,Text,,"Scan profiles, and scanning straight to a folder as PDF, JPEG or PNG","Tarama profilleri; PDF, JPEG veya PNG olarak doğrudan klasöre tarama","Профили сканирования и сохранение прямо в папку в PDF, JPEG или PNG","Профілі сканування й сканування просто в папку: PDF, JPEG або PNG","Skan profilləri; birbaşa qovluğa PDF, JPEG və ya PNG kimi skan","Сканерлеу профильдері; тікелей қалтаға PDF, JPEG немесе PNG ретінде сканерлеу","Skanerlash profillari; toʻgʻridan-toʻgʻri jildga PDF, JPEG yoki PNG sifatida skanerlash","Scanprofile und Scannen direkt in einen Ordner als PDF, JPEG oder PNG","Profils de numérisation et numérisation directe dans un dossier en PDF, JPEG ou PNG","Perfiles de escaneo y escaneo directo a una carpeta en PDF, JPEG o PNG","Profili di scansione e scansione diretta in una cartella come PDF, JPEG o PNG","Perfis de digitalização e digitalização direto para uma pasta em PDF, JPEG ou PNG",扫描配置文件，可直接扫描到文件夹并保存为 PDF、JPEG 或 PNG,スキャンプロファイル、PDF・JPEG・PNG 形式でフォルダーへ直接スキャン
+Feature18,717,Text,,14 UI languages,14 arayüz dili,14 языков интерфейса,14 мов інтерфейсу,14 interfeys dili,14 интерфейс тілі,14 interfeys tili,14 Sprachen der Benutzeroberfläche,Interface en 14 langues,Interfaz en 14 idiomas,Interfaccia in 14 lingue,Interface em 14 idiomas,14 种界面语言,14 の UI 言語
+Feature19,718,Text,,"No account, no ads, no telemetry; settings stay on your computer","Hesap, reklam ve telemetri yok; ayarlar bilgisayarınızda kalır","Без учётной записи, рекламы и телеметрии; настройки хранятся на вашем компьютере","Без облікового запису, реклами й телеметрії; налаштування залишаються на комп’ютері","Hesab, reklam və telemetriya yoxdur; ayarlar kompüterinizdə qalır","Тіркелгі, жарнама және телеметрия жоқ; баптаулар компьютеріңізде қалады","Hisob, reklama va telemetriya yoʻq; sozlamalar kompyuteringizda qoladi","Kein Konto, keine Werbung, keine Telemetrie; Einstellungen bleiben auf Ihrem Computer","Pas de compte, pas de publicité, pas de télémétrie ; vos paramètres restent sur votre ordinateur","Sin cuenta, sin anuncios, sin telemetría; la configuración se queda en tu equipo","Nessun account, pubblicità o telemetria; le impostazioni restano sul tuo computer","Sem conta, sem anúncios, sem telemetria; as configurações ficam no seu computador",无需账户，无广告，无遥测；设置保存在您的电脑上,アカウント不要、広告なし、テレメトリなし。設定はお使いのコンピューターに保存
+Feature20,719,Text,,Free and open source (Apache License 2.0),Ücretsiz ve açık kaynak (Apache Lisansı 2.0),Бесплатно и с открытым исходным кодом (лицензия Apache 2.0),Безкоштовно й з відкритим кодом (Apache License 2.0),Pulsuz və açıq mənbə (Apache License 2.0),Тегін әрі ашық бастапқы код (Apache License 2.0),Bepul va ochiq kod (Apache License 2.0),Kostenlos und Open Source (Apache License 2.0),Gratuit et open source (licence Apache 2.0),Gratis y de código abierto (licencia Apache 2.0),Gratuito e open source (licenza Apache 2.0),Gratuito e de código aberto (licença Apache 2.0),免费开源（Apache License 2.0）,無料のオープンソース（Apache License 2.0）
+MinimumHardwareReq1,800,Text,,,,,,,,,,,,,,,
+MinimumHardwareReq2,801,Text,,,,,,,,,,,,,,,
+MinimumHardwareReq3,802,Text,,,,,,,,,,,,,,,
+MinimumHardwareReq4,803,Text,,,,,,,,,,,,,,,
+MinimumHardwareReq5,804,Text,,,,,,,,,,,,,,,
+MinimumHardwareReq6,805,Text,,,,,,,,,,,,,,,
+MinimumHardwareReq7,806,Text,,,,,,,,,,,,,,,
+MinimumHardwareReq8,807,Text,,,,,,,,,,,,,,,
+MinimumHardwareReq9,808,Text,,,,,,,,,,,,,,,
+MinimumHardwareReq10,809,Text,,,,,,,,,,,,,,,
+MinimumHardwareReq11,810,Text,,,,,,,,,,,,,,,
+RecommendedHardwareReq1,850,Text,,,,,,,,,,,,,,,
+RecommendedHardwareReq2,851,Text,,,,,,,,,,,,,,,
+RecommendedHardwareReq3,852,Text,,,,,,,,,,,,,,,
+RecommendedHardwareReq4,853,Text,,,,,,,,,,,,,,,
+RecommendedHardwareReq5,854,Text,,,,,,,,,,,,,,,
+RecommendedHardwareReq6,855,Text,,,,,,,,,,,,,,,
+RecommendedHardwareReq7,856,Text,,,,,,,,,,,,,,,
+RecommendedHardwareReq8,857,Text,,,,,,,,,,,,,,,
+RecommendedHardwareReq9,858,Text,,,,,,,,,,,,,,,
+RecommendedHardwareReq10,859,Text,,,,,,,,,,,,,,,
+RecommendedHardwareReq11,860,Text,,,,,,,,,,,,,,,
+SearchTerm1,900,Text,,PDF editor,PDF düzenleyici,редактор PDF,редактор PDF,PDF redaktoru,PDF редакторы,PDF tahrirlash,PDF bearbeiten,éditeur PDF,editor PDF,editor PDF,editor de PDF,PDF编辑器,PDF編集
+SearchTerm2,901,Text,,PDF viewer,PDF görüntüleyici,просмотр PDF,переглядач PDF,PDF oxuyucu,PDF оқу,PDF oʻqish,PDF Viewer,lecteur PDF,visor PDF,visualizzatore PDF,leitor de PDF,PDF阅读器,PDFビューアー
+SearchTerm3,902,Text,,scan to PDF,PDF'e tara,сканировать в PDF,сканування в PDF,PDF-ə skan,PDF-ке сканерлеу,PDF skanerlash,PDF scannen,numériser en PDF,escanear a PDF,scansione in PDF,digitalizar PDF,扫描成PDF,PDFスキャン
+SearchTerm4,903,Text,,network scanner,ağ tarayıcı,сетевой сканер,мережевий сканер,şəbəkə skaneri,желілік сканер,tarmoq skaneri,Netzwerkscanner,scanner réseau,escáner de red,scanner di rete,scanner de rede,网络扫描仪,ネットワークスキャナー
+SearchTerm5,904,Text,,sign PDF,PDF imzala,подписать PDF,підписати PDF,PDF imzalamaq,PDF қол қою,PDF imzolash,PDF unterschreiben,signer PDF,firmar PDF,firmare PDF,assinar PDF,PDF签名,PDF署名
+SearchTerm6,905,Text,,print PDF,PDF yazdır,печать PDF,друк PDF,PDF çap,PDF басып шығару,PDF chop etish,PDF drucken,imprimer PDF,imprimir PDF,stampare PDF,imprimir PDF,PDF打印,PDF印刷
+SearchTerm7,906,Text,,merge PDF pages,PDF sayfa birleştir,объединить страницы PDF,об’єднати PDF,PDF birləşdirmək,редактор PDF,PDF birlashtirish,PDF Seiten zusammenfügen,fusionner PDF,unir PDF,unire PDF,juntar PDF,PDF合并,PDF結合
+TrailerToPlayAtTopOfListing,999,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+Trailer1,1000,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+Trailer2,1001,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+Trailer3,1002,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+Trailer4,1003,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+Trailer5,1004,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+Trailer6,1005,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+Trailer7,1006,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+Trailer8,1007,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+Trailer9,1008,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+Trailer10,1009,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+Trailer11,1010,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+Trailer12,1011,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+Trailer13,1012,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+Trailer14,1013,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+Trailer15,1014,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+TrailerTitle1,1020,Text,,,,,,,,,,,,,,,
+TrailerTitle2,1021,Text,,,,,,,,,,,,,,,
+TrailerTitle3,1022,Text,,,,,,,,,,,,,,,
+TrailerTitle4,1023,Text,,,,,,,,,,,,,,,
+TrailerTitle5,1024,Text,,,,,,,,,,,,,,,
+TrailerTitle6,1025,Text,,,,,,,,,,,,,,,
+TrailerTitle7,1026,Text,,,,,,,,,,,,,,,
+TrailerTitle8,1027,Text,,,,,,,,,,,,,,,
+TrailerTitle9,1028,Text,,,,,,,,,,,,,,,
+TrailerTitle10,1029,Text,,,,,,,,,,,,,,,
+TrailerTitle11,1030,Text,,,,,,,,,,,,,,,
+TrailerTitle12,1031,Text,,,,,,,,,,,,,,,
+TrailerTitle13,1032,Text,,,,,,,,,,,,,,,
+TrailerTitle14,1033,Text,,,,,,,,,,,,,,,
+TrailerTitle15,1034,Text,,,,,,,,,,,,,,,
+TrailerThumbnail1,1040,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+TrailerThumbnail2,1041,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+TrailerThumbnail3,1042,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+TrailerThumbnail4,1043,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+TrailerThumbnail5,1044,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+TrailerThumbnail6,1045,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+TrailerThumbnail7,1046,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+TrailerThumbnail8,1047,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+TrailerThumbnail9,1048,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+TrailerThumbnail10,1049,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+TrailerThumbnail11,1050,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+TrailerThumbnail12,1051,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+TrailerThumbnail13,1052,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+TrailerThumbnail14,1053,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+TrailerThumbnail15,1054,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+TrailerClosedCaption1,1055,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+TrailerClosedCaption2,1056,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+TrailerClosedCaption3,1057,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+TrailerClosedCaption4,1058,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+TrailerClosedCaption5,1059,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+TrailerClosedCaption6,1060,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+TrailerClosedCaption7,1061,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+TrailerClosedCaption8,1062,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+TrailerClosedCaption9,1063,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+TrailerClosedCaption10,1064,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+TrailerClosedCaption11,1065,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+TrailerClosedCaption12,1066,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+TrailerClosedCaption13,1067,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+TrailerClosedCaption14,1068,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+TrailerClosedCaption15,1069,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+TrailerAudioDescription1,1070,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+TrailerAudioDescription2,1071,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+TrailerAudioDescription3,1072,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+TrailerAudioDescription4,1073,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+TrailerAudioDescription5,1074,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+TrailerAudioDescription6,1075,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+TrailerAudioDescription7,1076,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+TrailerAudioDescription8,1077,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+TrailerAudioDescription9,1078,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+TrailerAudioDescription10,1079,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+TrailerAudioDescription11,1080,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+TrailerAudioDescription12,1081,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+TrailerAudioDescription13,1082,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+TrailerAudioDescription14,1083,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+TrailerAudioDescription15,1084,Relative path (or URL to file in Partner Center),,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,
