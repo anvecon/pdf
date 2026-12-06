@@ -1,0 +1,949 @@
+{
+ "image": "id-td1.png",
+ "specimen": "id-td1",
+ "variant": "clean, 300 dpi",
+ "widthPx": 1011,
+ "heightPx": 638,
+ "dpi": 300,
+ "document": "Fictional identity card (ICAO 9303 TD1), issuing state UTOPIA (UTO), Turkish/English labels",
+ "mrz": {
+  "format": "TD1",
+  "lines": [
+   "IDUTOA0K3917260<<<<<<<<<<<<<<<",
+   "9502149F3308132UTO<<<<<<<<<<<4",
+   "SAHINOGLU<<GULCIN<ISIL<<<<<<<<"
+  ]
+ },
+ "fields": {
+  "documentType": "ID",
+  "issuingState": "UTO",
+  "documentNumber": "A0K391726",
+  "surname": "ŞAHİNOĞLU",
+  "surnameLatin": "SAHINOGLU",
+  "givenNames": "GÜLÇİN IŞIL",
+  "givenNamesLatin": "GULCIN ISIL",
+  "nationality": "UTO",
+  "dateOfBirth": "1995-02-14",
+  "sex": "F",
+  "dateOfExpiry": "2033-08-13"
+ },
+ "lines": [
+  {
+   "text": "ÜTOPYA CUMHURİYETİ / REPUBLIC OF UTOPIA",
+   "kind": "heading",
+   "sizePt": 6.5,
+   "bbox": [
+    35,
+    27,
+    625,
+    53
+   ],
+   "words": [
+    {
+     "text": "ÜTOPYA",
+     "bbox": [
+      35,
+      28,
+      138,
+      53
+     ]
+    },
+    {
+     "text": "CUMHURİYETİ",
+     "bbox": [
+      145,
+      27,
+      327,
+      53
+     ]
+    },
+    {
+     "text": "/",
+     "bbox": [
+      334,
+      33,
+      344,
+      53
+     ]
+    },
+    {
+     "text": "REPUBLIC",
+     "bbox": [
+      351,
+      33,
+      477,
+      53
+     ]
+    },
+    {
+     "text": "OF",
+     "bbox": [
+      484,
+      33,
+      519,
+      53
+     ]
+    },
+    {
+     "text": "UTOPIA",
+     "bbox": [
+      526,
+      33,
+      625,
+      53
+     ]
+    }
+   ]
+  },
+  {
+   "text": "KİMLİK KARTI / IDENTITY CARD",
+   "kind": "heading",
+   "sizePt": 5.5,
+   "bbox": [
+    35,
+    72,
+    368,
+    94
+   ],
+   "words": [
+    {
+     "text": "KİMLİK",
+     "bbox": [
+      35,
+      72,
+      112,
+      94
+     ]
+    },
+    {
+     "text": "KARTI",
+     "bbox": [
+      118,
+      77,
+      181,
+      94
+     ]
+    },
+    {
+     "text": "/",
+     "bbox": [
+      187,
+      77,
+      196,
+      94
+     ]
+    },
+    {
+     "text": "IDENTITY",
+     "bbox": [
+      202,
+      77,
+      302,
+      94
+     ]
+    },
+    {
+     "text": "CARD",
+     "bbox": [
+      308,
+      77,
+      368,
+      94
+     ]
+    }
+   ]
+  },
+  {
+   "text": "SPECIMEN",
+   "kind": "heading",
+   "sizePt": 7.5,
+   "bbox": [
+    748,
+    84,
+    901,
+    106
+   ],
+   "words": [
+    {
+     "text": "SPECIMEN",
+     "bbox": [
+      748,
+      84,
+      901,
+      106
+     ]
+    }
+   ]
+  },
+  {
+   "text": "Soyadı / Surname",
+   "kind": "label",
+   "sizePt": 4.8,
+   "bbox": [
+    278,
+    133,
+    443,
+    153
+   ],
+   "words": [
+    {
+     "text": "Soyadı",
+     "bbox": [
+      278,
+      133,
+      340,
+      153
+     ]
+    },
+    {
+     "text": "/",
+     "bbox": [
+      345,
+      134,
+      352,
+      148
+     ]
+    },
+    {
+     "text": "Surname",
+     "bbox": [
+      357,
+      134,
+      443,
+      148
+     ]
+    }
+   ]
+  },
+  {
+   "text": "ŞAHİNOĞLU",
+   "kind": "value",
+   "sizePt": 7,
+   "bbox": [
+    278,
+    154,
+    447,
+    188
+   ],
+   "words": [
+    {
+     "text": "ŞAHİNOĞLU",
+     "bbox": [
+      278,
+      154,
+      447,
+      188
+     ]
+    }
+   ]
+  },
+  {
+   "text": "Seri No / Document No",
+   "kind": "label",
+   "sizePt": 4.8,
+   "bbox": [
+    650,
+    133,
+    867,
+    148
+   ],
+   "words": [
+    {
+     "text": "Seri",
+     "bbox": [
+      650,
+      133,
+      686,
+      148
+     ]
+    },
+    {
+     "text": "No",
+     "bbox": [
+      691,
+      134,
+      718,
+      148
+     ]
+    },
+    {
+     "text": "/",
+     "bbox": [
+      723,
+      134,
+      731,
+      148
+     ]
+    },
+    {
+     "text": "Document",
+     "bbox": [
+      736,
+      134,
+      834,
+      148
+     ]
+    },
+    {
+     "text": "No",
+     "bbox": [
+      839,
+      134,
+      867,
+      148
+     ]
+    }
+   ]
+  },
+  {
+   "text": "A0K391726",
+   "kind": "value",
+   "sizePt": 7,
+   "bbox": [
+    650,
+    160,
+    803,
+    181
+   ],
+   "words": [
+    {
+     "text": "A0K391726",
+     "bbox": [
+      650,
+      160,
+      803,
+      181
+     ]
+    }
+   ]
+  },
+  {
+   "text": "Adı / Given name(s)",
+   "kind": "label",
+   "sizePt": 4.8,
+   "bbox": [
+    278,
+    204,
+    460,
+    223
+   ],
+   "words": [
+    {
+     "text": "Adı",
+     "bbox": [
+      278,
+      204,
+      308,
+      219
+     ]
+    },
+    {
+     "text": "/",
+     "bbox": [
+      313,
+      205,
+      321,
+      219
+     ]
+    },
+    {
+     "text": "Given",
+     "bbox": [
+      326,
+      204,
+      380,
+      219
+     ]
+    },
+    {
+     "text": "name(s)",
+     "bbox": [
+      385,
+      205,
+      460,
+      223
+     ]
+    }
+   ]
+  },
+  {
+   "text": "GÜLÇİN IŞIL",
+   "kind": "value",
+   "sizePt": 7,
+   "bbox": [
+    278,
+    225,
+    444,
+    259
+   ],
+   "words": [
+    {
+     "text": "GÜLÇİN",
+     "bbox": [
+      278,
+      225,
+      386,
+      259
+     ]
+    },
+    {
+     "text": "IŞIL",
+     "bbox": [
+      393,
+      231,
+      444,
+      259
+     ]
+    }
+   ]
+  },
+  {
+   "text": "Cinsiyeti / Sex",
+   "kind": "label",
+   "sizePt": 4.8,
+   "bbox": [
+    650,
+    204,
+    779,
+    224
+   ],
+   "words": [
+    {
+     "text": "Cinsiyeti",
+     "bbox": [
+      650,
+      204,
+      729,
+      224
+     ]
+    },
+    {
+     "text": "/",
+     "bbox": [
+      734,
+      205,
+      741,
+      219
+     ]
+    },
+    {
+     "text": "Sex",
+     "bbox": [
+      747,
+      205,
+      779,
+      219
+     ]
+    }
+   ]
+  },
+  {
+   "text": "K / F",
+   "kind": "value",
+   "sizePt": 7,
+   "bbox": [
+    650,
+    231,
+    709,
+    252
+   ],
+   "words": [
+    {
+     "text": "K",
+     "bbox": [
+      650,
+      231,
+      668,
+      252
+     ]
+    },
+    {
+     "text": "/",
+     "bbox": [
+      676,
+      231,
+      686,
+      252
+     ]
+    },
+    {
+     "text": "F",
+     "bbox": [
+      694,
+      231,
+      709,
+      252
+     ]
+    }
+   ]
+  },
+  {
+   "text": "Doğum Tarihi / Date of birth",
+   "kind": "label",
+   "sizePt": 4.8,
+   "bbox": [
+    278,
+    273,
+    542,
+    294
+   ],
+   "words": [
+    {
+     "text": "Doğum",
+     "bbox": [
+      278,
+      273,
+      348,
+      294
+     ]
+    },
+    {
+     "text": "Tarihi",
+     "bbox": [
+      353,
+      274,
+      405,
+      289
+     ]
+    },
+    {
+     "text": "/",
+     "bbox": [
+      410,
+      275,
+      418,
+      289
+     ]
+    },
+    {
+     "text": "Date",
+     "bbox": [
+      423,
+      275,
+      467,
+      289
+     ]
+    },
+    {
+     "text": "of",
+     "bbox": [
+      472,
+      274,
+      491,
+      289
+     ]
+    },
+    {
+     "text": "birth",
+     "bbox": [
+      496,
+      274,
+      542,
+      289
+     ]
+    }
+   ]
+  },
+  {
+   "text": "14.02.1995",
+   "kind": "value",
+   "sizePt": 7,
+   "bbox": [
+    278,
+    301,
+    427,
+    322
+   ],
+   "words": [
+    {
+     "text": "14.02.1995",
+     "bbox": [
+      278,
+      301,
+      427,
+      322
+     ]
+    }
+   ]
+  },
+  {
+   "text": "Son Geçerlilik / Valid until",
+   "kind": "label",
+   "sizePt": 4.8,
+   "bbox": [
+    650,
+    274,
+    888,
+    294
+   ],
+   "words": [
+    {
+     "text": "Son",
+     "bbox": [
+      650,
+      275,
+      685,
+      289
+     ]
+    },
+    {
+     "text": "Geçerlilik",
+     "bbox": [
+      691,
+      274,
+      777,
+      294
+     ]
+    },
+    {
+     "text": "/",
+     "bbox": [
+      782,
+      275,
+      790,
+      289
+     ]
+    },
+    {
+     "text": "Valid",
+     "bbox": [
+      795,
+      274,
+      840,
+      289
+     ]
+    },
+    {
+     "text": "until",
+     "bbox": [
+      845,
+      274,
+      888,
+      289
+     ]
+    }
+   ]
+  },
+  {
+   "text": "13.08.2033",
+   "kind": "value",
+   "sizePt": 7,
+   "bbox": [
+    650,
+    301,
+    799,
+    322
+   ],
+   "words": [
+    {
+     "text": "13.08.2033",
+     "bbox": [
+      650,
+      301,
+      799,
+      322
+     ]
+    }
+   ]
+  },
+  {
+   "text": "Doğum yeri: Şirinçağıl, Gölçeşme   Uyruğu / Nationality: UTO",
+   "kind": "text",
+   "sizePt": 4.8,
+   "bbox": [
+    35,
+    377,
+    601,
+    398
+   ],
+   "words": [
+    {
+     "text": "Doğum",
+     "bbox": [
+      35,
+      377,
+      105,
+      398
+     ]
+    },
+    {
+     "text": "yeri:",
+     "bbox": [
+      110,
+      378,
+      151,
+      398
+     ]
+    },
+    {
+     "text": "Şirinçağıl,",
+     "bbox": [
+      156,
+      377,
+      246,
+      398
+     ]
+    },
+    {
+     "text": "Gölçeşme",
+     "bbox": [
+      252,
+      378,
+      344,
+      398
+     ]
+    },
+    {
+     "text": "Uyruğu",
+     "bbox": [
+      359,
+      377,
+      430,
+      398
+     ]
+    },
+    {
+     "text": "/",
+     "bbox": [
+      435,
+      379,
+      442,
+      393
+     ]
+    },
+    {
+     "text": "Nationality:",
+     "bbox": [
+      447,
+      378,
+      555,
+      398
+     ]
+    },
+    {
+     "text": "UTO",
+     "bbox": [
+      560,
+      379,
+      601,
+      393
+     ]
+    }
+   ]
+  },
+  {
+   "text": "Türkçe: ç ğ ı İ ö ş ü  Ç Ğ I i Ö Ş Ü",
+   "kind": "text",
+   "sizePt": 4.8,
+   "bbox": [
+    35,
+    407,
+    329,
+    431
+   ],
+   "words": [
+    {
+     "text": "Türkçe:",
+     "bbox": [
+      35,
+      411,
+      103,
+      431
+     ]
+    },
+    {
+     "text": "ç",
+     "bbox": [
+      108,
+      415,
+      117,
+      431
+     ]
+    },
+    {
+     "text": "ğ",
+     "bbox": [
+      123,
+      410,
+      135,
+      431
+     ]
+    },
+    {
+     "text": "ı",
+     "bbox": [
+      140,
+      415,
+      145,
+      426
+     ]
+    },
+    {
+     "text": "İ",
+     "bbox": [
+      151,
+      407,
+      157,
+      426
+     ]
+    },
+    {
+     "text": "ö",
+     "bbox": [
+      162,
+      412,
+      175,
+      426
+     ]
+    },
+    {
+     "text": "ş",
+     "bbox": [
+      180,
+      415,
+      189,
+      431
+     ]
+    },
+    {
+     "text": "ü",
+     "bbox": [
+      195,
+      412,
+      207,
+      426
+     ]
+    },
+    {
+     "text": "Ç",
+     "bbox": [
+      217,
+      412,
+      230,
+      431
+     ]
+    },
+    {
+     "text": "Ğ",
+     "bbox": [
+      235,
+      407,
+      250,
+      426
+     ]
+    },
+    {
+     "text": "I",
+     "bbox": [
+      255,
+      412,
+      262,
+      426
+     ]
+    },
+    {
+     "text": "i",
+     "bbox": [
+      267,
+      411,
+      272,
+      426
+     ]
+    },
+    {
+     "text": "Ö",
+     "bbox": [
+      277,
+      407,
+      293,
+      426
+     ]
+    },
+    {
+     "text": "Ş",
+     "bbox": [
+      298,
+      412,
+      309,
+      431
+     ]
+    },
+    {
+     "text": "Ü",
+     "bbox": [
+      314,
+      407,
+      329,
+      426
+     ]
+    }
+   ]
+  },
+  {
+   "text": "IDUTOA0K3917260<<<<<<<<<<<<<<<",
+   "kind": "mrz",
+   "sizePt": 12.83,
+   "bbox": [
+    53,
+    468,
+    952,
+    504
+   ],
+   "words": [
+    {
+     "text": "IDUTOA0K3917260<<<<<<<<<<<<<<<",
+     "bbox": [
+      53,
+      468,
+      952,
+      504
+     ]
+    }
+   ]
+  },
+  {
+   "text": "9502149F3308132UTO<<<<<<<<<<<4",
+   "kind": "mrz",
+   "sizePt": 12.83,
+   "bbox": [
+    53,
+    522,
+    952,
+    558
+   ],
+   "words": [
+    {
+     "text": "9502149F3308132UTO<<<<<<<<<<<4",
+     "bbox": [
+      53,
+      522,
+      952,
+      558
+     ]
+    }
+   ]
+  },
+  {
+   "text": "SAHINOGLU<<GULCIN<ISIL<<<<<<<<",
+   "kind": "mrz",
+   "sizePt": 12.83,
+   "bbox": [
+    53,
+    576,
+    952,
+    612
+   ],
+   "words": [
+    {
+     "text": "SAHINOGLU<<GULCIN<ISIL<<<<<<<<",
+     "bbox": [
+      53,
+      576,
+      952,
+      612
+     ]
+    }
+   ]
+  }
+ ]
+}
