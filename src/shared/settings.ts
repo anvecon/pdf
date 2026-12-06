@@ -9,6 +9,7 @@
 import { DEFAULT_PRINT_SETTINGS, sanitizePrintSettings, type PrintSettings } from './print'
 import { DEFAULT_SCAN_PREFS, sanitizeScanPrefs, type ScanPrefs } from './scan'
 import { normalizeVersion, sanitizeUpdateInfo, type UpdateInfo } from './updates'
+import { OCR_LANGUAGES, type OcrLanguage } from '../core/ocr/types'
 
 export interface AppSettings {
   /** UI language: 'system' (follow the OS) or a supported locale code such as 'de' or 'pt-BR'. */
@@ -37,6 +38,8 @@ export interface AppSettings {
   latestRelease: UpdateInfo | null
   /** Version that last ran ('' = first start); "What's new" compares it. Written by main only. */
   lastSeenVersion: string
+  /** Recognition language of the OCR window ('auto' picks per line). */
+  ocrLanguage: OcrLanguage
 }
 
 /** Settings only the main process writes (after a dialog); updates from the renderer drop them. */
@@ -61,7 +64,8 @@ export const DEFAULT_SETTINGS: Readonly<AppSettings> = Object.freeze({
   skippedVersion: '',
   lastUpdateCheck: 0,
   latestRelease: null,
-  lastSeenVersion: ''
+  lastSeenVersion: '',
+  ocrLanguage: 'auto'
 })
 
 /** BCP 47-ish tag ('de', 'pt-BR', 'zh-CN') or 'system'. */
@@ -110,6 +114,9 @@ export function sanitizeSettings(input: unknown): Partial<AppSettings> {
   else if (sanitizeUpdateInfo(src.latestRelease)) out.latestRelease = sanitizeUpdateInfo(src.latestRelease)
   if (src.lastSeenVersion === '') out.lastSeenVersion = ''
   else if (normalizeVersion(src.lastSeenVersion)) out.lastSeenVersion = normalizeVersion(src.lastSeenVersion)!
+  if (typeof src.ocrLanguage === 'string' && (OCR_LANGUAGES as readonly string[]).includes(src.ocrLanguage)) {
+    out.ocrLanguage = src.ocrLanguage as OcrLanguage
+  }
   return out
 }
 

@@ -724,6 +724,29 @@ button {
 .toast.error {
   background: var(--danger);
 }
+/* A toast with an action button (e.g. "Recognise text (OCR)" after a scan). */
+.toast.with-action {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.toast-action {
+  flex: none;
+  padding: 4px 10px;
+  border: 1px solid rgb(255 255 255 / 0.6);
+  border-radius: 6px;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+.toast-action:hover {
+  background: rgb(255 255 255 / 0.15);
+}
+.toast-action:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
 
 /* ---- Settings dialog ---------------------------------------------------------------- */
 .settings-dialog {

@@ -24,6 +24,7 @@ import { WhatsNewDialog } from './components/WhatsNewDialog'
 import { shouldOfferUpdate, type UpdateInfo } from '../../shared/updates'
 import { PrintDialog } from './print/PrintDialog'
 import { ScanDialog, type ScanResultNote } from './scan/ScanDialog'
+import { OcrDialog } from './ocr/OcrDialog'
 import { insertIndex, scanFileName } from './scan/options'
 import { scannedPagesToPdf } from './scan/scanDocument'
 import type { ScannedPageData, ScanTarget } from '../../shared/scan'
@@ -61,7 +62,8 @@ import type { Rect } from './edit/geometry'
 const APP_NAME = 'Anvecon PDF'
 const UNSAVED_MARK = '•'
 
-type Toast = { kind: 'info' | 'error'; text: string } | null
+/** A short message; `action` adds a button (e.g. "Recognise text (OCR)" after a scan). */
+type Toast = { kind: 'info' | 'error'; text: string; action?: { label: string; run(): void } } | null
 
 /** Hit tolerance for clicking an annotation, in screen pixels. */
 const ANNOT_HIT_PX = 5
@@ -141,6 +143,7 @@ export default function App() {
   const [aboutOpen, setAboutOpen] = useState(false)
   const [printOpen, setPrintOpen] = useState(false)
   const [scanOpen, setScanOpen] = useState(false)
+  const [ocrOpen, setOcrOpen] = useState(false)
   // Update notification (installer build) and "What's new" after an update.
   const [appVersion, setAppVersion] = useState('')
   const [updatesSupported, setUpdatesSupported] = useState(true)
@@ -233,10 +236,10 @@ export default function App() {
   }, [tabsState.tabs])
 
   // ---- Notifications -------------------------------------------------------
-  const showToast = useCallback((kind: 'info' | 'error', text: string) => setToast({ kind, text }), [])
+  const showToast = useCallback((kind: 'info' | 'error', text: string, action?: { label: string; run(): void }) => setToast(action ? { kind, text, action } : { kind, text }), [])
   useEffect(() => {
     if (!toast) return
-    const id = window.setTimeout(() => setToast(null), toast.kind === 'error' ? 6000 : 2500)
+    const id = window.setTimeout(() => setToast(null), toast.action ? 12000 : toast.kind === 'error' ? 6000 : 2500)
     return () => window.clearTimeout(id)
   }, [toast])
 
@@ -1326,7 +1329,9 @@ export default function App() {
     async (pages: ScannedPageData[], target: ScanTarget, note?: ScanResultNote): Promise<boolean> => {
       const pdf = await scannedPagesToPdf(pages)
       // Cleanup outcome (blank pages removed, cleanup failed…) follows the result.
-      const report = (text: string): void => showToast(note?.important ? 'error' : 'info', note ? `${text} · ${note.text}` : text)
+      // The fresh scan is one click away from text recognition (ID cards and passports above all).
+      const ocrAction = { label: t('ocrCommand'), run: () => setOcrOpen(true) }
+      const report = (text: string): void => showToast(note?.important ? 'error' : 'info', note ? `${text} · ${note.text}` : text, ocrAction)
       if (target === 'new' || !documentStore.getState().bytes) {
         documentStore.openUnsaved(pdf, scanFileName())
         report(t('scanDone', { count: pages.length }))
@@ -1349,6 +1354,7 @@ export default function App() {
       try {
         const opened = await window.api.openPath(path)
         openDocument(opened.bytes, opened.path)
+        showToast('info', t('ocrScanOpened', { name: fileNameOf(opened.path) }), { label: t('ocrCommand'), run: () => setOcrOpen(true) })
       } catch (err) {
         showToast('error', t('errorDetail', { message: t('errorOpenNamed', { name: path }), detail: errorText(t, err) }))
       }
@@ -1431,6 +1437,9 @@ export default function App() {
         } else if (k === 'p') {
           e.preventDefault()
           if (doc) setPrintOpen(true)
+        } else if ((k === 'e' || e.code === 'KeyE') && !e.shiftKey && !e.altKey) {
+          e.preventDefault()
+          if (doc) setOcrOpen(true)
         } else if (k === 'v' && !e.shiftKey && !e.altKey) {
           if (isTextField(e.target) || !doc) return
           e.preventDefault()
@@ -1569,6 +1578,7 @@ export default function App() {
     !updateLater &&
     !printOpen &&
     !scanOpen &&
+    !ocrOpen &&
     shouldOfferUpdate(update.version, appVersion, settings.skippedVersion)
 
   // ---- Render ---------------------------------------------------------------------------
@@ -1592,6 +1602,7 @@ export default function App() {
         onSaveAs={() => void saveAs()}
         onPrint={() => setPrintOpen(true)}
         onScan={() => setScanOpen(true)}
+        onOcr={() => setOcrOpen(true)}
         onGoToPage={goToPage}
         onZoomIn={() => zoom(1)}
         onZoomOut={() => zoom(-1)}
@@ -1777,8 +1788,21 @@ export default function App() {
         </div>
       )}
       {toast && (
-        <div className={`toast ${toast.kind}`} role={toast.kind === 'error' ? 'alert' : 'status'}>
-          {toast.text}
+        <div className={toast.action ? `toast ${toast.kind} with-action` : `toast ${toast.kind}`} role={toast.kind === 'error' ? 'alert' : 'status'}>
+          <span>{toast.text}</span>
+          {toast.action && (
+            <button
+              type="button"
+              className="toast-action"
+              onClick={() => {
+                const run = toast.action?.run
+                setToast(null)
+                run?.()
+              }}
+            >
+              {toast.action.label}
+            </button>
+          )}
         </div>
       )}
       {settingsOpen && (
@@ -1815,6 +1839,19 @@ export default function App() {
             showToast('info', t('printSent', { printer: printer.displayName }))
           }}
           onClose={() => setPrintOpen(false)}
+        />
+      )}
+      {ocrOpen && doc && docState.bytes && (
+        <OcrDialog
+          key={docState.id ?? ''}
+          doc={doc}
+          bytes={docState.bytes}
+          initialPage={currentPage - 1}
+          docName={docState.name || t('untitled')}
+          docPath={docState.path}
+          language={settings.ocrLanguage}
+          onLanguageChange={(ocrLanguage) => settingsStore.update({ ocrLanguage })}
+          onClose={() => setOcrOpen(false)}
         />
       )}
       {scanOpen && (

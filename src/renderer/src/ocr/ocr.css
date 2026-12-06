@@ -1,0 +1,465 @@
+/* ---- OCR window (extends .settings-dialog) --------------------------------------------- */
+.settings-dialog.ocr-dialog {
+  width: min(1500px, calc(100vw - 24px));
+  max-width: none;
+  height: calc(100vh - 24px);
+  max-height: none;
+  overflow: hidden;
+}
+.ocr-content {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+.ocr-header {
+  flex: none;
+  gap: 12px;
+  margin: 0;
+  padding: 8px 10px 8px 16px;
+  border-bottom: 1px solid var(--border);
+}
+.ocr-header h2 {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+  white-space: nowrap;
+}
+.ocr-docname {
+  max-width: 22ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--muted);
+  font-weight: 400;
+  font-size: 13px;
+}
+.ocr-tools {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px 14px;
+  min-width: 0;
+}
+.ocr-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.ocr-pageof,
+.ocr-zoom {
+  min-width: 4.5em;
+  padding: 0 6px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.ocr-segmented .btn {
+  border-radius: 0;
+}
+.ocr-segmented .btn:first-child {
+  border-radius: 6px 0 0 6px;
+}
+.ocr-segmented .btn:last-child {
+  border-radius: 0 6px 6px 0;
+  margin-left: -1px;
+}
+.ocr-segmented .btn[aria-pressed='true'] {
+  position: relative;
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.ocr-lang {
+  gap: 6px;
+  color: var(--muted);
+}
+.ocr-dialog select,
+.ocr-dialog input[type='search'] {
+  height: 30px;
+  min-width: 0;
+  padding: 0 6px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font: inherit;
+  color: var(--text);
+  background: var(--panel);
+}
+.ocr-dialog select:focus-visible,
+.ocr-dialog input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.ocr-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+}
+.ocr-main {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--bg);
+}
+.ocr-status,
+.ocr-hint {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--panel);
+  font-size: 13px;
+}
+.ocr-status progress {
+  flex: 0 1 240px;
+}
+.ocr-status-text {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.ocr-status.error {
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 6%, var(--panel));
+}
+.ocr-hint {
+  color: var(--muted);
+}
+
+/* Scroll area: the page is centred while smaller than the view. */
+.ocr-view {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  display: grid;
+  padding: 16px; /* VIEW_PAD in OcrDialog.tsx */
+  cursor: grab;
+  outline: none;
+}
+.ocr-view.panning {
+  cursor: grabbing;
+  user-select: none;
+}
+.ocr-page {
+  position: relative;
+  margin: auto;
+  background: #fff;
+  box-shadow: var(--shadow);
+}
+.ocr-canvas-host,
+.ocr-overlay {
+  position: absolute;
+  inset: 0;
+}
+.ocr-canvas-host canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.ocr-placeholder {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  pointer-events: none;
+}
+.ocr-placeholder.error {
+  color: var(--danger);
+}
+
+/* Boxes: positioned in % of the page, so they stay aligned at every zoom. */
+.ocr-box {
+  position: absolute;
+  box-sizing: border-box;
+  border: 1px solid rgb(37 99 235 / 0.45);
+  border-radius: 2px;
+  cursor: pointer;
+}
+.ocr-box.line {
+  border-color: rgb(37 99 235 / 0.5);
+}
+.ocr-box.low {
+  border-style: dashed;
+  border-color: rgb(217 119 6 / 0.8);
+}
+.ocr-box.line-hover {
+  background: rgb(37 99 235 / 0.07);
+}
+.ocr-box.hover {
+  border-color: var(--accent);
+  background: rgb(37 99 235 / 0.16);
+}
+.ocr-box.match {
+  border-color: #ca8a04;
+  background: rgb(250 204 21 / 0.35);
+}
+.ocr-box.mrz {
+  border-color: #059669;
+  background: rgb(16 185 129 / 0.18);
+}
+.ocr-box.selected {
+  border-color: var(--accent);
+  background: rgb(37 99 235 / 0.3);
+}
+.ocr-box:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+  z-index: 1;
+}
+
+/* ---- Side panel ---- */
+.ocr-side {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-left: 1px solid var(--border);
+}
+.ocr-tabs {
+  flex: none;
+  display: flex;
+  gap: 2px;
+  padding: 6px 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+.ocr-tabs [role='tab'] {
+  position: relative;
+  padding: 6px 10px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  cursor: pointer;
+}
+.ocr-tabs [role='tab'][aria-selected='true'] {
+  border-bottom-color: var(--accent);
+  color: var(--text);
+  font-weight: 600;
+}
+.ocr-tabs [role='tab']:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.ocr-warn-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-left: 6px;
+  border-radius: 50%;
+  background: #d97706;
+  vertical-align: middle;
+}
+.ocr-panel {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px 12px;
+}
+.ocr-search {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+}
+.ocr-search input {
+  flex: 1;
+}
+.ocr-count {
+  font-size: 12px;
+  white-space: nowrap;
+}
+.ocr-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.ocr-selection {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: var(--accent-soft);
+  font-size: 13px;
+}
+.ocr-empty {
+  margin: 8px 0;
+  color: var(--muted);
+}
+.ocr-empty p {
+  margin: 0 0 8px;
+}
+.ocr-lines {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  user-select: text;
+}
+.ocr-line {
+  display: block;
+  width: 100%;
+  padding: 3px 6px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.ocr-line.hover,
+.ocr-line:hover {
+  border-color: rgb(37 99 235 / 0.4);
+  background: rgb(37 99 235 / 0.08);
+}
+.ocr-line:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+}
+.ocr-line mark {
+  background: rgb(250 204 21 / 0.55);
+  color: inherit;
+}
+.ocr-privacy {
+  flex: none;
+  margin: 0;
+  padding: 6px 12px 10px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 11.5px;
+}
+
+/* ---- MRZ fields ---- */
+.ocr-mrz-banner {
+  padding: 8px 10px;
+  border-radius: 6px;
+  font-size: 13px;
+}
+.ocr-mrz-banner.ok {
+  background: color-mix(in srgb, #059669 10%, transparent);
+  color: #047857;
+}
+.ocr-mrz-banner.warn {
+  border: 1px solid #d97706;
+  background: color-mix(in srgb, #d97706 10%, transparent);
+  color: var(--text);
+}
+.ocr-mrz-fields {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ocr-mrz-field {
+  display: grid;
+  grid-template-columns: 1.2em minmax(7em, auto) minmax(0, 1fr);
+  align-items: baseline;
+  gap: 6px;
+  width: 100%;
+  padding: 4px 6px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.ocr-mrz-field:hover {
+  border-color: rgb(37 99 235 / 0.4);
+  background: rgb(37 99 235 / 0.08);
+}
+.ocr-mrz-field:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+}
+.ocr-mrz-label {
+  color: var(--muted);
+  font-size: 12px;
+}
+.ocr-mrz-value {
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+.ocr-mrz-sub {
+  display: block;
+  color: var(--muted);
+  font-weight: 400;
+  font-size: 12px;
+}
+.ocr-mark {
+  font-weight: 700;
+  text-align: center;
+}
+.ocr-mark.valid {
+  color: #059669;
+}
+.ocr-mark.invalid {
+  color: #d97706;
+}
+.ocr-mark.none {
+  color: var(--muted);
+}
+.ocr-mrz-raw {
+  margin: 0;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--panel-2);
+  font-family: Consolas, 'Cascadia Mono', 'Courier New', monospace;
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: pre;
+  overflow-x: auto;
+  user-select: text;
+}
+.ocr-mrz-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* ---- Toast inside the dialog (the app's toast is below the modal layer) ---- */
+.ocr-toast {
+  position: absolute;
+  left: 50%;
+  bottom: 20px;
+  transform: translateX(-50%);
+  z-index: 5;
+  max-width: 70%;
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: #1f2430;
+  color: #fff;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.ocr-toast.error {
+  background: var(--danger);
+}
+
+@media (max-width: 900px) {
+  .ocr-body {
+    grid-template-columns: minmax(0, 1fr) 280px;
+  }
+}

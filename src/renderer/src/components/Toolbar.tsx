@@ -30,6 +30,7 @@ type ItemId =
   | 'annotate'
   | 'crop'
   | 'find'
+  | 'ocr'
   | 'settings'
 
 const LABELED: ReadonlySet<ItemId> = new Set(['open', 'save', 'saveAs', 'print', 'scan'])
@@ -44,9 +45,9 @@ const MODEL: ToolbarModel<ItemId> = {
   groups: [
     [['thumbs'], ['open', 'save', 'saveAs', 'print', 'scan'], ['undo', 'redo']],
     [['pageNav'], ['zoomOut', 'zoom', 'zoomIn', 'fitWidth', 'hand', 'view'], ['rotateLeft', 'rotateRight', 'pages', 'insert', 'annotate', 'crop']],
-    [['find', 'settings']]
+    [['ocr', 'find', 'settings']]
   ],
-  steps: [['zoom'], ['saveAs'], ['scan'], ['settings'], ['fitWidth'], ['hand'], ['crop'], ['rotateLeft', 'rotateRight'], ['insert'], ['annotate'], ['pages'], ['view'], ['find'], ['zoomOut', 'zoomIn'], ['thumbs']],
+  steps: [['zoom'], ['saveAs'], ['scan'], ['settings'], ['ocr'], ['fitWidth'], ['hand'], ['crop'], ['rotateLeft', 'rotateRight'], ['insert'], ['annotate'], ['pages'], ['view'], ['find'], ['zoomOut', 'zoomIn'], ['thumbs']],
   // The zoom percentage is display only; the zoom buttons' tooltips remain.
   hideOnly: new Set(['zoom'])
 }
@@ -98,6 +99,8 @@ interface Props {
   /** Switches between the hand and the select tool. */
   onToggleHand(): void
   onFind(): void
+  /** Opens the OCR window for the current page. */
+  onOcr(): void
   onSettings(): void
 }
 
@@ -270,6 +273,12 @@ export function Toolbar(p: Props) {
             <Icon.search />
           </button>
         )
+      case 'ocr':
+        return (
+          <button className="tb-btn" title={t('ocrTooltip')} aria-label={t('ocrCommand')} onClick={p.onOcr} disabled={d}>
+            <Icon.ocr />
+          </button>
+        )
       case 'settings':
         return (
           <button className="tb-btn" title={t('settings')} aria-label={t('settings')} onClick={p.onSettings}>
@@ -355,6 +364,8 @@ export function Toolbar(p: Props) {
         return [entry(Icon.crop, t('cropTooltip'), p.onToggleCrop, d, p.cropActive)]
       case 'find':
         return [entry(Icon.search, t('find'), p.onFind, d)]
+      case 'ocr':
+        return [labeledEntry(Icon.ocr, t('ocrCommand'), t('ocrTooltip'), p.onOcr, d)]
       case 'settings':
         return [entry(Icon.settings, t('settings'), p.onSettings, false)]
       case 'pageNav':

@@ -4,6 +4,7 @@ import type { PrintApi } from './print'
 import type { ScanApi } from './scan'
 import type { EditApi } from './stamps'
 import type { UpdateApi } from './updates'
+import type { OcrApi } from './ocr'
 
 export type { AppSettings } from './settings'
 
@@ -44,9 +45,9 @@ export interface OpenFileError {
 
 /**
  * `window.api`; printing, scanning and stamp/image members come from {@link PrintApi} (print.ts),
- * {@link ScanApi} (scan.ts), {@link EditApi} (stamps.ts) and {@link UpdateApi} (updates.ts).
+ * {@link ScanApi} (scan.ts), {@link EditApi} (stamps.ts), {@link UpdateApi} (updates.ts) and {@link OcrApi} (ocr.ts).
  */
-export interface AnveconApi extends PrintApi, ScanApi, EditApi, UpdateApi {
+export interface AnveconApi extends PrintApi, ScanApi, EditApi, UpdateApi, OcrApi {
   /**
    * Shows the native "open" dialog; resolves to null when cancelled. It starts in the last used
    * folder, else in the folder of `docPath` (the open document), else in Documents.

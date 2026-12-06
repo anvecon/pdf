@@ -3,6 +3,7 @@ import { PRINT_IPC } from '../shared/print'
 import { SCAN_IPC, type ScanProgress } from '../shared/scan'
 import { EDIT_IPC } from '../shared/stamps'
 import { UPDATE_IPC, type UpdateInfo } from '../shared/updates'
+import { OCR_IPC } from '../shared/ocr'
 import { IPC, type AnveconApi, type OpenedFile, type OpenFileError } from '../shared/api'
 
 const api: AnveconApi = {
@@ -66,6 +67,7 @@ const api: AnveconApi = {
   deleteStamp: (id) => ipcRenderer.invoke(EDIT_IPC.deleteStamp, id),
   openImageDialog: (title) => ipcRenderer.invoke(EDIT_IPC.openImageDialog, title),
   readClipboardImage: () => ipcRenderer.invoke(EDIT_IPC.readClipboardImage),
+  saveTextDialog: (defaultName, text, title, docPath) => ipcRenderer.invoke(OCR_IPC.saveTextDialog, defaultName, text, title, docPath ?? null),
   getUpdateStatus: () => ipcRenderer.invoke(UPDATE_IPC.getStatus),
   checkForUpdatesNow: () => ipcRenderer.invoke(UPDATE_IPC.checkNow),
   onUpdateAvailable: (callback) => {

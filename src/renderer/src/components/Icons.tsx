@@ -309,6 +309,13 @@ export const Icon = {
       <path d="M3 17c3-6 5-9 7-9 3 0-1 9 2 9s4-6 6-6c1.2 0 2 .8 3 2" />
     </Svg>
   ),
+  /** Text recognition: a frame of corners around text lines. */
+  ocr: () => (
+    <Svg>
+      <path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3" />
+      <path d="M8 9h8M8 12h8M8 15h5" />
+    </Svg>
+  ),
   file: () => (
     <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />

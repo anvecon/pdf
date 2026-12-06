@@ -10,6 +10,7 @@ import { registerPrintIpc } from './print'
 import { registerScanIpc } from './scan'
 import { registerStampIpc } from './stamps'
 import { registerUpdates } from './updates'
+import { registerOcrIpc } from './ocr'
 import { isTestInstance, OFFICIAL_APP_NAME, testTitle } from '../shared/testInstance'
 import { checkExternalUrl } from '../shared/externalLinks'
 // Window and taskbar icon, also for dev runs (the packaged exe carries build/icon.ico too).
@@ -354,6 +355,7 @@ if (!app.requestSingleInstanceLock()) {
     registerPrintIpc(() => mainWindow)
     registerScanIpc()
     registerStampIpc(() => mainWindow)
+    registerOcrIpc(() => mainWindow)
     registerUpdates({ storeBuild: isStorePackage, testInstance, env: process.env, getWindow: () => mainWindow })
     createWindow()
 
