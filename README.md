@@ -15,6 +15,12 @@
 </p>
 
 <p align="center">
+  <a href="https://apps.microsoft.com/detail/9p8ptxbz2zx7?mode=direct">
+    <img src="https://get.microsoft.com/images/en-us%20dark.svg" alt="Get it from Microsoft" width="200">
+  </a>
+</p>
+
+<p align="center">
   <img src="docs/screenshots/main.png" alt="Anvecon PDF main window with three document tabs and page thumbnails" width="800">
 </p>
 
@@ -76,14 +82,18 @@ The documents in the screenshots are generated demo files; Example Co. does not 
 
 ## Download
 
-Get the Windows installer (`Anvecon-PDF-Setup-<version>.exe`) from the
+**Microsoft Store (recommended):** [Anvecon PDF on the Microsoft Store](https://apps.microsoft.com/detail/9p8ptxbz2zx7).
+Signed by Microsoft (no SmartScreen warning) and updated automatically by the Store.
+The Store version keeps its own settings, separate from the installer version.
+
+**Installer:** get the Windows installer (`Anvecon-PDF-Setup-<version>.exe`) from the
 **[latest release](https://github.com/anvecon/pdf/releases/latest)**.
 
 The installer lets you choose between installing for the current user or for all users,
 creating desktop and Start menu shortcuts, and opening PDF files with Anvecon PDF.
 Upgrades keep your settings, signatures, stamps and scan profiles.
 
-> **Windows SmartScreen:** the builds are not code-signed yet, so Windows may show
+> **Windows SmartScreen:** the installer builds are not code-signed yet, so Windows may show
 > "Windows protected your PC" the first time. Click **More info**, then **Run anyway**.
 > If you prefer, [build the installer yourself](#build-from-source) from this repository.
 
