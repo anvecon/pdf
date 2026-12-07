@@ -7,8 +7,8 @@
 // - full-colour app icon (app.svg; app-small.svg at 16-24 px): Square44x44Logo (scale-*, targetsize-*,
 //   altform-unplated, altform-lightunplated) and StoreLogo; these show without a plate (taskbar,
 //   Start list, Explorer, Store, App Installer);
-// - white glyph (app.svg without its blue tile) on a transparent background: the tiles and the splash
-//   screen, which Windows draws on the BackgroundColor plate (#2B37B0, electron-builder.yml);
+// - white glyph (app.svg without its tile) on a transparent background: the tiles and the splash
+//   screen, which Windows draws on the BackgroundColor plate (#55A6C6, electron-builder.yml);
 // - PDF file icon (file.svg): FileIcon, the .pdf file type association icon.
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
@@ -24,9 +24,9 @@ const edge = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'
 const svgText = (name) => readFileSync(join(brand, name), 'utf8')
 const dataUrl = (svg) => 'data:image/svg+xml;base64,' + Buffer.from(svg).toString('base64')
 const appSvg = svgText('app.svg')
-// The glyph: app.svg without its first <rect> (the gradient tile); the badge's blue letters stay.
-const glyphSvg = appSvg.replace(/<rect\b[^>]*fill="url\(#t\)"[^>]*\/>/, '')
-if (glyphSvg === appSvg) throw new Error('app.svg: tile <rect fill="url(#t)"> not found; update make-appx-assets.mjs')
+// The glyph: app.svg without its tile (<rect id="tile">); the white "A" and letters stay.
+const glyphSvg = appSvg.replace(/<rect\b[^>]*id="tile"[^>]*\/>/, '')
+if (glyphSvg === appSvg) throw new Error('app.svg: tile <rect id="tile"> not found; update make-appx-assets.mjs')
 const SRC = {
   app: dataUrl(appSvg),
   small: dataUrl(svgText('app-small.svg')),

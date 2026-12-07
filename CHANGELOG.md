@@ -9,6 +9,8 @@ planned work is in [ROADMAP.md](ROADMAP.md).
   logos, .pdf file association, 14 languages; listing drafts and screenshots in `docs/store/`.
   The Store version keeps its own settings and is updated only by the Store.
 - **Privacy policy** (PRIVACY.md), linked from the README and the About dialog.
+- **New icon**: a soft blue tile with a rounded "A", for the app, the installer, `.pdf` files
+  and the Store logos.
 
 ## 0.7.0
 

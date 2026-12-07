@@ -85,7 +85,7 @@ public (every installed package shows them), so the file is committed.
   scanning (HTTP to LAN scanners, mDNS multicast) work without them, and leaving them out keeps
   "network access" off the Store page.
 - `Application`: `Id="AnveconPDF"`, `Executable="app\Anvecon PDF.exe"`,
-  `EntryPoint="Windows.FullTrustApplication"`; VisualElements with BackgroundColor `#2B37B0`,
+  `EntryPoint="Windows.FullTrustApplication"`; VisualElements with BackgroundColor `#55A6C6`,
   Square150x150, Square44x44, Wide310x150, Square310x310 (LargeTile), Square71x71 (SmallTile)
   and SplashScreen.
 - `Extensions`: `windows.fileTypeAssociation` "pdf": `.pdf` (`application/pdf`), display name
