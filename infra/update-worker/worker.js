@@ -1,16 +1,21 @@
 /**
  * Anvecon PDF update endpoint: https://update.anvecon.com/pdf/latest
  *
- * Returns the latest GitHub release of anvecon/pdf in the same shape as GitHub's
+ * Returns the latest release of anvecon/pdf in the same shape as GitHub's
  * `GET /repos/anvecon/pdf/releases/latest`, reduced to the fields the app validates:
- * { tag_name, html_url, body, draft, prerelease }. The app falls back to GitHub itself when this
- * endpoint fails, so any GitHub error becomes a 502.
+ * { tag_name, html_url, body, draft, prerelease }.
+ *
+ * Source: the `update.json` asset of the latest release (scripts/make-update-json.mjs writes it;
+ * upload it with every release). The GitHub API is not used: unauthenticated API calls are rate
+ * limited per IP address, and Workers share their outgoing addresses, so the API answers 403.
+ * The app falls back to GitHub itself when this endpoint fails, so any error becomes a 502.
  *
  * Privacy: this Worker logs nothing, stores nothing and never reads the client's IP address or
- * headers. Only GitHub's response is cached at the edge (about 10 minutes).
+ * headers. Only the answer is cached at the edge (about 10 minutes).
  */
 
-const GITHUB_LATEST = 'https://api.github.com/repos/anvecon/pdf/releases/latest'
+const UPDATE_JSON = 'https://github.com/anvecon/pdf/releases/latest/download/update.json'
+const RELEASE_PREFIX = 'https://github.com/anvecon/pdf/releases/'
 const USER_AGENT = 'Anvecon-Update-Worker/1.0 (+https://github.com/anvecon/pdf)'
 const EDGE_TTL_SECONDS = 600
 /** Cache key: one shared entry, independent of the client's request. */
@@ -27,24 +32,24 @@ function json(body, status, cacheControl) {
   })
 }
 
-async function latestFromGitHub() {
-  const res = await fetch(GITHUB_LATEST, {
-    headers: { Accept: 'application/vnd.github+json', 'User-Agent': USER_AGENT, 'X-GitHub-Api-Version': '2022-11-28' }
-  })
-  if (!res.ok) return null
+/** The release, or `{ failed }` with the upstream status code or the step that failed. */
+async function latestRelease() {
+  const res = await fetch(UPDATE_JSON, { headers: { 'User-Agent': USER_AGENT } })
+  if (!res.ok) return { failed: res.status }
   let r
   try {
-    r = await res.json()
+    r = JSON.parse(await res.text())
   } catch {
-    return null
+    return { failed: 'json' }
   }
-  if (!r || typeof r !== 'object' || typeof r.tag_name !== 'string' || typeof r.html_url !== 'string') return null
+  if (!r || typeof r !== 'object' || typeof r.tag_name !== 'string' || typeof r.html_url !== 'string') return { failed: 'shape' }
+  if (!r.html_url.startsWith(RELEASE_PREFIX)) return { failed: 'url' }
   return {
     tag_name: r.tag_name,
     html_url: r.html_url,
     body: typeof r.body === 'string' ? r.body : null,
-    draft: r.draft === true,
-    prerelease: r.prerelease === true
+    draft: false,
+    prerelease: false
   }
 }
 
@@ -60,8 +65,9 @@ export default {
     const cached = await cache.match(CACHE_KEY)
     if (cached) return cached
 
-    const release = await latestFromGitHub().catch(() => null)
-    if (!release) return json({ message: 'Upstream error' }, 502, 'no-store')
+    const release = await latestRelease().catch(() => ({ failed: 'fetch' }))
+    // `upstream` is for whoever operates the Worker; the app ignores the body of any non-200 answer.
+    if ('failed' in release) return json({ message: 'Upstream error', upstream: release.failed }, 502, 'no-store')
 
     const response = json(release, 200, `public, max-age=${EDGE_TTL_SECONDS}`)
     ctx.waitUntil(cache.put(CACHE_KEY, response.clone()))

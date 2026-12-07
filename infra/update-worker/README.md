@@ -25,8 +25,10 @@ The same JSON shape as GitHub's `releases/latest`, reduced to the fields the app
 ```
 
 `html_url` must be on `https://github.com/anvecon/pdf/releases/…` or `https://anvecon.com/…`;
-anything else is rejected by the app. GitHub's answer is cached at the edge for about 10 minutes
-(`Cache-Control: public, max-age=600`). A GitHub error gives `502` with `Cache-Control: no-store`,
+anything else is rejected by the app. The answer is cached at the edge for about 10 minutes
+(the Worker sends `Cache-Control: public, max-age=600`; the zone's Browser Cache TTL may raise the
+value clients see, e.g. to 14400). An upstream error gives `502` with `Cache-Control: no-store`
+and `{"message":"Upstream error","upstream":<status or step>}`,
 so the app falls back to GitHub itself. Other paths give `404`, other methods `405`.
 
 ## Privacy
@@ -35,6 +37,23 @@ The Worker logs nothing, stores nothing and never reads the client's IP address 
 headers. Workers Logs (observability) is off in `wrangler.toml`; keep it off in the dashboard too.
 Cloudflare processes the IP address to deliver the request, as for any website
 ([Cloudflare privacy policy](https://www.cloudflare.com/privacypolicy/)).
+
+## Where the answer comes from: `update.json` on every release
+
+The Worker reads `https://github.com/anvecon/pdf/releases/latest/download/update.json`, an asset
+of the latest release. It does not call the GitHub API: unauthenticated API calls are rate
+limited per IP address and Workers share their outgoing addresses, so the API answered `403`.
+
+**With every release**, after `gh release create`:
+
+```bash
+node scripts/make-update-json.mjs v0.7.0      # writes release/update.json from the published release
+gh release upload v0.7.0 release/update.json --clobber
+```
+
+Without the asset the Worker answers `502` (`"upstream":404`) and the apps fall back to GitHub's
+API, so a forgotten upload is harmless but should be fixed. Edit the release notes later? Run both
+commands again.
 
 ## Deploy
 
@@ -67,7 +86,7 @@ npx wrangler deploy       # uses wrangler.toml: name, custom domain, logs off
 curl -i https://update.anvecon.com/pdf/latest
 ```
 
-Expect `200`, `Content-Type: application/json`, `Cache-Control: public, max-age=600` and the JSON
+Expect `200`, `Content-Type: application/json`, a public `Cache-Control` and the JSON
 above with the newest release's tag. `curl -i https://update.anvecon.com/other` must give `404`.
 
 ### Update or remove
