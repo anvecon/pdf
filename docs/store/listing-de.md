@@ -13,15 +13,16 @@ Anvecon PDF
 
 ## Kurzbeschreibung (max. 1.000 Zeichen)
 
-PDFs anzeigen, bearbeiten, drucken und scannen. Kostenlos und Open Source, ohne Konto, Werbung
-oder Telemetrie. Direkt von Netzwerkscannern (eSCL / AirScan) scannen, ganz ohne
-Herstellertreiber.
+PDFs anzeigen, bearbeiten, drucken und scannen. Kostenlos und Open Source, ohne Konto, Werbung oder
+Telemetrie. Scannen von Netzwerkscannern (eSCL / AirScan) ohne Herstellertreiber und von
+USB-Scannern über deren Windows-Treiber.
 
 ## Beschreibung (max. 10.000 Zeichen)
 
 Anvecon PDF ist eine kostenlose Desktop-App für PDF-Dateien unter Windows: Öffnen Sie mehrere
-Dokumente in Tabs, ordnen Sie Seiten neu, fügen Sie Markierungen, Unterschriften und Stempel
-hinzu, drucken Sie mit Live-Vorschau und scannen Sie von Scannern in Ihrem Netzwerk.
+Dokumente in Tabs, ordnen Sie Seiten neu, fügen Sie Markierungen, Unterschriften und Stempel hinzu,
+drucken Sie mit Live-Vorschau, erkennen Sie den Text gescannter Seiten und scannen Sie von Netzwerk-
+und USB-Scannern.
 
 ANZEIGEN
 Schnelle Darstellung, Miniaturansichten der Seiten und Suche im Dokument. Einzelseite, zwei
@@ -48,16 +49,26 @@ Farbe oder Graustufen. Beidseitiger Druck über den Treiber und manueller beidse
 Drucker ohne Duplexeinheit: Zuerst werden die Vorderseiten gedruckt, dann drehen Sie den Stapel
 um.
 
-NETZWERK-SCAN (eSCL / AirScan)
-Findet Scanner im lokalen Netzwerk automatisch; ein Herstellertreiber ist nicht nötig.
-Vorlagenglas oder Einzug, einseitig oder beidseitig, Farbe, Auflösung und Seitenformat.
-Vorschau vom Vorlagenglas, leere Seiten überspringen, schiefe Seiten begradigen und auf Inhalt
-zuschneiden. Vorlagen für Ausweiskarte und Reisepass werden in Originalgröße auf A4 gedruckt.
-Scanprofile speichern und direkt in einen Ordner als PDF, JPEG oder PNG scannen.
+TEXTERKENNUNG (OCR)
+Erkennt den Text gescannter Seiten und Bilder offline: Russisch, Türkisch und Englisch. Jedes
+erkannte Wort steht an seiner Stelle auf der Seite: Klicken Sie auf ein Wort, um es zu kopieren,
+doppelklicken Sie für die Zeile; suchen Sie im Text, kopieren Sie alles oder speichern Sie als .txt.
+Die maschinenlesbare Zone (MRZ) von Ausweiskarten und Reisepässen wird in Felder eingelesen, die
+Prüfziffern werden kontrolliert.
+
+SCANNEN
+Findet Netzwerkscanner (eSCL / AirScan) im lokalen Netzwerk automatisch; ein Herstellertreiber ist
+nicht nötig. In Windows installierte Scanner (WIA), etwa USB-Scanner, werden ebenfalls aufgelistet
+und arbeiten über ihren Windows-Treiber. Vorlagenglas oder Einzug, einseitig oder beidseitig, Farbe,
+Auflösung und Seitenformat. Vorschau vom Vorlagenglas, leere Seiten überspringen, schiefe Seiten
+begradigen und auf Inhalt zuschneiden. Vorlagen für Ausweiskarte und Reisepass werden in
+Originalgröße auf A4 gedruckt. Scanprofile speichern und direkt in einen Ordner als PDF, JPEG oder
+PNG scannen. Nach dem Speichern kann der Ordner geöffnet werden.
 
 DATENSCHUTZ VON GRUND AUF
-Kein Konto, keine Werbung, keine Telemetrie und keine Update-Prüfung. Die App nutzt das Netzwerk
-nur zum Drucken und für die Verbindung zu dem Scanner, den Sie verwenden. Einstellungen,
+Kein Konto, keine Werbung, keine Telemetrie und keine Update-Prüfung. Die App nutzt das Netzwerk nur
+zum Drucken und für die Verbindung zu dem Netzwerkscanner, den Sie verwenden. Die Texterkennung
+läuft auf Ihrem Computer; weder Seiten noch Text werden irgendwohin gesendet. Einstellungen,
 Unterschriften, Stempel und Scanprofile bleiben auf Ihrem Computer.
 
 14 SPRACHEN
@@ -70,14 +81,20 @@ Das Bearbeiten von vorhandenem Text in einem PDF wird nicht unterstützt.
 
 ## Neuerungen in dieser Version (max. 1.500 Zeichen)
 
-Erste Version im Microsoft Store (Version 0.5.3); der Store-Eintrag ist in 14 Sprachen
-verfügbar.
-- Dokument-Tabs: mehrere PDFs gleichzeitig öffnen.
-- Seitenoperationen, Zuschneiden, Markierungen, Unterschriften und Stempel; rückgängig und
-  wiederholen.
-- Druckdialog mit Live-Vorschau und manuellem beidseitigem Druck.
-- Netzwerk-Scan (eSCL / AirScan) mit Profilen sowie Vorlagen für Ausweis und Reisepass.
-- 14 Sprachen der Benutzeroberfläche.
+Version 0.8.0:
+- Scannen funktioniert jetzt auch mit in Windows installierten Scannern über deren Windows-Treiber
+  (WIA), zum Beispiel mit einem per USB angeschlossenen Scanner. Sie werden neben den
+  Netzwerkscannern (eSCL / AirScan) aufgelistet.
+- In Ordner scannen: Nach dem Speichern wird der Ordner im Datei-Explorer geöffnet (Option,
+  standardmäßig aktiviert).
+- Das Fenster öffnet sich maximiert, und Dokumente werden mit 150 % Zoom geöffnet (Strg+0 passt an
+  die Seitenbreite an).
+
+Ebenfalls neu seit Version 0.5.3:
+- Offline-Texterkennung (OCR) für Russisch, Türkisch und Englisch: Wort anklicken zum Kopieren,
+  suchen, alles kopieren oder als .txt speichern.
+- Die MRZ von Ausweiskarten und Reisepässen wird in Felder eingelesen, die Prüfziffern werden
+  kontrolliert.
 
 ## Produktfeatures (bis zu 20, je max. 200 Zeichen)
 
@@ -85,15 +102,15 @@ verfügbar.
 2. Schnelle Seitendarstellung mit Miniaturansichten und Suche im Dokument
 3. Einzelseite, zwei Seiten nebeneinander (Deckblatt wahlweise einzeln) oder 2×2-Raster
 4. Zoom, an Seitenbreite anpassen und Hand-Werkzeug zum Verschieben per Ziehen
-5. Seiten drehen, löschen, neu anordnen und einfügen; ausgewählte Seiten als neues PDF speichern
-6. Seiten zuschneiden
-7. Rückgängig und Wiederholen für jede Änderung
-8. Bild aus der Zwischenablage einfügen oder aus einer Datei platzieren
-9. Eigene Bibliothek mit Unterschriften und Stempeln, mit Entfernung des weißen Hintergrunds
-10. Hervorheben, Rechteck, Ellipse, Linie, Pfeil und Stift, gespeichert als Standard-PDF-Anmerkungen
-11. Druckdialog mit Live-Vorschau, Seitenbereich, Papierformat, Skalierung, Farbe oder Graustufen
-12. Manueller beidseitiger Druck für Drucker ohne Duplexeinheit
-13. Scannen von automatisch gefundenen Netzwerkscannern (eSCL / AirScan), ohne Herstellertreiber
+5. Seiten drehen, löschen, neu anordnen, einfügen und zuschneiden; ausgewählte Seiten als neues PDF speichern
+6. Rückgängig und Wiederholen für jede Änderung
+7. Bild aus der Zwischenablage einfügen oder aus einer Datei platzieren
+8. Eigene Bibliothek mit Unterschriften und Stempeln, mit Entfernung des weißen Hintergrunds
+9. Hervorheben, Rechteck, Ellipse, Linie, Pfeil und Stift, gespeichert als Standard-PDF-Anmerkungen
+10. Druckdialog mit Live-Vorschau, Seitenbereich, Papierformat, Skalierung, Farbe oder Graustufen
+11. Manueller beidseitiger Druck für Drucker ohne Duplexeinheit
+12. Offline-Texterkennung (OCR) für Russisch, Türkisch und Englisch; MRZ von Ausweiskarte und Reisepass wird in Felder eingelesen
+13. Scannen von automatisch gefundenen Netzwerkscannern (eSCL / AirScan) ohne Herstellertreiber und von USB-Scannern über deren Windows-Treiber
 14. Vorlagenglas oder Einzug, einseitig oder beidseitig, Farbe, Auflösung und Seitenformat
 15. Scan-Vorschau, leere Seiten überspringen, Seiten begradigen und auf Inhalt zuschneiden
 16. Vorlagen für Ausweiskarte und Reisepass in Originalgröße auf A4
@@ -107,7 +124,7 @@ verfügbar.
 1. PDF bearbeiten
 2. PDF Viewer
 3. PDF scannen
-4. Netzwerkscanner
+4. USB- und Netzwerkscanner
 5. PDF unterschreiben
 6. PDF drucken
 7. PDF Seiten zusammenfügen
@@ -115,8 +132,9 @@ verfügbar.
 ## Weitere Schlüsselwörter (kein Partner Center-Feld)
 
 PDF Reader, PDF kommentieren, PDF markieren, PDF Seiten drehen, PDF Seiten löschen, Seiten
-sortieren, Seiten einfügen, PDF zuschneiden, Stempel, Unterschrift, eSCL, AirScan, Scanner ohne
-Treiber, Duplexdruck, manueller Duplex, Ausweiskopie, Reisepass scannen, Open Source PDF
+sortieren, Seiten einfügen, PDF zuschneiden, Stempel, Unterschrift, eSCL, AirScan, WIA, USB-Scanner,
+OCR, Texterkennung, MRZ, Scanner ohne Treiber, Duplexdruck, manueller Duplex, Ausweiskopie,
+Reisepass scannen, Open Source PDF
 
 ## Kategorie
 
@@ -134,7 +152,7 @@ die Bildunterschriften (max. 200 Zeichen):
 | `1-main.png` | Mehrere Dokumente in Tabs, mit Miniaturansichten der Seiten |
 | `2-markup.png` | Hervorheben, Rechteck, Pfeil und Stift, gespeichert als Standard-PDF-Anmerkungen |
 | `3-print.png` | Druckdialog mit Live-Vorschau und manuellem beidseitigem Druck |
-| `4-scan.png` | Netzwerk-Scan mit Profilen, Bildkorrektur und Zieloptionen |
+| `4-scan.png` | Scannen mit Profilen, Bildkorrektur und Zieloptionen |
 | `5-about.png` | Open Source, mit allen Komponenten von Drittanbietern und ihren Lizenzen |
 
 Die gezeigten Dokumente sind generierte Demodateien; Example Co. gibt es nicht.

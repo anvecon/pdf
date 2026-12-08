@@ -13,15 +13,16 @@ Anvecon PDF
 
 ## Descripción breve (máx. 1000 caracteres)
 
-Visualiza, edita, imprime y escanea PDF. Gratis y de código abierto, sin cuenta, sin anuncios y
-sin telemetría. Escanea directamente desde escáneres de red (eSCL / AirScan), sin controladores
-del fabricante.
+Visualiza, edita, imprime y escanea PDF. Gratis y de código abierto, sin cuenta, sin anuncios y sin
+telemetría. Escanea desde escáneres de red (eSCL / AirScan) sin controladores del fabricante y desde
+escáneres USB mediante su controlador de Windows.
 
 ## Descripción (máx. 10 000 caracteres)
 
-Anvecon PDF es una aplicación de escritorio gratuita para trabajar con archivos PDF en Windows:
-abre varios documentos en pestañas, reorganiza sus páginas, añade anotaciones, firmas y sellos,
-imprime con vista previa en directo y escanea desde los escáneres de tu red.
+Anvecon PDF es una aplicación de escritorio gratuita para trabajar con archivos PDF en Windows: abre
+varios documentos en pestañas, reorganiza sus páginas, añade anotaciones, firmas y sellos, imprime
+con vista previa en directo, reconoce el texto de las páginas escaneadas y escanea desde escáneres
+de red o USB.
 
 VISUALIZACIÓN
 Representación rápida, miniaturas de página y búsqueda en el documento. Una página, dos páginas
@@ -47,17 +48,26 @@ escala, orientación y color o escala de grises. Impresión a doble cara mediant
 impresión a doble cara manual para impresoras sin unidad dúplex: primero se imprimen las caras
 delanteras y luego das la vuelta al montón.
 
-ESCANEO EN RED (eSCL / AirScan)
-Encuentra automáticamente los escáneres de tu red local; no hace falta ningún controlador del
-fabricante. Cristal o alimentador de documentos, una o doble cara, color, resolución y tamaño de
-página. Vista previa en el cristal, omitir páginas en blanco, enderezar páginas y recortar al
-contenido. Plantillas de documento de identidad y pasaporte que se imprimen a tamaño real en A4.
-Guarda perfiles de escaneo y escanea directamente a una carpeta en PDF, JPEG o PNG.
+RECONOCIMIENTO DE TEXTO (OCR)
+Reconoce sin conexión el texto de páginas escaneadas e imágenes: ruso, turco e inglés. Cada palabra
+reconocida aparece en su lugar en la página: haz clic en una palabra para copiarla, doble clic para
+la línea; busca en el texto, copia todo o guarda como .txt. La zona de lectura mecánica (MRZ) de
+documentos de identidad y pasaportes se lee en campos, con verificación de los dígitos de control.
+
+ESCANEO
+Encuentra automáticamente los escáneres de red (eSCL / AirScan) de tu red local; no hace falta
+ningún controlador del fabricante. Los escáneres instalados en Windows (WIA), como los escáneres
+USB, también aparecen en la lista y funcionan mediante su controlador de Windows. Cristal o
+alimentador de documentos, una o doble cara, color, resolución y tamaño de página. Vista previa en
+el cristal, omitir páginas en blanco, enderezar páginas y recortar al contenido. Plantillas de
+documento de identidad y pasaporte que se imprimen a tamaño real en A4. Guarda perfiles de escaneo y
+escanea directamente a una carpeta en PDF, JPEG o PNG. La carpeta puede abrirse después de guardar.
 
 PRIVACIDAD DESDE EL DISEÑO
-Sin cuenta, sin anuncios, sin telemetría y sin comprobación de actualizaciones. La aplicación
-solo usa la red para imprimir y para comunicarse con el escáner que utilices. Tu configuración,
-firmas, sellos y perfiles de escaneo se quedan en tu equipo.
+Sin cuenta, sin anuncios, sin telemetría y sin comprobación de actualizaciones. La aplicación solo
+usa la red para imprimir y para comunicarse con el escáner de red que utilices. El reconocimiento de
+texto se ejecuta en tu equipo; no se envía ninguna página ni ningún texto a ningún sitio. Tu
+configuración, firmas, sellos y perfiles de escaneo se quedan en tu equipo.
 
 14 IDIOMAS
 English, Türkçe, Русский, Українська, Azərbaycanca, Қазақша, Oʻzbekcha, Deutsch, Français,
@@ -69,12 +79,20 @@ No se admite la edición del texto existente de un PDF.
 
 ## Novedades de esta versión (máx. 1500 caracteres)
 
-Primera versión en Microsoft Store (versión 0.5.3); ficha de Store disponible en 14 idiomas.
-- Pestañas de documentos: varios PDF abiertos a la vez.
-- Operaciones de página, recorte, anotaciones, firmas y sellos; deshacer y rehacer.
-- Impresión con vista previa en directo e impresión a doble cara manual.
-- Escaneo en red (eSCL / AirScan) con perfiles y plantillas de documento de identidad y pasaporte.
-- Interfaz en 14 idiomas.
+Versión 0.8.0:
+- El escaneo ahora también funciona con los escáneres instalados en Windows, mediante su controlador
+  de Windows (WIA), por ejemplo un escáner conectado por USB. Aparecen en la lista junto a los
+  escáneres de red (eSCL / AirScan).
+- Escaneo a carpeta: la carpeta se abre en el Explorador de archivos después de guardar (opción
+  activada de forma predeterminada).
+- La ventana se abre maximizada y los documentos se abren con un zoom del 150 % (Ctrl+0 ajusta al
+  ancho de página).
+
+También es nuevo desde la versión 0.5.3:
+- Reconocimiento de texto (OCR) sin conexión en ruso, turco e inglés: haz clic en una palabra para
+  copiarla, busca, copia todo o guarda como .txt.
+- La MRZ de documentos de identidad y pasaportes se lee en campos, con verificación de los dígitos
+  de control.
 
 ## Características del producto (hasta 20, máx. 200 caracteres cada una)
 
@@ -82,15 +100,15 @@ Primera versión en Microsoft Store (versión 0.5.3); ficha de Store disponible 
 2. Representación rápida de páginas con miniaturas y búsqueda en el documento
 3. Una página, dos páginas lado a lado (portada opcional) o cuadrícula de 2×2
 4. Zoom, ajustar al ancho de página y herramienta Mano para desplazarte arrastrando
-5. Girar, eliminar, reordenar e insertar páginas; guardar las páginas seleccionadas como PDF nuevo
-6. Recorte de páginas
-7. Deshacer y rehacer cualquier cambio
-8. Pegar una imagen desde el portapapeles o colocarla desde un archivo
-9. Tu propia biblioteca de firmas y sellos, con eliminación del fondo blanco
-10. Resaltado, rectángulo, elipse, línea, flecha y lápiz, guardados como anotaciones PDF estándar
-11. Impresión con vista previa en directo, intervalo de páginas, tamaño de papel, escala, color o grises
-12. Impresión a doble cara manual para impresoras sin unidad dúplex
-13. Escaneo desde escáneres de red (eSCL / AirScan) detectados automáticamente, sin controladores
+5. Girar, eliminar, reordenar, insertar y recortar páginas; guardar las páginas seleccionadas como PDF nuevo
+6. Deshacer y rehacer cualquier cambio
+7. Pegar una imagen desde el portapapeles o colocarla desde un archivo
+8. Tu propia biblioteca de firmas y sellos, con eliminación del fondo blanco
+9. Resaltado, rectángulo, elipse, línea, flecha y lápiz, guardados como anotaciones PDF estándar
+10. Impresión con vista previa en directo, intervalo de páginas, tamaño de papel, escala, color o grises
+11. Impresión a doble cara manual para impresoras sin unidad dúplex
+12. Reconocimiento de texto (OCR) sin conexión en ruso, turco e inglés; MRZ de documentos de identidad y pasaportes leída en campos
+13. Escaneo desde escáneres de red (eSCL / AirScan) detectados automáticamente, sin controladores del fabricante, y desde escáneres USB mediante su controlador de Windows
 14. Cristal o alimentador de documentos, una o doble cara, color, resolución y tamaño de página
 15. Vista previa, omitir páginas en blanco, enderezar páginas y recortar al contenido
 16. Plantillas de documento de identidad y pasaporte a tamaño real en A4
@@ -104,7 +122,7 @@ Primera versión en Microsoft Store (versión 0.5.3); ficha de Store disponible 
 1. editor PDF
 2. visor PDF
 3. escanear a PDF
-4. escáner de red
+4. escáner USB y de red
 5. firmar PDF
 6. imprimir PDF
 7. unir PDF
@@ -112,8 +130,9 @@ Primera versión en Microsoft Store (versión 0.5.3); ficha de Store disponible 
 ## Otras palabras clave (no es un campo de Partner Center)
 
 lector PDF, anotar PDF, resaltar PDF, girar páginas PDF, eliminar páginas PDF, ordenar páginas,
-insertar páginas, recortar PDF, sello, firma, eSCL, AirScan, escáner sin controlador, impresión a
-doble cara, dúplex manual, copia DNI, escanear pasaporte, PDF de código abierto, editar PDF
+insertar páginas, recortar PDF, sello, firma, eSCL, AirScan, WIA, escáner USB, OCR, reconocimiento
+de texto, MRZ, escáner sin controlador, impresión a doble cara, dúplex manual, copia DNI, escanear
+pasaporte, PDF de código abierto, editar PDF
 
 ## Categoría
 
@@ -130,7 +149,7 @@ interfaz en inglés); solo se traducen los pies de foto (máx. 200 caracteres):
 | `1-main.png` | Varios documentos en pestañas, con miniaturas de página |
 | `2-markup.png` | Resaltado, rectángulo, flecha y lápiz, guardados como anotaciones PDF estándar |
 | `3-print.png` | Impresión con vista previa en directo e impresión a doble cara manual |
-| `4-scan.png` | Escaneo en red con perfiles, limpieza y opciones de destino |
+| `4-scan.png` | Escaneo con perfiles, limpieza y opciones de destino |
 | `5-about.png` | Código abierto, con todos los componentes de terceros y sus licencias |
 
 Los documentos mostrados son archivos de demostración generados; Example Co. no existe.

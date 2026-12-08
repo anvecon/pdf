@@ -13,15 +13,15 @@ Anvecon PDF
 
 ## Descrizione breve (max 1.000 caratteri)
 
-Visualizza, modifica, stampa e scansiona PDF. Gratuito e open source, senza account, pubblicità
-o telemetria. Scansiona direttamente dagli scanner di rete (eSCL / AirScan), senza driver del
-produttore.
+Visualizza, modifica, stampa e scansiona PDF. Gratuito e open source, senza account, pubblicità o
+telemetria. Scansiona dagli scanner di rete (eSCL / AirScan) senza driver del produttore e dagli
+scanner USB tramite il loro driver di Windows.
 
 ## Descrizione (max 10.000 caratteri)
 
-Anvecon PDF è un’app desktop gratuita per lavorare con i file PDF su Windows: apri più documenti
-in schede, riordina le pagine, aggiungi annotazioni, firme e timbri, stampa con anteprima in
-tempo reale e scansiona dagli scanner della tua rete.
+Anvecon PDF è un’app desktop gratuita per lavorare con i file PDF su Windows: apri più documenti in
+schede, riordina le pagine, aggiungi annotazioni, firme e timbri, stampa con anteprima in tempo
+reale, riconosci il testo delle pagine scansionate e scansiona da scanner di rete o USB.
 
 VISUALIZZAZIONE
 Rendering veloce, miniature delle pagine e ricerca nel documento. Pagina singola, due pagine
@@ -46,17 +46,26 @@ Una finestra di stampa con anteprima in tempo reale, intervallo di pagine, forma
 orientamento, a colori o in scala di grigi. Stampa fronte-retro tramite il driver e fronte-retro
 manuale per stampanti senza unità duplex: prima si stampano i fronti, poi giri la risma.
 
-SCANSIONE IN RETE (eSCL / AirScan)
-Trova automaticamente gli scanner della rete locale; non serve alcun driver del produttore.
-Vetro o alimentatore di documenti, solo fronte o fronte/retro, colore, risoluzione e formato
-pagina. Anteprima dal vetro, salto delle pagine vuote, raddrizzamento delle pagine e ritaglio al
-contenuto. Layout per carta d’identità e passaporto stampati a grandezza reale su A4. Salva
-profili di scansione e scansiona direttamente in una cartella come PDF, JPEG o PNG.
+RICONOSCIMENTO TESTO (OCR)
+Riconosce offline il testo di pagine scansionate e immagini: russo, turco e inglese. Ogni parola
+riconosciuta compare al suo posto sulla pagina: fai clic su una parola per copiarla, doppio clic per
+la riga; cerca nel testo, copia tutto o salva come .txt. La zona a lettura ottica (MRZ) di carte
+d’identità e passaporti viene letta in campi, con verifica delle cifre di controllo.
+
+SCANSIONE
+Trova automaticamente gli scanner di rete (eSCL / AirScan) della rete locale; non serve alcun driver
+del produttore. Anche gli scanner installati in Windows (WIA), come gli scanner USB, compaiono
+nell’elenco e funzionano tramite il loro driver di Windows. Vetro o alimentatore di documenti, solo
+fronte o fronte/retro, colore, risoluzione e formato pagina. Anteprima dal vetro, salto delle pagine
+vuote, raddrizzamento delle pagine e ritaglio al contenuto. Layout per carta d’identità e passaporto
+stampati a grandezza reale su A4. Salva profili di scansione e scansiona direttamente in una
+cartella come PDF, JPEG o PNG. Dopo il salvataggio la cartella può aprirsi.
 
 PRIVACY FIN DALLA PROGETTAZIONE
-Nessun account, nessuna pubblicità, nessuna telemetria e nessun controllo degli aggiornamenti.
-L’app usa la rete solo per stampare e per comunicare con lo scanner che utilizzi. Impostazioni,
-firme, timbri e profili di scansione restano sul tuo computer.
+Nessun account, nessuna pubblicità, nessuna telemetria e nessun controllo degli aggiornamenti. L’app
+usa la rete solo per stampare e per comunicare con lo scanner di rete che utilizzi. Il
+riconoscimento del testo avviene sul tuo computer; nessuna pagina e nessun testo vengono inviati
+altrove. Impostazioni, firme, timbri e profili di scansione restano sul tuo computer.
 
 14 LINGUE
 English, Türkçe, Русский, Українська, Azərbaycanca, Қазақша, Oʻzbekcha, Deutsch, Français,
@@ -68,12 +77,20 @@ La modifica del testo esistente di un PDF non è supportata.
 
 ## Novità di questa versione (max 1.500 caratteri)
 
-Prima versione su Microsoft Store (versione 0.5.3); scheda dello Store disponibile in 14 lingue.
-- Schede dei documenti: più PDF aperti contemporaneamente.
-- Operazioni sulle pagine, ritaglio, annotazioni, firme e timbri; annulla e ripeti.
-- Stampa con anteprima in tempo reale e fronte-retro manuale.
-- Scansione in rete (eSCL / AirScan) con profili e layout per carta d’identità e passaporto.
-- Interfaccia in 14 lingue.
+Versione 0.8.0:
+- La scansione ora funziona anche con gli scanner installati in Windows, tramite il loro driver di
+  Windows (WIA), ad esempio uno scanner collegato via USB. Compaiono nell’elenco accanto agli
+  scanner di rete (eSCL / AirScan).
+- Scansione in una cartella: dopo il salvataggio la cartella si apre in Esplora file (opzione attiva
+  per impostazione predefinita).
+- La finestra si apre ingrandita e i documenti si aprono con zoom al 150 % (Ctrl+0 adatta alla
+  larghezza della pagina).
+
+Altre novità dopo la versione 0.5.3:
+- Riconoscimento del testo (OCR) offline in russo, turco e inglese: fai clic su una parola per
+  copiarla, cerca, copia tutto o salva come .txt.
+- La MRZ di carte d’identità e passaporti viene letta in campi, con verifica delle cifre di
+  controllo.
 
 ## Caratteristiche del prodotto (fino a 20, max 200 caratteri ciascuna)
 
@@ -81,15 +98,15 @@ Prima versione su Microsoft Store (versione 0.5.3); scheda dello Store disponibi
 2. Rendering veloce delle pagine con miniature e ricerca nel documento
 3. Pagina singola, due pagine affiancate (copertina facoltativa) o griglia 2×2
 4. Zoom, adattamento alla larghezza e strumento Mano per scorrere trascinando
-5. Ruota, elimina, riordina e inserisci pagine; salva le pagine selezionate come nuovo PDF
-6. Ritaglio delle pagine
-7. Annulla e ripeti per ogni modifica
-8. Incolla un’immagine dagli appunti o inseriscila da un file
-9. La tua raccolta di firme e timbri, con rimozione dello sfondo bianco
-10. Evidenziatore, rettangolo, ellisse, linea, freccia e penna, salvati come annotazioni PDF standard
-11. Stampa con anteprima in tempo reale, intervallo di pagine, formato carta, scala, colore o grigi
-12. Fronte-retro manuale per stampanti senza unità duplex
-13. Scansione da scanner di rete (eSCL / AirScan) trovati automaticamente, senza driver del produttore
+5. Ruota, elimina, riordina, inserisci e ritaglia pagine; salva le pagine selezionate come nuovo PDF
+6. Annulla e ripeti per ogni modifica
+7. Incolla un’immagine dagli appunti o inseriscila da un file
+8. La tua raccolta di firme e timbri, con rimozione dello sfondo bianco
+9. Evidenziatore, rettangolo, ellisse, linea, freccia e penna, salvati come annotazioni PDF standard
+10. Stampa con anteprima in tempo reale, intervallo di pagine, formato carta, scala, colore o grigi
+11. Fronte-retro manuale per stampanti senza unità duplex
+12. Riconoscimento del testo (OCR) offline in russo, turco e inglese; MRZ di carta d’identità e passaporto letta in campi
+13. Scansione da scanner di rete (eSCL / AirScan) trovati automaticamente, senza driver del produttore, e da scanner USB tramite il loro driver di Windows
 14. Vetro o alimentatore, solo fronte o fronte/retro, colore, risoluzione e formato pagina
 15. Anteprima, salto delle pagine vuote, raddrizzamento e ritaglio al contenuto
 16. Layout per carta d’identità e passaporto a grandezza reale su A4
@@ -103,7 +120,7 @@ Prima versione su Microsoft Store (versione 0.5.3); scheda dello Store disponibi
 1. editor PDF
 2. visualizzatore PDF
 3. scansione in PDF
-4. scanner di rete
+4. scanner USB e di rete
 5. firmare PDF
 6. stampare PDF
 7. unire PDF
@@ -111,9 +128,9 @@ Prima versione su Microsoft Store (versione 0.5.3); scheda dello Store disponibi
 ## Altre parole chiave (non è un campo di Partner Center)
 
 lettore PDF, annotare PDF, evidenziare PDF, ruotare pagine PDF, eliminare pagine PDF, riordinare
-pagine, inserire pagine, ritagliare PDF, timbro, firma, eSCL, AirScan, scanner senza driver,
-stampa fronte-retro, fronte-retro manuale, copia carta d’identità, scansione passaporto, PDF open
-source, modificare PDF
+pagine, inserire pagine, ritagliare PDF, timbro, firma, eSCL, AirScan, WIA, scanner USB, OCR,
+riconoscimento testo, MRZ, scanner senza driver, stampa fronte-retro, fronte-retro manuale, copia
+carta d’identità, scansione passaporto, PDF open source, modificare PDF
 
 ## Categoria
 
@@ -130,7 +147,7 @@ stessi screenshot per più lingue. Caricali in quest’ordine da `docs/store/scr
 | `1-main.png` | Più documenti in schede, con le miniature delle pagine |
 | `2-markup.png` | Evidenziatore, rettangolo, freccia e penna, salvati come annotazioni PDF standard |
 | `3-print.png` | Stampa con anteprima in tempo reale e fronte-retro manuale |
-| `4-scan.png` | Scansione in rete con profili, pulizia e scelta della destinazione |
+| `4-scan.png` | Scansione con profili, pulizia e scelta della destinazione |
 | `5-about.png` | Open source, con l’elenco di tutti i componenti di terze parti e delle loro licenze |
 
 I documenti mostrati sono file dimostrativi generati; Example Co. non esiste.

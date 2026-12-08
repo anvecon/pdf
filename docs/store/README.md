@@ -83,7 +83,8 @@ public (every installed package shows them), so the file is committed.
 - `Capabilities`: `runFullTrust` only. The app is a full-trust desktop process, so
   `internetClient` / `privateNetworkClientServer` are not enforced for it; printing and eSCL
   scanning (HTTP to LAN scanners, mDNS multicast) work without them, and leaving them out keeps
-  "network access" off the Store page.
+  "network access" off the Store page. WIA scanning goes through the Windows scanner driver
+  (COM, via Windows PowerShell started by the app) and also needs no extra capability.
 - `Application`: `Id="AnveconPDF"`, `Executable="app\Anvecon PDF.exe"`,
   `EntryPoint="Windows.FullTrustApplication"`; VisualElements with BackgroundColor `#55A6C6`,
   Square150x150, Square44x44, Wide310x150, Square310x310 (LargeTile), Square71x71 (SmallTile)
@@ -193,8 +194,9 @@ package itself.
    - **Submission options > Notes for certification:**
      > No account or sign-in is needed. Open any PDF (File > Open, drag and drop, or "Open
      > with"). Printing works with any installed printer, including Microsoft Print to PDF.
-     > Scanning requires an eSCL (AirScan) network scanner on the same local network; without one
-     > the scan dialog finds no scanner, which is expected. The app has no
+     > Scanning needs an eSCL (AirScan) network scanner on the same local network or a scanner
+     > installed in Windows (WIA, e.g. over USB); without either the scan dialog finds no
+     > scanner, which is expected. The app has no
      > in-app purchases, ads or telemetry, and this Store version makes no update check of its own
      > (the Store updates it). runFullTrust: this is an Electron desktop app packaged
      > as MSIX; it needs full trust to run its Win32 executable.
