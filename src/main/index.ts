@@ -170,7 +170,11 @@ function createWindow(): void {
     }
   })
 
-  mainWindow.once('ready-to-show', () => mainWindow?.show())
+  // Opens maximized; width / height above are the size after "restore down".
+  mainWindow.once('ready-to-show', () => {
+    mainWindow?.maximize()
+    mainWindow?.show()
+  })
   // The renderer sets document.title; a test instance gets the prefix on every change.
   if (testInstance) {
     mainWindow.on('page-title-updated', (event, title) => {

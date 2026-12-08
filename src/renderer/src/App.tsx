@@ -30,7 +30,7 @@ import { scannedPagesToPdf } from './scan/scanDocument'
 import type { ScannedPageData, ScanTarget } from '../../shared/scan'
 import { usePdfDocument } from './viewer/usePdfDocument'
 import { findInDocument, type FindMatch } from './viewer/find'
-import { clampScale, nextZoom, type LayoutOptions, type PageLayoutMode } from './viewer/layout'
+import { clampScale, DEFAULT_SCALE, nextZoom, type LayoutOptions, type PageLayoutMode } from './viewer/layout'
 import type { PDFDocumentProxy } from './viewer/pdfjs'
 import type { MenuItem } from './edit/MenuButton'
 import { ContextMenu } from './edit/ContextMenu'
@@ -132,8 +132,8 @@ export default function App() {
     [settings.pageLayout, settings.coverPage]
   )
 
-  const [scale, setScale] = useState(1)
-  const [fitWidth, setFitWidth] = useState(true)
+  const [scale, setScale] = useState(DEFAULT_SCALE)
+  const [fitWidth, setFitWidth] = useState(false)
   const [rotation, setRotation] = useState(0)
   const [currentPage, setCurrentPage] = useState(1)
   const [thumbsOpen, setThumbsOpen] = useState(true)
@@ -212,8 +212,8 @@ export default function App() {
     if (viewFor === docState.id) return
     if (viewFor && documentStore.getDocument(viewFor)) viewStates.current.set(viewFor, currentViewRef.current)
     const saved = docState.id ? viewStates.current.get(docState.id) : undefined
-    if (saved) setScale(saved.scale)
-    setFitWidth(saved?.fitWidth ?? true)
+    setScale(saved?.scale ?? DEFAULT_SCALE)
+    setFitWidth(saved?.fitWidth ?? false)
     setRotation(saved?.rotation ?? 0)
     setCurrentPage(saved?.currentPage ?? 1)
     setInitialAnchor((docState.id && anchors.current.get(docState.id)) || null)
