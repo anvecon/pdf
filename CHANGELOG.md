@@ -3,7 +3,7 @@
 All notable changes to Anvecon PDF. Versions follow [Semantic Versioning](https://semver.org/);
 planned work is in [ROADMAP.md](ROADMAP.md).
 
-## Unreleased
+## 0.8.0
 
 - **USB and other Windows scanners:** the scan dialog now also lists scanners installed in
   Windows (WIA), for example a scanner connected by USB, next to the network scanners. A
