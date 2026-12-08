@@ -78,7 +78,7 @@ Version 0.8.0:
 - Scan to folder: the folder opens in File Explorer after saving (an option, on by default).
 - The window opens maximized, and documents open at 150 % zoom (Ctrl+0 fits the width).
 
-Also new since 0.5.3:
+Also new since 0.6.0:
 - Offline text recognition (OCR) in Russian, Turkish and English: click a word to copy it,
   search, copy all or save as .txt.
 - The MRZ of ID cards and passports is read into fields, with check digits verified.

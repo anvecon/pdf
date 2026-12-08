@@ -86,7 +86,7 @@ Versione 0.8.0:
 - La finestra si apre ingrandita e i documenti si aprono con zoom al 150 % (Ctrl+0 adatta alla
   larghezza della pagina).
 
-Altre novità dopo la versione 0.5.3:
+Altre novità dopo la versione 0.6.0:
 - Riconoscimento del testo (OCR) offline in russo, turco e inglese: fai clic su una parola per
   copiarla, cerca, copia tutto o salva come .txt.
 - La MRZ di carte d’identità e passaporti viene letta in campi, con verifica delle cifre di

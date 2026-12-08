@@ -90,7 +90,7 @@ PDF ichidagi mavjud matnni tahrirlash qoʻllab-quvvatlanmaydi.
 - Oyna toʻliq kattalashtirilgan holda ochiladi, hujjatlar esa 150 % masshtabda ochiladi (Ctrl+0
   sahifa kengligiga moslaydi).
 
-0.5.3 versiyasidan keyingi boshqa yangiliklar:
+0.6.0 versiyasidan keyingi boshqa yangiliklar:
 - Rus, turk va ingliz tillari uchun oflayn matnni tanish (OCR): soʻzni nusxalash uchun uni bosing,
   qidiring, hammasini nusxalang yoki .txt sifatida saqlang.
 - ID karta va pasportning MRZ zonasi maydonlarga ajratib oʻqiladi, nazorat raqamlari tekshiriladi.

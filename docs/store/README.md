@@ -192,7 +192,7 @@ package itself.
      "Listing languages". Partner Center offers one listing per language declared in the package
      (14). Screenshots: `screenshots/tr/` for Turkish, `screenshots/en/` for every other language.
    - **Submission options > Notes for certification:**
-     > No account or sign-in is needed. Open any PDF (File > Open, drag and drop, or "Open
+     > No account or sign-in is needed. Open any PDF (Open button, drag and drop, or "Open
      > with"). Printing works with any installed printer, including Microsoft Print to PDF.
      > Scanning needs an eSCL (AirScan) network scanner on the same local network or a scanner
      > installed in Windows (WIA, e.g. over USB); without either the scan dialog finds no

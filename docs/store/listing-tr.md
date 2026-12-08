@@ -82,7 +82,7 @@ Sürüm 0.8.0:
 - Pencere ekranı kaplamış olarak, belgeler de %150 yakınlaştırmayla açılır (Ctrl+0 genişliğe
   sığdırır).
 
-0.5.3'ten sonra gelen diğer yenilikler:
+0.6.0'dan sonra gelen diğer yenilikler:
 - Rusça, Türkçe ve İngilizce için çevrimdışı metin tanıma (OCR): kopyalamak için sözcüğe tıklayın,
   arayın, tümünü kopyalayın veya .txt olarak kaydedin.
 - Kimlik kartı ve pasaportların MRZ'si alanlara ayrılarak okunur; kontrol rakamları doğrulanır.

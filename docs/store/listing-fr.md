@@ -91,7 +91,7 @@ Version 0.8.0 :
 - La fenêtre s’ouvre agrandie et les documents s’ouvrent avec un zoom de 150 % (Ctrl+0 ajuste à la
   largeur).
 
-Également nouveau depuis la version 0.5.3 :
+Également nouveau depuis la version 0.6.0 :
 - Reconnaissance de texte (OCR) hors ligne en russe, turc et anglais : cliquez sur un mot pour le
   copier, recherchez, copiez tout ou enregistrez en .txt.
 - La MRZ des cartes d’identité et des passeports est lue dans des champs, avec vérification des

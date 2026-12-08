@@ -85,7 +85,7 @@ Versiya 0.8.0:
 - Qovluğa skan: saxladıqdan sonra qovluq Fayl Bələdçisində açılır (seçim, ilkin olaraq aktivdir).
 - Pəncərə tam böyüdülmüş açılır, sənədlər isə 150 % miqyasda açılır (Ctrl+0 səhifə eninə sığdırır).
 
-0.5.3 versiyasından sonrakı digər yeniliklər:
+0.6.0 versiyasından sonrakı digər yeniliklər:
 - Rus, türk və ingilis dilləri üçün oflayn mətn tanınması (OCR): sözü kopyalamaq üçün ona klikləyin,
   axtarın, hamısını kopyalayın və ya .txt kimi saxlayın.
 - Şəxsiyyət vəsiqəsi və pasportun MRZ-si sahələrə ayrılaraq oxunur, yoxlama rəqəmləri təsdiqlənir.

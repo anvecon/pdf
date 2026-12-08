@@ -90,7 +90,7 @@ Version 0.8.0:
 - Das Fenster öffnet sich maximiert, und Dokumente werden mit 150 % Zoom geöffnet (Strg+0 passt an
   die Seitenbreite an).
 
-Ebenfalls neu seit Version 0.5.3:
+Ebenfalls neu seit Version 0.6.0:
 - Offline-Texterkennung (OCR) für Russisch, Türkisch und Englisch: Wort anklicken zum Kopieren,
   suchen, alles kopieren oder als .txt speichern.
 - Die MRZ von Ausweiskarten und Reisepässen wird in Felder eingelesen, die Prüfziffern werden
