@@ -4,7 +4,7 @@
  * the "Scanner" dropdown, and finding the remembered scanner among the
  * discovered ones (also when its address changed).
  */
-import { normalizeDeviceUrl, type ScannerListEntry, type ScanPrefs } from '../../../shared/scan'
+import { isWiaDeviceUrl, normalizeDeviceUrl, wiaDeviceIdOf, type ScannerListEntry, type ScanPrefs } from '../../../shared/scan'
 
 /** Dropdown value of "Enter address manually…". */
 export const MANUAL_DEVICE = '__manual__'
@@ -21,13 +21,27 @@ export interface DeviceOption {
   id: string
   label: string
   url: string
-  /** Secondary text (location, address); '' if none. */
+  /** Secondary text (location, address; "Windows driver" for WIA); '' if none. */
   hint: string
   /** The discovered device; absent for a remembered device the last search did not find. */
   entry?: ScannerListEntry
 }
 
+/**
+ * Translated words for a scanner installed in Windows (WIA), passed in by the
+ * dialog: `label` goes in parentheses after a name that a network scanner
+ * also has, `hint` is the secondary text. '' = leave it out.
+ */
+export interface WiaText {
+  label: string
+  hint: string
+}
+
+const NO_WIA_TEXT: WiaText = { label: '', hint: '' }
+
 const lower = (s: string): string => s.toLocaleLowerCase('en-US')
+
+const isWia = (e: ScannerListEntry): boolean => e.kind === 'wia'
 
 /** "scanner.local" → "scanner"; '' stays ''. */
 function shortHost(host: string): string {
@@ -67,8 +81,11 @@ function distinct(values: string[]): boolean {
  * apart: the instance name suffix, the location, the host name, the address.
  * If none does, the available details are combined, and a number is added as
  * a last resort, so labels are always unique.
+ * A Windows (WIA) scanner has none of these details (its note is the
+ * manufacturer): it gets `wiaLabel` when a network scanner shares its name,
+ * and Windows scanners of the same name are numbered.
  */
-export function scannerLabels(entries: readonly ScannerListEntry[]): Map<string, string> {
+export function scannerLabels(entries: readonly ScannerListEntry[], wiaLabel = ''): Map<string, string> {
   const groups = new Map<string, ScannerListEntry[]>()
   for (const e of entries) {
     const key = lower(base(e))
@@ -77,7 +94,11 @@ export function scannerLabels(entries: readonly ScannerListEntry[]): Map<string,
     else groups.set(key, [e])
   }
   const labels = new Map<string, string>()
-  for (const group of groups.values()) {
+  for (const all of groups.values()) {
+    const group = all.filter((e) => !isWia(e))
+    for (const e of all) {
+      if (isWia(e)) labels.set(e.id, group.length && wiaLabel ? `${base(e)} (${wiaLabel})` : base(e))
+    }
     if (group.length === 1) {
       const e = group[0] as ScannerListEntry
       labels.set(e.id, base(e))
@@ -100,8 +121,16 @@ export function scannerLabels(entries: readonly ScannerListEntry[]): Map<string,
   return labels
 }
 
-/** Secondary text for a device: location and address (or host name). */
-export function deviceHint(entry: ScannerListEntry): string {
+/**
+ * Secondary text for a device: location and address (or host name). For a
+ * Windows (WIA) scanner: `wiaHint` and the manufacturer, unless the name
+ * already says it.
+ */
+export function deviceHint(entry: ScannerListEntry, wiaHint = ''): string {
+  if (isWia(entry)) {
+    const maker = entry.note && !lower(entry.name).includes(lower(entry.note)) ? entry.note : ''
+    return [wiaHint, maker].filter(Boolean).join(' · ')
+  }
   return [entry.note, entry.address || shortHost(entry.host)].filter(Boolean).join(' · ')
 }
 
@@ -111,8 +140,9 @@ export function rememberedDevice(prefs: Pick<ScanPrefs, 'deviceId' | 'deviceLabe
   return { id: prefs.deviceId, label: prefs.deviceLabel || fallbackLabel(prefs.deviceUrl), url: prefs.deviceUrl }
 }
 
-/** Host name of a device URL, for a remembered device without a label. */
+/** Host name of a device URL (the device id of a Windows scanner), for a remembered device without a label. */
 export function fallbackLabel(url: string): string {
+  if (isWiaDeviceUrl(url)) return wiaDeviceIdOf(url) ?? url
   try {
     return new URL(url).hostname || url
   } catch {
@@ -144,22 +174,31 @@ export function findRemembered(
 export function deviceOptions(
   entries: readonly ScannerListEntry[] | null,
   remembered: RememberedDevice | null,
-  staleLabel: (label: string) => string
+  staleLabel: (label: string) => string,
+  wia: WiaText = NO_WIA_TEXT
 ): DeviceOption[] {
   const list = entries ?? []
-  const labels = scannerLabels(list)
+  const labels = scannerLabels(list, wia.label)
   const options: DeviceOption[] = list
-    .map((entry) => ({ id: entry.id, label: labels.get(entry.id) as string, url: entry.url, hint: deviceHint(entry), entry }))
+    .map((entry) => ({ id: entry.id, label: labels.get(entry.id) as string, url: entry.url, hint: deviceHint(entry, wia.hint), entry }))
     .sort((a, b) => a.label.localeCompare(b.label, undefined, { numeric: true, sensitivity: 'base' }))
   if (remembered && !list.some((e) => e.id === remembered.id)) {
     options.unshift({
       id: remembered.id,
       label: entries === null ? remembered.label : staleLabel(remembered.label),
       url: remembered.url,
-      hint: ''
+      hint: isWiaDeviceUrl(remembered.url) ? wia.hint : ''
     })
   }
   return options
+}
+
+/**
+ * What the "address" text box shows for a device address: a Windows (WIA)
+ * address is not a network address and is never shown or typed there.
+ */
+export function manualAddress(url: string): string {
+  return isWiaDeviceUrl(url) ? '' : url
 }
 
 /** The device to pick by itself after a search: only when nothing is chosen and exactly one was found. */

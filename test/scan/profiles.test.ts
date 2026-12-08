@@ -32,6 +32,7 @@ function profile(over: Partial<ScanProfile> = {}): ScanProfile {
     folder: '',
     fileName: 'Scan',
     openAfter: false,
+    openFolderAfter: true,
     device: null,
     ...over,
   };
@@ -55,6 +56,24 @@ test('sanitizeScanPrefs: destination fields, profile list and selection', () => 
   assert.deepEqual(out, { target: 'folder', format: 'png', folder: 'C:\\Scans', fileName: 'Scan {date}', openAfter: true, profiles: [p], profileId: 'p1', profilesSeeded: true });
   assert.deepEqual(sanitizeScanPrefs({ format: 'gif', folder: 'a\u0000b', fileName: 5, openAfter: 'yes', profiles: 'x', profileId: '../x', profilesSeeded: 1 }), {});
   assert.deepEqual(sanitizeScanPrefs({ folder: 'x'.repeat(2000) }), {});
+});
+
+test('openFolderAfter: on by default, also for older prefs and profiles; off round-trips', () => {
+  assert.equal(DEFAULT_SCAN_PREFS.openFolderAfter, true);
+  assert.equal(DEFAULT_SETTINGS.scan.openFolderAfter, true);
+  // Stored by an older version: no such field.
+  const { openFolderAfter: _gone, ...oldProfile } = profile();
+  assert.equal(sanitizeScanProfile(oldProfile)?.openFolderAfter, true);
+  const loaded = sanitizeSettings({ scan: { target: 'folder', format: 'png', profiles: [oldProfile] } }).scan!;
+  assert.equal(loaded.openFolderAfter, true);
+  assert.equal(loaded.profiles[0]?.openFolderAfter, true);
+  // Switched off: kept.
+  assert.deepEqual(sanitizeScanPrefs({ openFolderAfter: false }), { openFolderAfter: false });
+  assert.equal(sanitizeSettings({ scan: { openFolderAfter: false } }).scan?.openFolderAfter, false);
+  assert.equal(sanitizeScanProfile(profile({ openFolderAfter: false }))?.openFolderAfter, false);
+  assert.deepEqual(sanitizeScanPrefs({ openFolderAfter: 'no' }), {});
+  assert.equal(stateOf(profile({ openFolderAfter: false })).openFolderAfter, false);
+  assert.equal(makeProfile('p9', 'X', stateOf(profile({ openFolderAfter: false })), null).openFolderAfter, false);
 });
 
 test('sanitizeScanProfile: id and name required, invalid values fall back, unknown fields dropped', () => {
@@ -134,6 +153,12 @@ test('isProfileModified: compares with the reconciled profile; folder fields onl
   // "open after saving" only matters for PDF.
   const jpg = profile({ format: 'jpeg' });
   assert.equal(isProfileModified(jpg, { ...applyProfile(jpg, null, false), openAfter: true }, null, false), false);
+  // "open the folder afterwards" matters for every format of the folder target, not for a document target.
+  const png = profile({ format: 'png' });
+  assert.equal(isProfileModified(png, applyProfile(png, null, false), null, false), false);
+  assert.equal(isProfileModified(png, { ...applyProfile(png, null, false), openFolderAfter: false }, null, false), true);
+  assert.equal(isProfileModified(p, { ...applied, openFolderAfter: false }, LASER, false), true);
+  assert.equal(isProfileModified(doc, { ...applyProfile(doc, null, false), openFolderAfter: false }, null, false), false);
 });
 
 test('makeProfile / newProfileId / sameDevice', () => {

@@ -68,6 +68,7 @@ export function stateOf(src: ScanState): ScanState & ScanCleanup & ScanPageOptio
     folder: src.folder,
     fileName: src.fileName,
     openAfter: src.openAfter,
+    openFolderAfter: src.openFolderAfter,
     ...cleanupOf(src),
     ...pageOptionsOf(src),
     ...layoutOf(src)
@@ -105,8 +106,9 @@ const sameChoice = (a: ScanChoice, b: ScanChoice): boolean =>
   a.intent === b.intent
 
 /**
- * Does the dialog state differ from the profile? Folder, format and name only
- * count for the folder target, "open after saving" only for PDF to a folder.
+ * Does the dialog state differ from the profile? Folder, format, name and
+ * "open the folder afterwards" only count for the folder target, "open after
+ * saving" only for PDF to a folder.
  * Cleanup settings and the page rotation count for the Standard type (the
  * ID card / passport modes do not use them).
  */
@@ -127,7 +129,7 @@ export function isProfileModified(profile: ScanProfile, state: ScanState, caps: 
     if (pageOptionsOf(want).rotatePages !== pageOptionsOf(state).rotatePages) return true
   }
   if (want.target !== 'folder') return false
-  if (want.format !== state.format || want.folder !== state.folder) return true
+  if (want.format !== state.format || want.folder !== state.folder || want.openFolderAfter !== state.openFolderAfter) return true
   if (effectiveTemplate(want.fileName) !== effectiveTemplate(state.fileName)) return true
   return want.format === 'pdf' && want.openAfter !== state.openAfter
 }
@@ -167,7 +169,7 @@ export interface BuiltinNames {
  * `since`: only the profiles added after that seed version (0 = all).
  */
 export function builtinProfiles(names: BuiltinNames, makeId: () => string, since = 0): ScanProfile[] {
-  const dest: ScanDestination = { target: 'folder', format: 'pdf', folder: '', fileName: DEFAULT_SCAN_FILE_NAME, openAfter: false }
+  const dest: ScanDestination = { target: 'folder', format: 'pdf', folder: '', fileName: DEFAULT_SCAN_FILE_NAME, openAfter: false, openFolderAfter: true }
   const doc = { pageSize: 'A4', contentType: '', intent: 'Document' } as const
   const glass = { source: 'platen', colorMode: 'RGB24', resolution: 300, pageSize: 'full', contentType: '', intent: '' } as const
   const list: { version: number; make: () => ScanProfile }[] = [

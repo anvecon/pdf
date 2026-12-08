@@ -6,16 +6,22 @@
  * code that the renderer translates. Pages travel back once, in the result;
  * progress events only carry the page count.
  *
- * Discovery: one network search at a time; calls arriving while it runs
- * share it. It is aborted when every window that asked for it is closed or
- * reloaded.
+ * Two backends answer with the same types: eSCL for network devices
+ * (http/https addresses, escl-client.ts) and WIA for scanners installed in
+ * Windows (`wia:<device id>` addresses, wia.ts). The address decides.
+ *
+ * Discovery: one search at a time (the network over mDNS and the Windows
+ * device list, side by side); calls arriving while it runs share it. It is
+ * aborted when every window that asked for it is closed or reloaded.
  */
 import { join } from 'node:path'
 import { app, BrowserWindow, dialog, ipcMain, shell, type WebContents } from 'electron'
 import { isScanError } from '../../core/scan/errors'
 import {
   SCAN_IPC,
+  isWiaDeviceUrl,
   normalizeDeviceUrl,
+  toWiaListEntries,
   validateScanSettings,
   type ScanIpcErrorCode,
   toScannerListEntries,
@@ -23,15 +29,19 @@ import {
   type ScannerListEntry,
   type ScanProgress,
   type ScanResponse,
-  type ScanSaveResult
+  type ScanSaveResult,
+  wiaDeviceIdOf
 } from '../../shared/scan'
 import { parseFolder, previewScanFileNames, resolveScanFolder, ScanFileError, ScanFolderStore, writeScanFiles } from './files'
 import { discoverScanners } from './discovery'
 import { firstExistingFolder, folderExists } from '../dialogFolders'
 import { EsclClient } from './escl-client'
+import { getWiaCapabilities, getWiaStatus, listWiaDevices, scanWia } from './wia'
 
 /** Listening window of one network search. */
 const DISCOVERY_TIMEOUT_MS = 3000
+/** Longest wait for the Windows (WIA) device list. */
+const WIA_LIST_TIMEOUT_MS = 8000
 
 interface RunningScan {
   controller: AbortController
@@ -73,13 +83,22 @@ function joinDiscovery(run: RunningDiscovery, sender: WebContents): void {
 
 function startDiscovery(): RunningDiscovery {
   const controller = new AbortController()
+  const { signal } = controller
+  // Both run for the same search; the Windows list never fails it.
+  const wia = listWiaDevices({ timeoutMs: WIA_LIST_TIMEOUT_MS, signal }).catch(() => [])
+  const network = discoverScanners({ timeoutMs: DISCOVERY_TIMEOUT_MS, signal }).then(
+    (found) => ({ entries: toScannerListEntries(found) }),
+    (err: unknown) => ({ error: codeOf(err) })
+  )
   const run: RunningDiscovery = {
     controller,
     senders: new Set(),
-    result: discoverScanners({ timeoutMs: DISCOVERY_TIMEOUT_MS, signal: controller.signal }).then(
-      (found): ScanResponse<ScannerListEntry[]> => ({ ok: true, value: toScannerListEntries(found) }),
-      (err: unknown): ScanResponse<ScannerListEntry[]> => ({ ok: false, error: codeOf(err) })
-    )
+    result: Promise.all([network, wia]).then(([net, devices]): ScanResponse<ScannerListEntry[]> => {
+      if ('entries' in net) return { ok: true, value: [...net.entries, ...toWiaListEntries(devices, net.entries)] }
+      // A failed network search (no usable interface …) still lists the Windows scanners.
+      const local = signal.aborted ? [] : toWiaListEntries(devices)
+      return local.length ? { ok: true, value: local } : { ok: false, error: net.error }
+    })
   }
   void run.result.finally(() => {
     if (discovery === run) discovery = null
@@ -108,6 +127,17 @@ async function withClient<T>(deviceUrl: unknown, fn: (client: EsclClient) => Pro
     return { ok: false, error: codeOf(err) }
   } finally {
     client.close()
+  }
+}
+
+/** Runs `fn` with the device id of a `wia:` address. */
+async function withWia<T>(deviceUrl: unknown, fn: (deviceId: string) => Promise<T>): Promise<ScanResponse<T>> {
+  const deviceId = wiaDeviceIdOf(deviceUrl)
+  if (!deviceId) return { ok: false, error: 'scan.invalidUrl' }
+  try {
+    return { ok: true, value: await fn(deviceId) }
+  } catch (err) {
+    return { ok: false, error: codeOf(err) }
   }
 }
 
@@ -186,9 +216,13 @@ export function registerScanIpc(): void {
     return run.result
   })
 
-  ipcMain.handle(SCAN_IPC.capabilities, (_e, deviceUrl: unknown) => withClient(deviceUrl, (c) => c.getCapabilities()))
+  ipcMain.handle(SCAN_IPC.capabilities, (_e, deviceUrl: unknown) =>
+    isWiaDeviceUrl(deviceUrl) ? withWia(deviceUrl, (id) => getWiaCapabilities(id)) : withClient(deviceUrl, (c) => c.getCapabilities())
+  )
 
-  ipcMain.handle(SCAN_IPC.status, (_e, deviceUrl: unknown) => withClient(deviceUrl, (c) => c.getStatus()))
+  ipcMain.handle(SCAN_IPC.status, (_e, deviceUrl: unknown) =>
+    isWiaDeviceUrl(deviceUrl) ? withWia(deviceUrl, (id) => getWiaStatus(id)) : withClient(deviceUrl, (c) => c.getStatus())
+  )
 
   ipcMain.handle(SCAN_IPC.start, async (event, deviceUrl: unknown, rawSettings: unknown): Promise<ScanResponse<ScanJobResult>> => {
     if (running) return { ok: false, error: 'scan.alreadyRunning' }
@@ -202,13 +236,23 @@ export function registerScanIpc(): void {
     const abort = (): void => scan.controller.abort()
     sender.once('destroyed', abort)
     sender.once('did-start-loading', abort)
+    const onPage = (page: { index: number }): void => {
+      if (!sender.isDestroyed()) sender.send(SCAN_IPC.progress, { pages: page.index + 1 } satisfies ScanProgress)
+    }
     try {
+      if (isWiaDeviceUrl(deviceUrl)) {
+        return await withWia(deviceUrl, async (id) => {
+          const result = await scanWia(id, settings, { signal: scan.controller.signal, onPage })
+          return {
+            pages: result.pages.map((p) => ({ bytes: p.bytes, contentType: p.contentType, dpi: p.dpi })),
+            regionClamped: result.regionClamped
+          }
+        })
+      }
       return await withClient(deviceUrl, async (client) => {
         const result = await client.scan(settings, {
           signal: scan.controller.signal,
-          onPage: (page) => {
-            if (!sender.isDestroyed()) sender.send(SCAN_IPC.progress, { pages: page.index + 1 } satisfies ScanProgress)
-          }
+          onPage
         })
         return {
           pages: result.pages.map((p) => ({ bytes: p.bytes, contentType: p.contentType, dpi: p.dpi })),

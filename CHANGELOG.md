@@ -5,6 +5,13 @@ planned work is in [ROADMAP.md](ROADMAP.md).
 
 ## Unreleased
 
+- **USB and other Windows scanners:** the scan dialog now also lists scanners installed in
+  Windows (WIA), for example a scanner connected by USB, next to the network scanners. A
+  network scanner that Windows lists too is shown once.
+- Scan to folder: the folder opens in File Explorer after saving (option "Open the folder after
+  saving", on by default).
+- The window opens **maximized**, and a document opens at **150 %** zoom instead of fit to
+  width (Ctrl+0 still fits the page width).
 - **Microsoft Store package** (MSIX, `npm run dist:store`) next to the NSIS installer: Store
   logos, .pdf file association, 14 languages; listing drafts and screenshots in `docs/store/`.
   The Store version keeps its own settings and is updated only by the Store.

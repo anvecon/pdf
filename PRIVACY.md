@@ -23,7 +23,9 @@ network only for actions you start:
 - **Scanning (eSCL / AirScan).** When you open the scan dialog, the app looks for scanners on your
   local network with mDNS (multicast DNS on the local network segment). When you scan, it talks
   to the scanner you chose, or the address you typed, over HTTP or HTTPS to receive the scanned
-  pages. No scanned image is sent anywhere else.
+  pages. A scanner installed in Windows (for example over USB) is listed and used through the
+  Windows scanner driver (WIA) instead, without any network connection made by the app. No
+  scanned image is sent anywhere else.
 
 There is no other background connection. The links in the About dialog (website, GitHub, this
 policy, e-mail) and the Download button of the update notice open in your browser or mail app
@@ -74,7 +76,8 @@ The app's data folder is:
   from the installer version's settings and removes it when you uninstall the app.
 
 While printing, the app writes the document to a temporary file in your Windows temp folder and
-deletes it afterwards. PDFs, scans and images are saved only where you choose.
+deletes it afterwards. Pages received from a scanner installed in Windows (WIA) pass through a
+temporary folder there in the same way and are deleted as soon as they are read. PDFs, scans and images are saved only where you choose.
 
 You can delete this data at any time by deleting the folder above (with the app closed) or, for
 the Store version, by uninstalling the app or using **Settings > Apps > Installed apps > Anvecon
@@ -101,7 +104,8 @@ Anvecon PDF hiçbir kişisel veri toplamaz, hiçbir sunucuya göndermez, satmaz 
 Telemetri, analiz, reklam, hesap ve oturum açma yoktur. Uygulama ağı yalnızca sizin
 başlattığınız işler için kullanır: **yazdırma** (Windows yazdırma sistemi üzerinden seçtiğiniz
 yazıcıya) ve **tarama** (yerel ağdaki tarayıcıları mDNS ile bulma ve seçtiğiniz tarayıcıdan
-HTTP/HTTPS ile sayfaları alma). Hakkında penceresindeki bağlantılar yalnızca tıkladığınızda
+HTTP/HTTPS ile sayfaları alma; Windows'ta kurulu, örneğin USB ile bağlı tarayıcılar ağ
+kullanılmadan Windows tarayıcı sürücüsü (WIA) üzerinden kullanılır). Hakkında penceresindeki bağlantılar yalnızca tıkladığınızda
 tarayıcıda açılır. **Metin tanıma (OCR)** tamamen bilgisayarınızda çalışır: tanıma motorları ve
 dil modelleri uygulamanın içindedir, hiçbir şey indirilmez, sayfa görüntüsü veya tanınan metin
 hiçbir yere gönderilmez.
@@ -129,7 +133,8 @@ Anvecon PDF не собирает персональные данные, не о
 передаёт третьим лицам. Нет телеметрии, аналитики, рекламы, учётной записи и входа в систему.
 Приложение использует сеть только для действий, которые запускаете вы: **печать** (через систему
 печати Windows на выбранный принтер) и **сканирование** (поиск сканеров в локальной сети через
-mDNS и получение страниц с выбранного сканера по HTTP/HTTPS). Ссылки в окне «О программе»
+mDNS и получение страниц с выбранного сканера по HTTP/HTTPS; сканеры, установленные в Windows,
+например подключённые по USB, работают без сети, через драйвер сканера Windows (WIA)). Ссылки в окне «О программе»
 открываются в браузере только по щелчку. **Распознавание текста (OCR)** выполняется полностью на
 вашем компьютере: модули распознавания и языковые модели входят в приложение, ничего не
 скачивается, изображения страниц и распознанный текст никуда не отправляются.

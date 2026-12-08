@@ -1,6 +1,7 @@
 /**
- * Anvecon PDF — scanner core (eSCL / AirScan): pure parsing, request building
- * and scanned-image-to-PDF. No DOM, no Node; see README.md.
+ * Anvecon PDF — scanner core (eSCL / AirScan, and the WIA mapping for
+ * scanners installed in Windows): pure parsing, request building and
+ * scanned-image-to-PDF. No DOM, no Node; see README.md.
  */
 export * from './types';
 export { SCAN_ERROR_CODES, type ScanErrorCode, ScanError, isScanError, isScanErrorCode } from './errors';
@@ -49,3 +50,20 @@ export {
   scannerQuery,
   splitDnsName,
 } from './mdns';
+export {
+  type WiaDeviceDescription,
+  type WiaPropertyInfo,
+  type WiaScanPlan,
+  WIA_HANDLING_CAPS,
+  WIA_HANDLING_SELECT,
+  WIA_HRESULT,
+  WIA_MAX_PAGES,
+  WIA_SUBTYPE,
+  isWiaPaperEmpty,
+  wiaCapabilities,
+  wiaColorModes,
+  wiaDescriptionFrom,
+  wiaErrorCode,
+  wiaResolutions,
+  wiaScanPlan,
+} from './wia';

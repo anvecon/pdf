@@ -1,6 +1,6 @@
 # scan — eSCL scanner core
 
-Pure TypeScript (strict, ES modules) for network scanners speaking eSCL (AirScan / Mopria: HTTP + XML). No DOM, no Node APIs, no React; only `pdf-lib` (for `imagesToPdf`). Usable from main and renderer. The HTTP client lives in `src/main/scan/` (`EsclClient`).
+Pure TypeScript (strict, ES modules) for network scanners speaking eSCL (AirScan / Mopria: HTTP + XML), plus the mapping for scanners installed in Windows (WIA, see below). No DOM, no Node APIs, no React; only `pdf-lib` (for `imagesToPdf`). Usable from main and renderer. The HTTP client lives in `src/main/scan/` (`EsclClient`); the WIA helper is there too.
 
 **Units:** eSCL lengths are 1/300 inch (`ThreeHundredthsOfInches`); capabilities report them as-is. Settings may give a region in mm, in eSCL units, or as a named page size.
 
@@ -47,6 +47,25 @@ followUpQuestions(observations)            // SRV/TXT/A/AAAA still missing
 - URL host: IPv4 first, then non-link-local IPv6 (bracketed), then the packet's source address, and only then the `.local` name.
 - `_uscan` + `_uscans` of one device (same UUID, else same host) fold into one entry: `url` is http, `secureUrl` https.
 - Instance names may contain dots; names escape them as `\.` (`splitDnsName` / `joinDnsName`).
+
+## WIA (wia.ts)
+
+Scanners installed in Windows (USB and other driver-based devices) are reached through WIA instead of eSCL. The core maps what a driver reports to the same `ScannerCapabilities`, so the renderer sees no difference; the COM side is a PowerShell helper in `src/main/scan/wia.ts`. Such a device is addressed as `wia:<percent-encoded device id>` (`src/shared/scan.ts`).
+
+```ts
+wiaDescriptionFrom(json: unknown): WiaDeviceDescription | null   // shape check of the helper's output
+wiaCapabilities(desc): ScannerCapabilities                       // version 'WIA', JPEG only
+wiaResolutions(prop, opticalDpi?), wiaColorModes(dataTypeProp)
+wiaScanPlan(settings: ScanSettings, caps): WiaScanPlan           // throws ScanError('scan.unsupported')
+wiaErrorCode(hresult): ScanErrorCode, isWiaPaperEmpty(hresult)   // signed or unsigned HRESULT
+```
+
+- WIA sizes are 1/1000 inch; capabilities keep 1/300 inch (rounded down). No size reported → A4/Letter glass, Legal feeder.
+- Sources from Document Handling Capabilities: `platen` for FLAT (or no property: flatbed-only drivers), `adfSimplex` for FEED, `adfDuplex` for DUP.
+- Resolutions are always discrete: the driver's list, or the common values (75 … 1200) inside its range.
+- Color modes `RGB24`, `Grayscale8`, `BlackAndWhite1` (Current Intent 1 / 2 / 4, Data Type 3 / 2 / 0), limited to the data types the driver lists. Intent and content type are ignored.
+- The plan carries Document Handling Select flags (FEEDER 1, FLATBED 2, DUPLEX 4), dpi and the region in pixels. Validation and clamping are `resolveScanSettings`; a named page size that misses the source by up to about 0.4 mm (A4 on an 11.69 inch glass) does not count as clamped.
+- HRESULTs: paper empty → `scan.adfEmpty` (after at least one feeder page it is the normal end), jam / paper problem → `scan.adfJam`, cover open → `scan.coverOpen`, busy / warming up / locked → `scan.busy`, offline / communication / no device → `scan.unreachable`, cancelled → `scan.cancelled`, anything else → `scan.device`.
 
 ## Settings validation
 

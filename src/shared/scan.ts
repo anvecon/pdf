@@ -4,8 +4,10 @@
  *
  * Flow: the renderer asks the main process for a device's capabilities, then
  * starts one scan at a time with validated `ScanSettings`. Main talks eSCL to
- * the device (src/main/scan), reports each received page as a progress event
- * and resolves with the page bytes. The renderer builds the PDF
+ * a network device, or WIA to a scanner installed in Windows (USB and other
+ * driver-based devices, addressed as `wia:<device id>`; src/main/scan),
+ * reports each received page as a progress event and resolves with the page
+ * bytes. Both kinds answer with the same capability and page types. The renderer builds the PDF
  * (src/core/scan imagesToPdf) and puts it into the document store.
  * Main never returns translated text: failures are `ScanIpcErrorCode`s.
  */
@@ -84,31 +86,37 @@ export interface ScanProgress {
 }
 
 /**
- * A scanner found on the network, trimmed for the renderer (no raw TXT).
- * Text fields come from the device: plain text, length-capped.
+ * A scanner found on the network or installed in Windows (WIA), trimmed for
+ * the renderer (no raw TXT). Text fields come from the device or its driver:
+ * plain text, length-capped.
  */
 export interface ScannerListEntry {
-  /** Stable identity: `uuid:<uuid>` when the device advertises one, else `name:<instance name>`. */
+  /**
+   * Stable identity: `uuid:<uuid>` when the device advertises one, else
+   * `name:<instance name>`; `wia:<device id>` for a Windows (WIA) scanner.
+   */
   id: string
-  /** mDNS service instance name, e.g. "HP LaserJet Pro M428f-M429f [A1B2C3]". */
+  /** 'wia' = a scanner installed in Windows (USB or driver-based); absent = an eSCL network scanner. */
+  kind?: 'wia'
+  /** mDNS service instance name, e.g. "HP LaserJet Pro M428f-M429f [A1B2C3]"; the Windows device name for WIA. */
   name: string
   /** Make and model (TXT `ty`). */
   model?: string
   /** Location (TXT `note`). */
   note?: string
-  /** Host name from SRV, e.g. "scanner.local". */
+  /** Host name from SRV, e.g. "scanner.local"; '' for WIA. */
   host: string
   /** Preferred address, as a secondary hint only. */
   address?: string
-  /** eSCL base URL (normalized). */
+  /** eSCL base URL (normalized), or `wia:<device id>` (see {@link wiaDeviceUrl}). */
   url: string
 }
 
 /** The part of `window.api` used for scanning. */
 export interface ScanApi {
   /**
-   * Looks for eSCL scanners on the local network (a few seconds). Calls made
-   * while a search runs share it.
+   * Looks for eSCL scanners on the local network and for scanners installed
+   * in Windows (WIA), a few seconds. Calls made while a search runs share it.
    */
   discoverScanners(): Promise<ScanResponse<ScannerListEntry[]>>
   getScannerCapabilities(deviceUrl: string): Promise<ScanResponse<ScannerCapabilities>>
@@ -173,15 +181,52 @@ export const SCAN_IPC = {
 
 export const MAX_DEVICE_URL_LENGTH = 2048
 
+/** Scheme of a Windows (WIA) scanner address: `wia:` + the percent-encoded WIA device id. */
+export const WIA_URL_PREFIX = 'wia:'
+export const MAX_WIA_DEVICE_ID_LENGTH = 200
+
+/** A WIA device id as Windows reports it (e.g. `{6BDD1FC6-…}\0000`): one line, printable, capped; '' when unusable. */
+export function cleanWiaDeviceId(input: unknown): string {
+  if (typeof input !== 'string') return ''
+  const id = input.trim()
+  // eslint-disable-next-line no-control-regex
+  if (!id || id.length > MAX_WIA_DEVICE_ID_LENGTH || /[\u0000-\u001f\u007f-\u009f\u2028\u2029]/.test(id)) return ''
+  return id
+}
+
+/** Address of a WIA scanner, or null when the device id is unusable. */
+export function wiaDeviceUrl(deviceId: unknown): string | null {
+  const id = cleanWiaDeviceId(deviceId)
+  return id ? WIA_URL_PREFIX + encodeURIComponent(id) : null
+}
+
+export function isWiaDeviceUrl(url: unknown): url is string {
+  return typeof url === 'string' && url.trimStart().toLowerCase().startsWith(WIA_URL_PREFIX)
+}
+
+/** The WIA device id of a `wia:` address, or null (not a WIA address, or malformed). */
+export function wiaDeviceIdOf(url: unknown): string | null {
+  if (!isWiaDeviceUrl(url)) return null
+  let decoded: string
+  try {
+    decoded = decodeURIComponent(url.trim().slice(WIA_URL_PREFIX.length))
+  } catch {
+    return null
+  }
+  return cleanWiaDeviceId(decoded) || null
+}
+
 /**
- * Normalizes a device address for eSCL: http/https only, parseable, with a
+ * Normalizes a device address. eSCL: http/https only, parseable, with a
  * host, without user name / password; query and fragment are dropped.
+ * WIA: `wia:<device id>` in its canonical encoding.
  * Returns null when the address is not acceptable.
  */
 export function normalizeDeviceUrl(input: unknown): string | null {
   if (typeof input !== 'string') return null
   const raw = input.trim()
   if (!raw || raw.length > MAX_DEVICE_URL_LENGTH) return null
+  if (isWiaDeviceUrl(raw)) return wiaDeviceUrl(wiaDeviceIdOf(raw))
   let url: URL
   try {
     url = new URL(raw)
@@ -228,7 +273,7 @@ export function isScannerIdentity(value: unknown): value is string {
   return (
     typeof value === 'string' &&
     value.length <= MAX_DEVICE_ID_LENGTH &&
-    /^(uuid|name):\S/.test(value) &&
+    /^(uuid|name|wia):\S/.test(value) &&
     cleanDeviceText(value, MAX_DEVICE_ID_LENGTH) === value
   )
 }
@@ -259,6 +304,59 @@ export function toScannerListEntries(found: readonly DiscoveredScanner[]): Scann
       ...(address ? { address } : {}),
       url
     })
+  }
+  return out
+}
+
+/** Identity of a WIA scanner: `wia:<device id, lower case>` ('' when the id is unusable). */
+export function wiaScannerIdentity(deviceId: unknown): string {
+  const id = cleanDeviceText(cleanWiaDeviceId(deviceId), MAX_DEVICE_ID_LENGTH - 4).toLowerCase()
+  return id ? `wia:${id}` : ''
+}
+
+/** A scanner installed in Windows, as the WIA device manager lists it. */
+export interface WiaDeviceInfo {
+  /** WIA "Unique Device ID". */
+  id: string
+  name: string
+  manufacturer?: string
+  description?: string
+  /** WIA "Port" and "PnP ID String": only used to recognize a network scanner that is also listed over eSCL. */
+  port?: string
+  pnpId?: string
+}
+
+/** Device interface class of imaging devices: part of WIA ids and PnP ids, not a device's own UUID. */
+const WIA_IMAGE_CLASS_UUID = '6bdd1fc6810f11d0bec708002be2092f'
+const UUID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi
+
+/**
+ * Turns WIA devices into renderer-safe entries. Entries without a usable id
+ * or name are dropped, and so is a Windows entry of a scanner that `network`
+ * already lists (its device id, port or PnP id carries the same UUID), so one
+ * device is not offered twice. For the same reason only the first of several
+ * Windows entries carrying one UUID is kept (Windows lists a network scanner
+ * once per protocol: WSD and eSCL).
+ */
+export function toWiaListEntries(devices: readonly WiaDeviceInfo[], network: readonly ScannerListEntry[] = []): ScannerListEntry[] {
+  const uuids = network.filter((e) => e.id.startsWith('uuid:')).map((e) => e.id.slice(5)).filter((u) => u.length >= 16)
+  const out: ScannerListEntry[] = []
+  const seen = new Set<string>()
+  const seenUuids = new Set<string>()
+  for (const d of devices) {
+    const url = wiaDeviceUrl(d.id)
+    const id = wiaScannerIdentity(d.id)
+    const name = cleanDeviceText(d.name) || cleanDeviceText(d.description)
+    if (!url || !name || !isScannerIdentity(id) || seen.has(id)) continue
+    const text = [d.id, d.port ?? '', d.pnpId ?? ''].join(' ')
+    const haystack = normalizeScannerUuid(text)
+    if (uuids.some((u) => haystack.includes(u))) continue
+    const own = [...new Set((text.match(UUID_RE) ?? []).map(normalizeScannerUuid))].filter((u) => u !== WIA_IMAGE_CLASS_UUID)
+    if (own.some((u) => seenUuids.has(u))) continue
+    for (const u of own) seenUuids.add(u)
+    seen.add(id)
+    const note = cleanDeviceText(d.manufacturer)
+    out.push({ id, kind: 'wia', name, ...(note ? { note } : {}), host: '', url })
   }
   return out
 }
@@ -318,6 +416,8 @@ export interface ScanDestination {
   fileName: string
   /** PDF to folder: open the saved file in the app afterwards. */
   openAfter: boolean
+  /** Save to folder: show the folder in the system file manager afterwards (on by default). */
+  openFolderAfter: boolean
 }
 
 /**
@@ -442,6 +542,7 @@ export const DEFAULT_SCAN_PREFS: Readonly<ScanPrefs> = Object.freeze({
   folder: '',
   fileName: '',
   openAfter: false,
+  openFolderAfter: true,
   skipBlank: 'off',
   deskew: false,
   cropToContent: false,
@@ -497,6 +598,7 @@ function sanitizeOptionFields(src: Record<string, unknown>): Partial<ScanOptionV
   const fileName = cleanScanTemplate(src.fileName)
   if (fileName !== null) out.fileName = fileName
   if (typeof src.openAfter === 'boolean') out.openAfter = src.openAfter
+  if (typeof src.openFolderAfter === 'boolean') out.openFolderAfter = src.openFolderAfter
   if (oneOf(SCAN_BLANK_SKIP_LEVELS, src.skipBlank)) out.skipBlank = src.skipBlank
   if (typeof src.deskew === 'boolean') out.deskew = src.deskew
   if (typeof src.cropToContent === 'boolean') out.cropToContent = src.cropToContent
@@ -540,6 +642,7 @@ export function sanitizeScanProfile(input: unknown): ScanProfile | null {
     folder: d.folder,
     fileName: d.fileName,
     openAfter: d.openAfter,
+    openFolderAfter: d.openFolderAfter,
     skipBlank: d.skipBlank,
     deskew: d.deskew,
     cropToContent: d.cropToContent,

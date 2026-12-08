@@ -12,6 +12,7 @@ import {
   SCAN_PASSPORT_LAYOUTS,
   scanRotationDegrees,
   isScanIpcErrorCode,
+  isWiaDeviceUrl,
   normalizeDeviceUrl,
   type ScanApi,
   type ScanDestination,
@@ -34,7 +35,7 @@ import {
 import { Icon } from '../components/Icons'
 import { useI18n, type MessageKey } from '../i18n'
 import type { SimpleKey } from '../i18n/types'
-import { MANUAL_DEVICE, autoPick, deviceOptions, findRemembered, rememberedDevice, scannerLabels } from './devices'
+import { MANUAL_DEVICE, autoPick, deviceOptions, fallbackLabel, findRemembered, manualAddress, rememberedDevice, scannerLabels, type WiaText } from './devices'
 import { SCAN_FILE_NAME_PRESETS, effectiveTemplate, expandScanTemplate, plannedScanNames, presetIndex } from './fileName'
 import { jpegToPng, rotateJpeg } from './imageConvert'
 import { availableSources, availableTargets, canScanFrom, reconcileChoice, resolveTarget, sourceOptions, toScanSettings, type ScanChoice } from './options'
@@ -215,7 +216,8 @@ const folderOptionsOf = (p: ScanDestination): FolderOptions => ({
   format: p.format,
   folder: p.folder,
   fileName: effectiveTemplate(p.fileName),
-  openAfter: p.openAfter
+  openAfter: p.openAfter,
+  openFolderAfter: p.openFolderAfter
 })
 
 /** Inline editor of the profile row. */
@@ -353,7 +355,11 @@ export function ScanDialog(props: ScanDialogProps) {
   /** Clockwise degrees the pages of a Standard job are turned by when written (0 in the document modes). */
   const turnDegrees = docType ? 0 : scanRotationDegrees(rotatePages)
 
-  const errorText = (code: unknown): string => t(isScanIpcErrorCode(code) ? ERROR_KEYS[code] : 'scanErrBuild')
+  /** A Windows (WIA) scanner that does not answer is a cable / power / driver matter, not a network one. */
+  const errorText = (code: unknown, deviceUrl: string | null = connectedUrl): string =>
+    t(code === 'scan.unreachable' && isWiaDeviceUrl(deviceUrl) ? 'scanErrWiaUnreachable' : isScanIpcErrorCode(code) ? ERROR_KEYS[code] : 'scanErrBuild')
+  /** Words that mark a scanner installed in Windows (label detail, hint). */
+  const wiaText = useMemo<WiaText>(() => ({ label: t('scanDeviceWiaShort'), hint: t('scanDeviceWia') }), [t])
 
   /** Saves a change of the remembered options (also visible to later calls before the next render). */
   function persist(patch: Partial<ScanPrefs>): void {
@@ -430,7 +436,7 @@ export function ScanDialog(props: ScanDialogProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  // Remembered device: connect right away; the network search refreshes the list meanwhile.
+  // Remembered device: connect right away; the search (network and Windows scanners) refreshes the list meanwhile.
   useEffect(() => {
     if (prefs.deviceUrl) void connect(prefs.deviceUrl, remembered ? { id: remembered.id, label: remembered.label } : null)
     void search()
@@ -477,7 +483,7 @@ export function ScanDialog(props: ScanDialogProps) {
         setCaps(null)
         setConnectedUrl(null)
         setConnectedDevice(null)
-        setError(errorText(res.error))
+        setError(errorText(res.error, normalized))
         return
       }
       const reconciled = reconcileChoice(res.value, choiceRef.current)
@@ -502,7 +508,7 @@ export function ScanDialog(props: ScanDialogProps) {
     }
   }
 
-  /** Searches the network for scanners (in the background; the dialog stays usable). */
+  /** Searches the network and the scanners installed in Windows (in the background; the dialog stays usable). */
   async function search(): Promise<void> {
     setSearching(true)
     let found: ScannerListEntry[] = []
@@ -520,7 +526,7 @@ export function ScanDialog(props: ScanDialogProps) {
 
   /** Applies a search result: follow the remembered device to a new address, or pick the only device. */
   function onSearched(found: ScannerListEntry[]): void {
-    const labels = scannerLabels(found)
+    const labels = scannerLabels(found, wiaText.label)
     const sel = selectedRef.current
     const canConnect = phaseRef.current.kind === 'idle' || phaseRef.current.kind === 'connecting'
     if (sel === MANUAL_DEVICE) {
@@ -561,8 +567,10 @@ export function ScanDialog(props: ScanDialogProps) {
   function pick(value: string, list: readonly ScannerListEntry[] | null = devices): void {
     setSelected(value)
     selectedRef.current = value
+    // The address box is for network addresses: it does not start from a Windows scanner's.
+    if (value === MANUAL_DEVICE && isWiaDeviceUrl(url)) setUrl('')
     if (value === MANUAL_DEVICE || value === '') return
-    const option = deviceOptions(list, remembered, (l) => l).find((o) => o.id === value)
+    const option = deviceOptions(list, remembered, (l) => l, wiaText).find((o) => o.id === value)
     if (!option) return
     setUrl(option.url)
     void connect(option.url, { id: option.id, label: option.label })
@@ -570,6 +578,11 @@ export function ScanDialog(props: ScanDialogProps) {
 
   /** Connect for a typed address; an address of a discovered device selects that device. */
   function connectTyped(): void {
+    // Typed addresses are http(s) only; Windows (WIA) scanners are picked from the list.
+    if (isWiaDeviceUrl(url)) {
+      setError(t('scanErrInvalidUrl'))
+      return
+    }
     const normalized = normalizeDeviceUrl(url)
     const entry = normalized && devices ? findRemembered({ deviceId: '', deviceUrl: normalized }, devices) : null
     if (entry) pick(entry.id)
@@ -579,8 +592,8 @@ export function ScanDialog(props: ScanDialogProps) {
   // "(not found)" only while the remembered device is not answering at its saved address either.
   const rememberedWorks = !!remembered && connectedDevice?.id === remembered.id && connectedUrl !== null
   const options = useMemo(
-    () => deviceOptions(devices, remembered, (label) => (rememberedWorks ? label : t('scanDeviceStale', { name: label }))),
-    [devices, remembered, rememberedWorks, t]
+    () => deviceOptions(devices, remembered, (label) => (rememberedWorks ? label : t('scanDeviceStale', { name: label })), wiaText),
+    [devices, remembered, rememberedWorks, t, wiaText]
   )
   const selectedOption = options.find((o) => o.id === selected)
   const manual = selected === MANUAL_DEVICE
@@ -1033,6 +1046,8 @@ export function ScanDialog(props: ScanDialogProps) {
         const first = res.value.paths[0]
         const openable = opts.format === 'pdf' && opts.openAfter && props.onOpenSaved && first ? first : null
         setSaved({ count: res.value.paths.length, folder: res.value.folder, note, open: note ? openable : null })
+        // Show the folder written to in the file manager; the save stands even if that fails.
+        if (opts.openFolderAfter) void api.openScanFolder(res.value.folder === defaultFolder ? '' : res.value.folder).catch(() => null)
         // With a cleanup note the dialog stays open so the note is read; the file opens from its button.
         if (openable && !note && props.onOpenSaved) {
           dialogRef.current?.close()
@@ -1446,7 +1461,7 @@ export function ScanDialog(props: ScanDialogProps) {
                 <input
                   id={ids.url}
                   type="url"
-                  value={url}
+                  value={manualAddress(url)}
                   spellCheck={false}
                   placeholder={t('scanDevicePlaceholder')}
                   disabled={busy}
@@ -1458,7 +1473,7 @@ export function ScanDialog(props: ScanDialogProps) {
                     }
                   }}
                 />
-                <button type="button" className="btn" disabled={busy || !url.trim()} onClick={connectTyped}>
+                <button type="button" className="btn" disabled={busy || !manualAddress(url).trim()} onClick={connectTyped}>
                   {connected ? t('scanRefresh') : t('scanConnect')}
                 </button>
               </div>
@@ -1470,7 +1485,7 @@ export function ScanDialog(props: ScanDialogProps) {
               t('scanConnecting')
             ) : connected && caps ? (
               <>
-                {t('scanDeviceModel', { model: caps.makeAndModel || connectedUrl })}
+                {t('scanDeviceModel', { model: caps.makeAndModel || (isWiaDeviceUrl(connectedUrl) ? connectedDevice?.label || fallbackLabel(connectedUrl) : connectedUrl) })}
                 {!manual && selectedOption?.hint ? ` · ${selectedOption.hint}` : ''}
               </>
             ) : manual ? (
@@ -1748,6 +1763,11 @@ export function ScanDialog(props: ScanDialogProps) {
                     </label>
                   </>
                 )}
+                <span />
+                <label className="scan-check">
+                  <input type="checkbox" checked={folderOpts.openFolderAfter} onChange={(e) => setFolderOpt({ openFolderAfter: e.target.checked })} />
+                  {t('scanOpenFolderAfter')}
+                </label>
               </>
             )}
           </fieldset>

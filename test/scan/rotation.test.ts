@@ -41,7 +41,7 @@ test('profiles: carry the rotation; older profiles and invalid values get none',
   assert.equal(sanitizeScanProfile({ id: 'p1', name: 'Landscape', rotatePages: 'right' })?.rotatePages, 'right');
   assert.equal(sanitizeScanProfile({ id: 'p1', name: 'Old' })?.rotatePages, 'none');
   assert.equal(sanitizeScanProfile({ id: 'p1', name: 'Bad', rotatePages: 'sideways' })?.rotatePages, 'none');
-  const base: ScanState = { source: 'adfSimplex', colorMode: 'RGB24', resolution: 300, pageSize: 'A4', contentType: '', intent: '', target: 'new', format: 'pdf', folder: '', fileName: '', openAfter: false };
+  const base: ScanState = { source: 'adfSimplex', colorMode: 'RGB24', resolution: 300, pageSize: 'A4', contentType: '', intent: '', target: 'new', format: 'pdf', folder: '', fileName: '', openAfter: false, openFolderAfter: true };
   assert.equal(makeProfile('p2', 'Turned', { ...base, rotatePages: 'left' }, null).rotatePages, 'left');
   assert.equal(stateOf(base).rotatePages, 'none', 'a state without the field: none');
   assert.equal(pageOptionsOf({}).rotatePages, 'none');
@@ -51,7 +51,7 @@ test('profiles: carry the rotation; older profiles and invalid values get none',
 });
 
 test('modified state: the rotation counts for Standard, not for ID card / passport', () => {
-  const base: ScanState = { source: 'platen', colorMode: 'RGB24', resolution: 300, pageSize: 'A4', contentType: '', intent: '', target: 'new', format: 'pdf', folder: '', fileName: '', openAfter: false };
+  const base: ScanState = { source: 'platen', colorMode: 'RGB24', resolution: 300, pageSize: 'A4', contentType: '', intent: '', target: 'new', format: 'pdf', folder: '', fileName: '', openAfter: false, openFolderAfter: true };
   const std = makeProfile('p1', 'Std', { ...base, rotatePages: 'right' }, null);
   assert.equal(isProfileModified(std, { ...base, rotatePages: 'right' }, null, false), false);
   assert.equal(isProfileModified(std, { ...base, rotatePages: 'none' }, null, false), true);

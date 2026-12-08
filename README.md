@@ -7,7 +7,7 @@
 <p align="center"><strong>View, edit, print and scan PDFs.</strong></p>
 
 <p align="center">
-  A free desktop PDF app for Windows, with network scanning built in.<br>
+  A free desktop PDF app for Windows, with scanning built in.<br>
   <a href="https://github.com/anvecon/pdf/releases/latest">Download</a> ·
   <a href="#features">Features</a> ·
   <a href="#build-from-source">Build from source</a> ·
@@ -57,8 +57,9 @@
 - Every recognised word in its place on the page: click to copy a word, double-click for the line, select several, search, copy all or save as .txt
 - Reads the **machine-readable zone (MRZ)** of ID cards and passports into fields, with check digits verified
 
-**Network scanning (eSCL / AirScan)**
-- Finds scanners on the local network automatically (mDNS); no vendor driver needed
+**Scanning**
+- Finds network scanners (eSCL / AirScan) automatically over mDNS; no vendor driver needed
+- Also lists scanners installed in Windows (WIA), such as USB scanners
 - Glass and document feeder, one- or two-sided, color, resolution and page size
 - Preview on the glass, skip blank pages, straighten, crop to content
 - **ID card and passport layouts** on A4 at real size (both sides of an ID card on one page)
