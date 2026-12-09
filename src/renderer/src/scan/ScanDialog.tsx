@@ -356,8 +356,11 @@ export function ScanDialog(props: ScanDialogProps) {
   const turnDegrees = docType ? 0 : scanRotationDegrees(rotatePages)
 
   /** A Windows (WIA) scanner that does not answer is a cable / power / driver matter, not a network one. */
-  const errorText = (code: unknown, deviceUrl: string | null = connectedUrl): string =>
-    t(code === 'scan.unreachable' && isWiaDeviceUrl(deviceUrl) ? 'scanErrWiaUnreachable' : isScanIpcErrorCode(code) ? ERROR_KEYS[code] : 'scanErrBuild')
+  const errorText = (code: unknown, deviceUrl: string | null = connectedUrl, detail?: string): string => {
+    const message = t(code === 'scan.unreachable' && isWiaDeviceUrl(deviceUrl) ? 'scanErrWiaUnreachable' : isScanIpcErrorCode(code) ? ERROR_KEYS[code] : 'scanErrBuild')
+    // The code (and the device's own detail, e.g. a WIA HRESULT) is always shown: it is what a problem report needs.
+    return isScanIpcErrorCode(code) ? t('scanErrWithCode', { message, code: detail ? `${code} · ${detail}` : code }) : message
+  }
   /** Words that mark a scanner installed in Windows (label detail, hint). */
   const wiaText = useMemo<WiaText>(() => ({ label: t('scanDeviceWiaShort'), hint: t('scanDeviceWia') }), [t])
 
@@ -483,7 +486,7 @@ export function ScanDialog(props: ScanDialogProps) {
         setCaps(null)
         setConnectedUrl(null)
         setConnectedDevice(null)
-        setError(errorText(res.error, normalized))
+        setError(errorText(res.error, normalized, res.detail))
         return
       }
       const reconciled = reconcileChoice(res.value, choiceRef.current)
@@ -739,7 +742,7 @@ export function ScanDialog(props: ScanDialogProps) {
             setPreviewError(null)
           } else {
             setPreview({ names: plannedScanNames(previewName, folderOpts.format, previewCount), more: previewMore })
-            setPreviewError(errorText(res.error))
+            setPreviewError(errorText(res.error, undefined, res.detail))
           }
         },
         () => undefined
@@ -761,7 +764,7 @@ export function ScanDialog(props: ScanDialogProps) {
     try {
       const res = await api.chooseScanFolder(folderOpts.folder || defaultFolder, t('scanFolderDialogTitle'))
       if (!mounted.current) return
-      if (!res.ok) setError(errorText(res.error))
+      if (!res.ok) setError(errorText(res.error, undefined, res.detail))
       else if (res.value) {
         setFolderOpt({ folder: res.value })
         persist({ folder: res.value })
@@ -773,7 +776,7 @@ export function ScanDialog(props: ScanDialogProps) {
 
   async function openFolder(folder: string): Promise<void> {
     const res = await api.openScanFolder(folder === defaultFolder ? '' : folder).catch(() => null)
-    if (mounted.current && res && !res.ok) setError(errorText(res.error))
+    if (mounted.current && res && !res.ok) setError(errorText(res.error, undefined, res.detail))
   }
 
   const statusHint = useMemo(() => {
@@ -812,7 +815,7 @@ export function ScanDialog(props: ScanDialogProps) {
       const res = await api.startScan(connectedUrl, toScanSettings(caps, used))
       if (!res.ok) {
         if (res.error === 'scan.cancelled') setNotice(t('scanErrCancelled'))
-        else setError(errorText(res.error))
+        else setError(errorText(res.error, undefined, res.detail))
         setPhase({ kind: 'idle' })
         return
       }
@@ -848,7 +851,7 @@ export function ScanDialog(props: ScanDialogProps) {
       const res = await api.startScan(connectedUrl, toScanSettings(caps, { ...used, source: 'platen', pageSize: 'full' }))
       if (!res.ok) {
         if (res.error === 'scan.cancelled') setNotice(t('scanErrCancelled'))
-        else setError(errorText(res.error))
+        else setError(errorText(res.error, undefined, res.detail))
         setPhase({ kind: 'idle' })
         return
       }
@@ -1039,7 +1042,7 @@ export function ScanDialog(props: ScanDialogProps) {
       const res = await api.saveScanFiles({ folder: opts.folder, name: expandedName(new Date()), format: opts.format, files })
       if (!mounted.current) return
       if (!res.ok) {
-        setError(errorText(res.error))
+        setError(errorText(res.error, undefined, res.detail))
       } else {
         setPages([])
         if (docMode) clearDocItems()
@@ -1087,7 +1090,7 @@ export function ScanDialog(props: ScanDialogProps) {
       if (!res.ok) {
         dispatchPreview({ type: res.error === 'scan.cancelled' ? 'cancelled' : 'failed' })
         if (res.error === 'scan.cancelled') setNotice(t('scanPreviewCancelled'))
-        else setError(errorText(res.error))
+        else setError(errorText(res.error, undefined, res.detail))
         return
       }
       const { preview: page } = acceptScanResult('preview', pages, res.value)

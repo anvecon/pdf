@@ -336,11 +336,13 @@ function runHelper(
   })
 }
 
-/** Error for an `ERROR <reason>` line. */
+/** Error for an `ERROR <reason>` line; an HRESULT is kept in the detail as hex ("WIA 0x80210006"). */
 function helperError(reason: string): ScanError {
+  const numeric = /^-?\d+$/.test(reason)
   const code: ScanErrorCode =
-    reason === 'nodevice' ? 'scan.unreachable' : reason === 'resolution' || reason === 'source' ? 'scan.unsupported' : /^-?\d+$/.test(reason) ? wiaErrorCode(Number(reason)) : 'scan.device'
-  return new ScanError(code, `wia ${reason}`)
+    reason === 'nodevice' ? 'scan.unreachable' : reason === 'resolution' || reason === 'source' ? 'scan.unsupported' : numeric ? wiaErrorCode(Number(reason)) : 'scan.device'
+  const shown = numeric ? `0x${(Number(reason) >>> 0).toString(16).toUpperCase().padStart(8, '0')}` : reason.slice(0, 40)
+  return new ScanError(code, `WIA ${shown}`)
 }
 
 /** The text after `prefix` of the last line that starts with it. */
@@ -502,7 +504,7 @@ export async function scanWia(deviceId: string, settings: ScanSettings, options:
     await queue
     if (signal?.aborted) throw new ScanError('scan.cancelled', 'wia')
     if (error) throw error
-    if (!done || code !== 0) throw new ScanError('scan.device', `wia helper exited with ${code}`)
+    if (!done || code !== 0) throw new ScanError('scan.device', `WIA helper exit ${code}`)
     if (!pages.length) throw new ScanError('scan.protocol', 'wia job delivered no page')
     return { pages, regionClamped }
   } finally {

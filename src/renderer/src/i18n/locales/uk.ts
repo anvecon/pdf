@@ -274,6 +274,7 @@ const uk = {
   scanErrNoSources: 'Сканер не повідомляє жодного джерела сканування.',
   scanErrNoFormat: 'Це джерело не пропонує формату, який може використати застосунок (JPEG або PDF).',
   scanErrBuild: 'Не вдалося створити документ із відсканованих сторінок.',
+  scanErrWithCode: '{message} (Код помилки: {code})',
   scanProfile: 'Профіль',
   scanProfileNone: 'Без профілю',
   scanProfileModified: 'змінено',

@@ -52,7 +52,21 @@ export function isScanIpcErrorCode(value: unknown): value is ScanIpcErrorCode {
   return typeof value === 'string' && (SCAN_IPC_ERROR_CODES as readonly string[]).includes(value)
 }
 
-export type ScanResponse<T> = { ok: true; value: T } | { ok: false; error: ScanIpcErrorCode }
+/**
+ * `detail` is a short technical reference for the failure (a WIA HRESULT such
+ * as "WIA 0x80210006", an HTTP status, a socket error): never translated,
+ * shown next to the message so a problem can be reported with its cause.
+ */
+export type ScanResponse<T> = { ok: true; value: T } | { ok: false; error: ScanIpcErrorCode; detail?: string }
+
+export const MAX_SCAN_ERROR_DETAIL_LENGTH = 160
+
+/** The detail part of an error message ("<code>: <detail>" or free text): one line, capped; '' if none. */
+export function scanErrorDetail(code: string, message: unknown): string {
+  if (typeof message !== 'string') return ''
+  const text = message.startsWith(`${code}: `) ? message.slice(code.length + 2) : message === code ? '' : message
+  return cleanDeviceText(text, MAX_SCAN_ERROR_DETAIL_LENGTH)
+}
 
 /** One received page as the device sent it. */
 export interface ScannedPageData {

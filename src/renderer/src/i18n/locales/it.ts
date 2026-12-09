@@ -274,6 +274,7 @@ const it = {
   scanErrNoSources: 'Lo scanner non segnala alcuna origine di scansione.',
   scanErrNoFormat: 'Questa origine non offre alcun formato utilizzabile dall’app (JPEG o PDF).',
   scanErrBuild: 'Impossibile creare un documento dalle pagine scansionate.',
+  scanErrWithCode: '{message} (Codice errore: {code})',
   scanProfile: 'Profilo',
   scanProfileNone: 'Nessun profilo',
   scanProfileModified: 'modificato',

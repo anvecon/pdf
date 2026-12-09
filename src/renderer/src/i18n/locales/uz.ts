@@ -274,6 +274,7 @@ const uz = {
   scanErrNoSources: 'Skaner hech qanday skanerlash manbasini bildirmayapti.',
   scanErrNoFormat: 'Bu manba ilova foydalana oladigan formatni (JPEG yoki PDF) taklif qilmaydi.',
   scanErrBuild: 'Skanerlangan sahifalardan hujjat yaratib bo‘lmadi.',
+  scanErrWithCode: '{message} (Xato kodi: {code})',
   scanProfile: 'Profil',
   scanProfileNone: 'Profilsiz',
   scanProfileModified: 'oʻzgartirilgan',

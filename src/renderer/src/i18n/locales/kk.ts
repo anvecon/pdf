@@ -274,6 +274,7 @@ const kk = {
   scanErrNoSources: 'Сканер ешбір сканерлеу көзін хабарламайды.',
   scanErrNoFormat: 'Бұл көз қолданба пайдалана алатын пішімді (JPEG не PDF) ұсынбайды.',
   scanErrBuild: 'Сканерленген беттерден құжат жасау мүмкін болмады.',
+  scanErrWithCode: '{message} (Қате коды: {code})',
   scanProfile: 'Профиль',
   scanProfileNone: 'Профиль жоқ',
   scanProfileModified: 'өзгертілді',

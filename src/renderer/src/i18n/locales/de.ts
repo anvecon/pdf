@@ -274,6 +274,7 @@ const de = {
   scanErrNoSources: 'Der Scanner meldet keine Scanquelle.',
   scanErrNoFormat: 'Diese Quelle bietet kein Format, das die App verwenden kann (JPEG oder PDF).',
   scanErrBuild: 'Aus den gescannten Seiten konnte kein Dokument erstellt werden.',
+  scanErrWithCode: '{message} (Fehlercode: {code})',
   scanProfile: 'Profil',
   scanProfileNone: 'Kein Profil',
   scanProfileModified: 'geändert',

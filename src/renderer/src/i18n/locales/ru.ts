@@ -276,6 +276,7 @@ const ru = {
   scanErrNoSources: 'Сканер не сообщает ни одного источника сканирования.',
   scanErrNoFormat: 'Этот источник не предлагает формат, который может использовать приложение (JPEG или PDF).',
   scanErrBuild: 'Не удалось создать документ из отсканированных страниц.',
+  scanErrWithCode: '{message} (Код ошибки: {code})',
   scanProfile: 'Профиль',
   scanProfileNone: 'Без профиля',
   scanProfileModified: 'изменён',

@@ -21,6 +21,7 @@ import {
   SCAN_IPC,
   isWiaDeviceUrl,
   normalizeDeviceUrl,
+  scanErrorDetail,
   toWiaListEntries,
   validateScanSettings,
   type ScanIpcErrorCode,
@@ -111,6 +112,13 @@ function codeOf(err: unknown): ScanIpcErrorCode {
   return 'scan.protocol'
 }
 
+/** A failed response with the error's technical detail (shown next to the translated message). */
+function failure(err: unknown): { ok: false; error: ScanIpcErrorCode; detail?: string } {
+  const error = codeOf(err)
+  const detail = scanErrorDetail(error, err instanceof Error ? err.message : String(err))
+  return detail ? { ok: false, error, detail } : { ok: false, error }
+}
+
 /** Runs `fn` with a fresh client for `deviceUrl`; the client is always closed. */
 async function withClient<T>(deviceUrl: unknown, fn: (client: EsclClient) => Promise<T>): Promise<ScanResponse<T>> {
   const url = normalizeDeviceUrl(deviceUrl)
@@ -124,7 +132,7 @@ async function withClient<T>(deviceUrl: unknown, fn: (client: EsclClient) => Pro
   try {
     return { ok: true, value: await fn(client) }
   } catch (err) {
-    return { ok: false, error: codeOf(err) }
+    return failure(err)
   } finally {
     client.close()
   }
@@ -137,7 +145,7 @@ async function withWia<T>(deviceUrl: unknown, fn: (deviceId: string) => Promise<
   try {
     return { ok: true, value: await fn(deviceId) }
   } catch (err) {
-    return { ok: false, error: codeOf(err) }
+    return failure(err)
   }
 }
 

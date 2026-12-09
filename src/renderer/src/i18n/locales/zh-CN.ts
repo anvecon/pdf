@@ -274,6 +274,7 @@ const zhCN = {
   scanErrNoSources: '扫描仪未报告任何扫描来源。',
   scanErrNoFormat: '此来源不提供本应用可用的格式（JPEG 或 PDF）。',
   scanErrBuild: '无法用扫描的页面创建文档。',
+  scanErrWithCode: '{message}（错误代码：{code}）',
   scanProfile: '配置文件',
   scanProfileNone: '无配置文件',
   scanProfileModified: '已修改',

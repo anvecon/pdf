@@ -11,6 +11,7 @@ import {
   isWiaDeviceUrl,
   normalizeDeviceUrl,
   sanitizeScanPrefs,
+  scanErrorDetail,
   toWiaListEntries,
   wiaDeviceIdOf,
   wiaDeviceUrl,
@@ -135,3 +136,12 @@ test('toWiaListEntries: Windows entries of one network device (WSD and eSCL) col
   ])
   assert.deepEqual(out.map((e) => e.name), ['WSD entry', 'Vendor entry', 'USB scanner'])
 })
+
+test('scanErrorDetail: the technical part of an error message, one line and capped', () => {
+  assert.equal(scanErrorDetail('scan.busy', 'scan.busy: WIA 0x80210006'), 'WIA 0x80210006');
+  assert.equal(scanErrorDetail('scan.device', 'scan.device'), '');
+  assert.equal(scanErrorDetail('scan.protocol', 'Unexpected token'), 'Unexpected token');
+  assert.equal(scanErrorDetail('scan.unreachable', 'scan.unreachable: host:\n ECONNREFUSED'), 'host: ECONNREFUSED');
+  assert.equal(scanErrorDetail('scan.device', `scan.device: ${'x'.repeat(500)}`).length, 160);
+  assert.equal(scanErrorDetail('scan.device', undefined), '');
+});

@@ -114,6 +114,9 @@ test('getWiaCapabilities maps the description, caches success only', async () =>
   });
   const opts = { spawn: fake.spawn, platform: 'win32' as const };
   await rejectsWith(getWiaCapabilities(DEVICE, opts), 'scan.unreachable');
+  // The HRESULT is kept, as hex, for the detail shown next to the message.
+  await assert.rejects(getWiaCapabilities(DEVICE, opts), (err: unknown) => err instanceof ScanError && err.message === 'scan.unreachable: WIA 0x80210015');
+  fake.runs.length = 1;
   fail = false;
   const caps = await getWiaCapabilities(DEVICE, opts);
   assert.equal(fake.runs[1]!.env.ANVECON_WIA_DEVICE, DEVICE);

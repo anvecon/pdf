@@ -276,6 +276,7 @@ const tr = {
   scanErrNoSources: 'Tarayıcı hiçbir tarama kaynağı bildirmiyor.',
   scanErrNoFormat: 'Bu kaynak, uygulamanın kullanabileceği bir biçim (JPEG veya PDF) sunmuyor.',
   scanErrBuild: 'Taranan sayfalardan belge oluşturulamadı.',
+  scanErrWithCode: '{message} (Hata kodu: {code})',
   scanProfile: 'Profil',
   scanProfileNone: 'Profil yok',
   scanProfileModified: 'değiştirildi',

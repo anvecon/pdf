@@ -271,6 +271,7 @@ const en = {
   scanErrNoSources: 'The scanner reports no scan source.',
   scanErrNoFormat: 'This source offers no format the app can use (JPEG or PDF).',
   scanErrBuild: 'Could not create a document from the scanned pages.',
+  scanErrWithCode: '{message} (Error code: {code})',
   scanProfile: 'Profile',
   scanProfileNone: 'No profile',
   scanProfileModified: 'modified',

@@ -275,6 +275,7 @@ const fr = {
   scanErrNoSources: 'Le scanner n’indique aucune source de numérisation.',
   scanErrNoFormat: 'Cette source ne propose aucun format utilisable par l’application (JPEG ou PDF).',
   scanErrBuild: 'Impossible de créer un document à partir des pages numérisées.',
+  scanErrWithCode: '{message} (Code d’erreur : {code})',
   scanProfile: 'Profil',
   scanProfileNone: 'Aucun profil',
   scanProfileModified: 'modifié',

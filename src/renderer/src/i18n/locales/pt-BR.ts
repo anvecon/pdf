@@ -274,6 +274,7 @@ const ptBR = {
   scanErrNoSources: 'O scanner não informa nenhuma origem de digitalização.',
   scanErrNoFormat: 'Esta origem não oferece nenhum formato que o aplicativo possa usar (JPEG ou PDF).',
   scanErrBuild: 'Não foi possível criar um documento com as páginas digitalizadas.',
+  scanErrWithCode: '{message} (Código do erro: {code})',
   scanProfile: 'Perfil',
   scanProfileNone: 'Nenhum perfil',
   scanProfileModified: 'modificado',

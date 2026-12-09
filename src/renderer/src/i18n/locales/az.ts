@@ -274,6 +274,7 @@ const az = {
   scanErrNoSources: 'Skaner heç bir skan mənbəyi bildirmir.',
   scanErrNoFormat: 'Bu mənbə tətbiqin istifadə edə biləcəyi format (JPEG və ya PDF) təklif etmir.',
   scanErrBuild: 'Skan edilmiş səhifələrdən sənəd yaradılmadı.',
+  scanErrWithCode: '{message} (Xəta kodu: {code})',
   scanProfile: 'Profil',
   scanProfileNone: 'Profil yoxdur',
   scanProfileModified: 'dəyişdirilib',

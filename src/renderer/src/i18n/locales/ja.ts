@@ -274,6 +274,7 @@ const ja = {
   scanErrNoSources: 'スキャナーが読み取り元を報告していません。',
   scanErrNoFormat: 'この読み取り元は、アプリで使用できる形式 (JPEG または PDF) に対応していません。',
   scanErrBuild: 'スキャンしたページから文書を作成できませんでした。',
+  scanErrWithCode: '{message}（エラーコード: {code}）',
   scanProfile: 'プロファイル',
   scanProfileNone: 'プロファイルなし',
   scanProfileModified: '変更あり',
