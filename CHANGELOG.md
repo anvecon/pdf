@@ -3,7 +3,7 @@
 All notable changes to Anvecon PDF. Versions follow [Semantic Versioning](https://semver.org/);
 planned work is in [ROADMAP.md](ROADMAP.md).
 
-## Unreleased
+## 0.8.1
 
 - Scan errors show an **error code** next to the message (for a Windows scanner the
   driver's own code, such as `WIA 0x80210006`), so a problem can be reported with its cause.
