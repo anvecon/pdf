@@ -9,7 +9,7 @@ import { execFile } from 'node:child_process'
 import type { WebContents } from 'electron'
 import type { PaperId, PrinterDetails, PrinterSummary } from '../../shared/print'
 
-function run(file: string, args: string[], env: NodeJS.ProcessEnv, timeout: number): Promise<string> {
+export function run(file: string, args: string[], env: NodeJS.ProcessEnv, timeout: number): Promise<string> {
   return new Promise((resolve, reject) => {
     execFile(file, args, { env, timeout, windowsHide: true, encoding: 'utf8', maxBuffer: 1024 * 1024 }, (err, stdout) =>
       err ? reject(err) : resolve(stdout)

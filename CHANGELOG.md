@@ -7,6 +7,9 @@ planned work is in [ROADMAP.md](ROADMAP.md).
 
 - Scan errors show an **error code** next to the message (for a Windows scanner the
   driver's own code, such as `WIA 0x80210006`), so a problem can be reported with its cause.
+- Print dialog: printers found on the network (AirPrint / IPP) that are **not added to
+  Windows** are listed under the printer choice, with a button that opens the Windows printer
+  settings. Printing goes through Windows, so such a printer must be added there first.
 
 ## 0.8.0
 

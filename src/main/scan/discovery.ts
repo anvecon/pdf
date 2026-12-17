@@ -19,6 +19,8 @@ import {
   type DiscoveredScanner,
   type DnsQuestion,
   type MdnsObservation,
+  type ServicePair,
+  ESCL_SERVICES,
   MDNS_IPV4_GROUP,
   MDNS_IPV6_GROUP,
   MDNS_PORT,
@@ -27,7 +29,7 @@ import {
   foldScanners,
   followUpQuestions,
   packetRecords,
-  scannerQuery
+  serviceQuery
 } from '../../core/scan/mdns'
 
 export type { DiscoveredScanner } from '../../core/scan/mdns'
@@ -58,6 +60,8 @@ export interface DiscoverOptions {
   timeoutMs?: number
   /** Abort → rejects with ScanError('scan.cancelled'). */
   signal?: AbortSignal
+  /** DNS-SD service to look for. Default: eSCL scanners. */
+  services?: ServicePair
   /** Also query over IPv6 link-local multicast. Default true. */
   ipv6?: boolean
   /** When the PTR query is (re)sent, ms after start; times past the window are dropped. Default [0, 350, 1100]. */
@@ -147,7 +151,7 @@ export function createDgramSocket(target: DiscoveryTarget): DiscoverySocket {
 const questionKey = (q: DnsQuestion): string => `${q.type}|${q.name.toLowerCase()}`
 
 /**
- * Looks for eSCL scanners on the local network for `timeoutMs` and returns
+ * Looks for eSCL scanners (or `options.services`) on the local network for `timeoutMs` and returns
  * them folded and de-duplicated (see foldScanners), sorted by model/name.
  * Interfaces that fail are skipped; with none working the result is empty.
  * Rejects only for invalid options, or with scan.cancelled on abort.
@@ -158,6 +162,7 @@ export function discoverScanners(options: DiscoverOptions = {}): Promise<Discove
   const signal = options.signal
   if (signal?.aborted) return Promise.reject(new ScanError('scan.cancelled', 'discovery'))
   const debug = options.debug ?? ((): void => {})
+  const services = options.services ?? ESCL_SERVICES
   const createSocket = options.createSocket ?? createDgramSocket
   const resendAt = (options.resendAtMs ?? [0, 350, 1100]).filter((t) => t >= 0 && t < timeoutMs)
   if (resendAt.length === 0) resendAt.push(0)
@@ -177,7 +182,7 @@ export function discoverScanners(options: DiscoverOptions = {}): Promise<Discove
     /** Follow-up question key → times sent. */
     const asked = new Map<string, number>()
     let done = false
-    const ptrQuery = scannerQuery({ unicastResponse: true })
+    const ptrQuery = serviceQuery(services, { unicastResponse: true })
 
     const later = (ms: number, fn: () => void): void => {
       const t = setTimeout(() => {
@@ -216,7 +221,7 @@ export function discoverScanners(options: DiscoverOptions = {}): Promise<Discove
     }
 
     const askFollowUps = (sock: DiscoverySocket, info: DiscoveryTarget): void => {
-      const pending = followUpQuestions(observations).filter((q) => (asked.get(questionKey(q)) ?? 0) < 2)
+      const pending = followUpQuestions(observations, services).filter((q) => (asked.get(questionKey(q)) ?? 0) < 2)
       if (pending.length === 0) return
       for (let i = 0; i < pending.length; i += MAX_QUESTIONS_PER_PACKET) {
         const batch = pending.slice(i, i + MAX_QUESTIONS_PER_PACKET)
@@ -255,7 +260,7 @@ export function discoverScanners(options: DiscoverOptions = {}): Promise<Discove
       cleanup()
       // foldScanners is pure and bounded; a throw here would be a bug.
       try {
-        resolve(foldScanners(observations))
+        resolve(foldScanners(observations, services))
       } catch (err) {
         reject(err)
       }

@@ -15,6 +15,20 @@
 export const USCAN_SERVICE = '_uscan._tcp.local';
 /** eSCL over https. */
 export const USCANS_SERVICE = '_uscans._tcp.local';
+/** IPP printing over http (AirPrint / Mopria printers). */
+export const IPP_SERVICE = '_ipp._tcp.local';
+/** IPP printing over https. */
+export const IPPS_SERVICE = '_ipps._tcp.local';
+
+/** A DNS-SD service type in its plain and TLS form; discovery folds both into one entry per device. */
+export interface ServicePair {
+  plain: string;
+  secure: string;
+}
+/** eSCL scanners (the default everywhere in this module). */
+export const ESCL_SERVICES: Readonly<ServicePair> = Object.freeze({ plain: USCAN_SERVICE, secure: USCANS_SERVICE });
+/** IPP printers. */
+export const IPP_SERVICES: Readonly<ServicePair> = Object.freeze({ plain: IPP_SERVICE, secure: IPPS_SERVICE });
 export const MDNS_IPV4_GROUP = '224.0.0.251';
 export const MDNS_IPV6_GROUP = 'ff02::fb';
 export const MDNS_PORT = 5353;
@@ -127,16 +141,21 @@ export function encodeDnsQuery(questions: readonly DnsQuestion[], options: { id?
   return Uint8Array.from(out);
 }
 
-/** PTR questions for both eSCL service types. */
-export function scannerQuery(options: { unicastResponse?: boolean; id?: number } = {}): Uint8Array {
+/** PTR questions for both service types of a pair. */
+export function serviceQuery(services: ServicePair, options: { unicastResponse?: boolean; id?: number } = {}): Uint8Array {
   const unicastResponse = options.unicastResponse ?? true;
   return encodeDnsQuery(
     [
-      { name: USCAN_SERVICE, type: DNS_TYPE.PTR, unicastResponse },
-      { name: USCANS_SERVICE, type: DNS_TYPE.PTR, unicastResponse },
+      { name: services.plain, type: DNS_TYPE.PTR, unicastResponse },
+      { name: services.secure, type: DNS_TYPE.PTR, unicastResponse },
     ],
     options.id === undefined ? {} : { id: options.id },
   );
+}
+
+/** PTR questions for both eSCL service types. */
+export function scannerQuery(options: { unicastResponse?: boolean; id?: number } = {}): Uint8Array {
+  return serviceQuery(ESCL_SERVICES, options);
 }
 
 // ---------------------------------------------------------------------------
@@ -457,12 +476,12 @@ interface Instance {
   txt?: Record<string, string>;
 }
 
-function serviceOf(fullName: string): { label: string; secure: boolean } | null {
+function serviceOf(fullName: string, services: ServicePair): { label: string; secure: boolean } | null {
   const labels = splitDnsName(fullName);
   if (labels.length < 4) return null;
   const service = dnsNameKey(joinDnsName(labels.slice(1)));
-  if (service === USCAN_SERVICE) return { label: labels[0] as string, secure: false };
-  if (service === USCANS_SERVICE) return { label: labels[0] as string, secure: true };
+  if (service === dnsNameKey(services.plain)) return { label: labels[0] as string, secure: false };
+  if (service === dnsNameKey(services.secure)) return { label: labels[0] as string, secure: true };
   return null;
 }
 
@@ -517,14 +536,15 @@ interface Candidate {
 }
 
 /**
- * Folds records from many packets into scanners. Instances are keyed by
+ * Folds records from many packets into scanners (or, with `services`, into
+ * entries of another DNS-SD service such as IPP printers). Instances are keyed by
  * service instance name; later records replace earlier ones and a PTR with
  * TTL 0 (goodbye) drops the instance. The same device seen as `_uscan` and
  * `_uscans` (same UUID, or same host if no UUID) becomes one entry: http is
  * the default `url`, https is `secureUrl`. Instances without SRV or without
  * any address/host are left out. Sorted by model (or name), then name.
  */
-export function foldScanners(observations: readonly MdnsObservation[]): DiscoveredScanner[] {
+export function foldScanners(observations: readonly MdnsObservation[], services: ServicePair = ESCL_SERVICES): DiscoveredScanner[] {
   const instances = new Map<string, Instance>();
   const srvByName = new Map<string, { srv: SrvRecord; source?: string }>();
   const txtByName = new Map<string, Record<string, string>>();
@@ -535,7 +555,7 @@ export function foldScanners(observations: readonly MdnsObservation[]): Discover
     for (const rec of obs.records) {
       const key = dnsNameKey(rec.name);
       if (rec.type === 'PTR') {
-        const svc = serviceOf(rec.target);
+        const svc = serviceOf(rec.target, services);
         const instKey = dnsNameKey(rec.target);
         if (!svc || dnsNameKey(rec.name) !== dnsNameKey(joinDnsName(splitDnsName(rec.target).slice(1)))) continue;
         if (rec.ttl === 0) {
@@ -562,7 +582,7 @@ export function foldScanners(observations: readonly MdnsObservation[]): Discover
   for (const name of srvByName.keys()) {
     if (instances.has(name) || gone.has(name)) continue;
     const entry = srvByName.get(name);
-    const svc = entry ? serviceOf(entry.srv.name) : null;
+    const svc = entry ? serviceOf(entry.srv.name, services) : null;
     if (svc && entry) instances.set(name, { fullName: entry.srv.name, label: svc.label, secure: svc.secure });
   }
 
@@ -648,7 +668,7 @@ export function foldScanners(observations: readonly MdnsObservation[]): Discover
  * every eSCL instance lacking them, A and AAAA for SRV targets without any
  * address. Feed the result to {@link encodeDnsQuery}.
  */
-export function followUpQuestions(observations: readonly MdnsObservation[]): DnsQuestion[] {
+export function followUpQuestions(observations: readonly MdnsObservation[], services: ServicePair = ESCL_SERVICES): DnsQuestion[] {
   const instances = new Map<string, string>();
   const srv = new Map<string, string>();
   const txt = new Set<string>();
@@ -656,7 +676,7 @@ export function followUpQuestions(observations: readonly MdnsObservation[]): Dns
   for (const obs of observations) {
     for (const rec of obs.records) {
       const key = dnsNameKey(rec.name);
-      if (rec.type === 'PTR' && rec.ttl > 0 && serviceOf(rec.target)) instances.set(dnsNameKey(rec.target), rec.target);
+      if (rec.type === 'PTR' && rec.ttl > 0 && serviceOf(rec.target, services)) instances.set(dnsNameKey(rec.target), rec.target);
       else if (rec.type === 'SRV') srv.set(key, rec.target);
       else if (rec.type === 'TXT') txt.add(key);
       else if (rec.type === 'A' || rec.type === 'AAAA') hosts.add(key);
@@ -669,8 +689,8 @@ export function followUpQuestions(observations: readonly MdnsObservation[]): Dns
   }
   const asked = new Set<string>();
   for (const [key, target] of srv) {
-    // Only SRV records of eSCL instances (other services' SRVs may ride along).
-    if (!serviceOf(key)) continue;
+    // Only SRV records of the wanted service (other services' SRVs may ride along).
+    if (!serviceOf(key, services)) continue;
     const hostKey = dnsNameKey(target);
     if (hostKey === '' || hosts.has(hostKey) || asked.has(hostKey)) continue;
     asked.add(hostKey);

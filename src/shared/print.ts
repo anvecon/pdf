@@ -102,6 +102,15 @@ export interface PrinterSummary {
   isDefault: boolean
 }
 
+/** A printer found on the network (IPP / AirPrint) that Windows has no print queue for. */
+export interface NetworkPrinterSummary {
+  /** Name the device announces, e.g. "HP Color LaserJet MFP M479fdw (E46F47)". */
+  name: string
+  model?: string
+  /** IP address, so the user can add it by address. */
+  address?: string
+}
+
 export interface PrinterDetails {
   /** The printer's default paper if it is one of ours, else null (unknown / custom). */
   paper: PaperId | null
@@ -144,10 +153,16 @@ export interface PrintApi {
   listPrinters(): Promise<PrinterSummary[]>
   getPrinterDetails(name: string): Promise<PrinterDetails>
   printPdf(request: PrintJobRequest): Promise<PrintResult>
+  /** Network printers without a Windows queue; empty when unknown (never rejects). */
+  findUnaddedPrinters(): Promise<NetworkPrinterSummary[]>
+  /** Opens Windows Settings → Printers & scanners. */
+  openPrinterSettings(): Promise<boolean>
 }
 
 export const PRINT_IPC = {
   listPrinters: 'print:list-printers',
   printerDetails: 'print:printer-details',
-  printPdf: 'print:print-pdf'
+  printPdf: 'print:print-pdf',
+  unaddedPrinters: 'print:unadded-printers',
+  openPrinterSettings: 'print:open-printer-settings'
 } as const

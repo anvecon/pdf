@@ -356,7 +356,7 @@ if (!app.requestSingleInstanceLock()) {
     if (!isStorePackage) app.setAppUserModelId('com.anvecon.pdf')
     Menu.setApplicationMenu(null)
     registerIpc()
-    registerPrintIpc(() => mainWindow)
+    registerPrintIpc(() => mainWindow, testInstance && process.env.ANVECON_TEST_LOG_EXTERNAL === '1')
     registerScanIpc()
     registerStampIpc(() => mainWindow)
     registerOcrIpc(() => mainWindow)

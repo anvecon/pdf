@@ -10,6 +10,7 @@ import {
   PAPER_CHOICES,
   PRINT_ERROR_CODES,
   type DuplexMode,
+  type NetworkPrinterSummary,
   type PaperId,
   type PrintApi,
   type PrintErrorCode,
@@ -81,6 +82,7 @@ export function PrintDialog(props: PrintDialogProps) {
   })
   const [customRange, setCustomRange] = useState(() => (selection.length > 0 ? formatPageRange([...selection].sort((a, b) => a - b)) : ''))
   const [printers, setPrinters] = useState<PrinterSummary[] | null>(null)
+  const [unadded, setUnadded] = useState<NetworkPrinterSummary[]>([])
   const [details, setDetails] = useState<PrinterDetails | null>(null)
   const [phase, setPhase] = useState<Phase>({ kind: 'idle' })
   const [error, setError] = useState<string | null>(null)
@@ -97,6 +99,18 @@ export function PrintDialog(props: PrintDialogProps) {
       flipRef.current?.(false)
     }
   }, [])
+
+  // Network printers that Windows has no queue for (slower: a network search). Hint only.
+  useEffect(() => {
+    let alive = true
+    api
+      .findUnaddedPrinters()
+      .then((list) => alive && setUnadded(list))
+      .catch(() => {})
+    return () => {
+      alive = false
+    }
+  }, [api])
 
   // Printers: keep the remembered one if it still exists, else the system default.
   useEffect(() => {
@@ -320,21 +334,44 @@ export function PrintDialog(props: PrintDialogProps) {
 
         <div className="print-body" hidden={phase.kind === 'flip'}>
           <fieldset className="print-fields" disabled={busy}>
-            <label htmlFor={ids.printer}>{t('printPrinter')}</label>
-            <select
-              id={ids.printer}
-              value={settings.deviceName}
-              onChange={(e) => set('deviceName', e.target.value)}
-              disabled={!printers || printers.length === 0}
-            >
-              {!printers && <option value={settings.deviceName}>{t('printLoadingPrinters')}</option>}
-              {printers?.length === 0 && <option value="">{t('printNoPrinters')}</option>}
-              {printers?.map((p) => (
-                <option key={p.name} value={p.name}>
-                  {p.isDefault ? t('printPrinterDefault', { name: p.displayName }) : p.displayName}
-                </option>
-              ))}
-            </select>
+            <label htmlFor={ids.printer} className="print-label-top">
+              {t('printPrinter')}
+            </label>
+            <div>
+              <select
+                id={ids.printer}
+                value={settings.deviceName}
+                onChange={(e) => set('deviceName', e.target.value)}
+                disabled={!printers || printers.length === 0}
+              >
+                {!printers && <option value={settings.deviceName}>{t('printLoadingPrinters')}</option>}
+                {printers?.length === 0 && <option value="">{t('printNoPrinters')}</option>}
+                {printers?.map((p) => (
+                  <option key={p.name} value={p.name}>
+                    {p.isDefault ? t('printPrinterDefault', { name: p.displayName }) : p.displayName}
+                  </option>
+                ))}
+              </select>
+              {unadded.length > 0 && (
+                <details className="print-unadded">
+                  <summary>{t('printUnaddedTitle', { count: unadded.length })}</summary>
+                  <div className="print-unadded-body">
+                    <ul>
+                      {unadded.map((p) => (
+                        <li key={`${p.name}|${p.address ?? ''}`}>
+                          {p.name}
+                          {p.address && <span className="print-unadded-address"> · {p.address}</span>}
+                        </li>
+                      ))}
+                    </ul>
+                    <span className="print-hint">{t('printUnaddedHint')}</span>
+                    <button type="button" className="btn" onClick={() => void api.openPrinterSettings()}>
+                      {t('printOpenPrinterSettings')}
+                    </button>
+                  </div>
+                </details>
+              )}
+            </div>
 
             <label htmlFor={ids.copies}>{t('printCopies')}</label>
             <div className="print-inline">

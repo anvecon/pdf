@@ -107,13 +107,15 @@ export function packet(spec: PacketSpec): Uint8Array {
 export function announce(opts: {
   instance: string;
   secure?: boolean;
+  /** Service type; default _uscan / _uscans by `secure`. */
+  service?: string;
   host: string;
   port: number;
   ipv4?: string;
   ipv6?: string;
   txt: string[];
 }): Uint8Array {
-  const service = opts.secure ? '_uscans._tcp.local' : '_uscan._tcp.local';
+  const service = opts.service ?? (opts.secure ? '_uscans._tcp.local' : '_uscan._tcp.local');
   const inst = instanceName(opts.instance, service);
   return packet({
     answers: [ptr(service, inst)],

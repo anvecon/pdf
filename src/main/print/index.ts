@@ -1,11 +1,40 @@
 /** Print IPC handlers. Call `registerPrintIpc()` once from the main process. */
-import { ipcMain, type BrowserWindow } from 'electron'
-import { PRINT_IPC, type PrinterDetails, type PrinterSummary, type PrintResult } from '../../shared/print'
+import { ipcMain, shell, type BrowserWindow } from 'electron'
+import { PRINT_IPC, type NetworkPrinterSummary, type PrinterDetails, type PrinterSummary, type PrintResult } from '../../shared/print'
 import { cleanupPrintTemp, runPrintJob, validateRequest } from './job'
+import { findUnaddedPrinters } from './network'
 import { getPrinterDetails, listPrinters } from './printers'
 
-export function registerPrintIpc(getWindow: () => BrowserWindow | null): void {
+const PRINTER_SETTINGS_URL = 'ms-settings:printers'
+
+/**
+ * @param logExternal Test instances: log the Settings link instead of opening it
+ *   (same switch as the About dialog links).
+ */
+export function registerPrintIpc(getWindow: () => BrowserWindow | null, logExternal = false): void {
   void cleanupPrintTemp()
+
+  ipcMain.handle(PRINT_IPC.unaddedPrinters, async (): Promise<NetworkPrinterSummary[]> => {
+    try {
+      return await findUnaddedPrinters()
+    } catch {
+      return []
+    }
+  })
+
+  ipcMain.handle(PRINT_IPC.openPrinterSettings, async (event): Promise<boolean> => {
+    if (process.platform !== 'win32' || event.sender !== getWindow()?.webContents) return false
+    if (logExternal) {
+      console.log(`[test] openExternal ${PRINTER_SETTINGS_URL}`)
+      return true
+    }
+    try {
+      await shell.openExternal(PRINTER_SETTINGS_URL)
+      return true
+    } catch {
+      return false
+    }
+  })
 
   ipcMain.handle(PRINT_IPC.listPrinters, async (event): Promise<PrinterSummary[]> => listPrinters(event.sender))
 

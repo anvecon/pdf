@@ -29,10 +29,15 @@ export {
   type DnsRecord,
   type MdnsObservation,
   type PtrRecord,
+  type ServicePair,
   type SrvRecord,
   type TxtRecord,
   DNS_TYPE,
   DnsDecodeError,
+  ESCL_SERVICES,
+  IPP_SERVICES,
+  IPPS_SERVICE,
+  IPP_SERVICE,
   MDNS_IPV4_GROUP,
   MDNS_IPV6_GROUP,
   MDNS_PORT,
@@ -48,6 +53,7 @@ export {
   packetRecords,
   parseTxt,
   scannerQuery,
+  serviceQuery,
   splitDnsName,
 } from './mdns';
 export {
