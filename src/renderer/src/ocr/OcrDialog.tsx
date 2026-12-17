@@ -4,6 +4,7 @@ import { errorText as fileErrorText, useI18n } from '../i18n'
 import type { SimpleKey } from '../i18n/types'
 import { Icon } from '../components/Icons'
 import type { PDFDocumentProxy } from '../viewer/pdfjs'
+import { shortcutKey } from '../viewer/panTool'
 import { copyText } from './clipboard'
 import { findMrz, joinSelection, pageText, searchResult, type SearchHit } from './coreAdapter'
 import { disposeOcrEngine, recognize } from './engineSelect'
@@ -535,7 +536,7 @@ export function OcrDialog(props: OcrDialogProps) {
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLDialogElement>): void => {
     const ctrl = e.ctrlKey || e.metaKey
-    const k = e.key.toLowerCase()
+    const k = shortcutKey(e.key, e.code)
     if (e.key === 'Escape') {
       // Esc clears the selection first, then the search, then closes.
       if (selection.selected.size > 0) {

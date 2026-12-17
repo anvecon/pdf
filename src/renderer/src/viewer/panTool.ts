@@ -149,3 +149,15 @@ export function isLetterKey(key: string, code: string, letter: string): boolean 
   if (/^[a-z]$/i.test(key)) return key.toLowerCase() === letter
   return code === `Key${letter.toUpperCase()}`
 }
+
+/**
+ * The key of a Ctrl shortcut in lower case, by the same rule as
+ * {@link isLetterKey}: a Latin key character as typed, else for a letter key
+ * of a non-Latin layout the US letter of that physical key (Russian "з" on
+ * the P key → "p"); anything else is `key` lower-cased ("+", "0", "tab").
+ */
+export function shortcutKey(key: string, code: string): string {
+  if (/^[a-z]$/i.test(key)) return key.toLowerCase()
+  const m = /^Key([A-Z])$/.exec(code)
+  return m ? (m[1] as string).toLowerCase() : key.toLowerCase()
+}

@@ -43,7 +43,7 @@ import { defaultImageWidth, fileBytes, isImageFile, isPdfFile, loadImage, releas
 import { indicesAfterMove, insertionIndex, isNoopMove, stepMoveTarget } from './edit/pageMoves'
 import { placeImageRect, rectToMargins, type PageView, type Point } from './edit/geometry'
 import { DEFAULT_STAMP_WIDTH, type StampInfo } from '../../shared/stamps'
-import { ANNOTATE_TOOLS, choosingEndsEditing, effectiveTool, initialToolState, isLetterKey, isSpaceTap, pageStep, toolReducer, type AnnotateTool, type BaseTool, type EditingTool } from './viewer/panTool'
+import { ANNOTATE_TOOLS, choosingEndsEditing, effectiveTool, initialToolState, isLetterKey, isSpaceTap, pageStep, shortcutKey, toolReducer, type AnnotateTool, type BaseTool, type EditingTool } from './viewer/panTool'
 import { AnnotateBar, AnnotDrawLayer, AnnotSelectLayer, selectionTextRects, TOOL_ICON, TOOL_LABEL, type AnnotSelection } from './edit/AnnotateTool'
 import {
   DEFAULT_MARKUP_STYLE,
@@ -1393,7 +1393,8 @@ export default function App() {
       if (document.querySelector('dialog[open]')) return // modal dialogs handle their own keys
       const ctrl = e.ctrlKey || e.metaKey
       if (ctrl) {
-        const k = e.key.toLowerCase()
+        // Russian, Kazakh … layouts: the physical key (Ctrl+P on the "з" key still prints).
+        const k = shortcutKey(e.key, e.code)
         // Tabs: Ctrl+Tab / Ctrl+Shift+Tab, Ctrl+PageDown / PageUp, Ctrl+1..9, Ctrl+W.
         if ((e.key === 'Tab' || e.key === 'PageDown' || e.key === 'PageUp') && !e.altKey) {
           e.preventDefault()

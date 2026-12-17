@@ -10,6 +10,9 @@ planned work is in [ROADMAP.md](ROADMAP.md).
 - Print dialog: printers found on the network (AirPrint / IPP) that are **not added to
   Windows** are listed under the printer choice, with a button that opens the Windows printer
   settings. Printing goes through Windows, so such a printer must be added there first.
+- **Keyboard shortcuts with a Russian, Kazakh or Ukrainian layout:** Ctrl+P, Ctrl+S, Ctrl+O,
+  Ctrl+F, Ctrl+Z and the other Ctrl shortcuts now work whatever the keyboard language
+  (before, only Ctrl+E and Ctrl+W did).
 
 ## 0.8.0
 

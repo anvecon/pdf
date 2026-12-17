@@ -126,6 +126,18 @@ test('defaultTool setting is validated', () => {
   assert.equal(sanitizeSettings({ defaultTool: 1 }).defaultTool, undefined)
 })
 
+test('shortcutKey: Latin character as typed, physical letter for other layouts, other keys as they are', () => {
+  const { shortcutKey } = panTool
+  assert.equal(shortcutKey('p', 'KeyP'), 'p')
+  assert.equal(shortcutKey('P', 'KeyP'), 'p')
+  assert.equal(shortcutKey('з', 'KeyP'), 'p') // Russian layout
+  assert.equal(shortcutKey('ә', 'KeyS'), 's') // Kazakh layout
+  assert.equal(shortcutKey('q', 'KeyA'), 'q') // AZERTY: the character decides
+  assert.equal(shortcutKey('+', 'Equal'), '+')
+  assert.equal(shortcutKey('0', 'Digit0'), '0')
+  assert.equal(shortcutKey('Tab', 'Tab'), 'tab')
+})
+
 test('isLetterKey: Latin character first, physical key for other layouts', () => {
   const { isLetterKey } = panTool
   assert.equal(isLetterKey('h', 'KeyH', 'h'), true)

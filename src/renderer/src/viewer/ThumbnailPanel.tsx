@@ -2,6 +2,7 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState, type DragEvent
 import type { PDFDocumentProxy, PageSize } from './pdfjs'
 import { isCancelError } from './pdfjs'
 import { rotatedSize } from './layout'
+import { shortcutKey } from './panTool'
 import { useI18n } from '../i18n'
 import type { ClickModifiers, PageSelection } from '../state/selection'
 import { dropIndexAt, isNoopMove } from '../edit/pageMoves'
@@ -160,7 +161,7 @@ export function ThumbnailPanel({
   }
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>): void => {
-    if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'a') {
+    if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && shortcutKey(e.key, e.code) === 'a') {
       e.preventDefault()
       onSelectAll()
     } else if (e.key === 'Escape' && dragRef.current) {
