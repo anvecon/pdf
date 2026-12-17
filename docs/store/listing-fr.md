@@ -9,7 +9,7 @@ rédaction ; ses compteurs font foi.
 
 ## Nom du produit
 
-Anvecon PDF
+Anvecon PDF: Scan, Edit & Print
 
 ## Description courte (1 000 caractères max.)
 
@@ -82,6 +82,14 @@ La modification du texte existant d’un PDF n’est pas prise en charge.
 
 ## Nouveautés de cette version (1 500 caractères max.)
 
+Version 0.8.1 :
+- Impression : les imprimantes trouvées sur le réseau mais non ajoutées à Windows sont listées dans
+  la boîte de dialogue d’impression, avec un bouton qui ouvre les paramètres d’imprimante de
+  Windows.
+- Les raccourcis Ctrl (Ctrl+P, Ctrl+S, Ctrl+F et autres) fonctionnent désormais aussi avec les
+  dispositions de clavier russe, kazakhe et ukrainienne.
+- Les erreurs de numérisation affichent un code d’erreur, pour signaler un problème avec sa cause.
+
 Version 0.8.0 :
 - La numérisation fonctionne désormais aussi avec les scanners installés dans Windows, via leur
   pilote Windows (WIA), par exemple un scanner connecté en USB. Ils sont listés à côté des scanners
@@ -90,12 +98,6 @@ Version 0.8.0 :
   l’enregistrement (option activée par défaut).
 - La fenêtre s’ouvre agrandie et les documents s’ouvrent avec un zoom de 150 % (Ctrl+0 ajuste à la
   largeur).
-
-Également nouveau depuis la version 0.6.0 :
-- Reconnaissance de texte (OCR) hors ligne en russe, turc et anglais : cliquez sur un mot pour le
-  copier, recherchez, copiez tout ou enregistrez en .txt.
-- La MRZ des cartes d’identité et des passeports est lue dans des champs, avec vérification des
-  chiffres de contrôle.
 
 ## Fonctionnalités du produit (20 max., 200 caractères max. chacune)
 

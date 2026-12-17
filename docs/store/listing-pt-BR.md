@@ -9,7 +9,7 @@ este texto foi escrito; valem os contadores do Partner Center.
 
 ## Nome do produto
 
-Anvecon PDF
+Anvecon PDF: Scan, Edit & Print
 
 ## Descrição curta (máx. 1.000 caracteres)
 
@@ -78,6 +78,14 @@ A edição do texto existente de um PDF não é suportada.
 
 ## Novidades desta versão (máx. 1.500 caracteres)
 
+Versão 0.8.1:
+- Impressão: impressoras encontradas na rede que não foram adicionadas ao Windows aparecem na janela
+  de impressão, com um botão que abre as configurações de impressora do Windows.
+- Os atalhos com Ctrl (Ctrl+P, Ctrl+S, Ctrl+F e outros) agora também funcionam com os layouts de
+  teclado russo, cazaque e ucraniano.
+- Erros de digitalização mostram um código de erro, para que um problema possa ser relatado com sua
+  causa.
+
 Versão 0.8.0:
 - A digitalização agora também funciona com scanners instalados no Windows, pelo driver do Windows
   do próprio scanner (WIA), por exemplo um scanner conectado por USB. Eles aparecem na lista ao lado
@@ -86,12 +94,6 @@ Versão 0.8.0:
   padrão).
 - A janela abre maximizada e os documentos abrem com zoom de 150 % (Ctrl+0 ajusta à largura da
   página).
-
-Também é novo desde a versão 0.6.0:
-- Reconhecimento de texto (OCR) offline em russo, turco e inglês: clique em uma palavra para
-  copiá-la, busque, copie tudo ou salve como .txt.
-- A MRZ de cartões de identidade e passaportes é lida em campos, com verificação dos dígitos de
-  controle.
 
 ## Recursos do produto (até 20, máx. 200 caracteres cada)
 

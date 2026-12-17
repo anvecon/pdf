@@ -78,8 +78,10 @@ data = {}
 for col, code in LANGS.items():
     s = sections(f'{STORE}/listing-{code}.md')
     name = join([l for l in s[0] if l.strip()])
-    assert name == 'Anvecon PDF', (code, name)
+    # Store title: a name reserved in Partner Center (Manage app names); the app itself stays "Anvecon PDF".
+    assert name.startswith('Anvecon PDF'), (code, name)
     data[col] = dict(
+        title=name,
         short=plain(join([l for l in s[1] if l.strip()])),
         desc=description(s[2]),
         news=bulleted(s[3]),
@@ -109,7 +111,8 @@ for r in rows[1:]:
         i = colidx[col]; v = None
         if f == 'Description': v = d['desc']
         elif f == 'ReleaseNotes': v = d['news']
-        elif f in ('Title', 'ShortTitle'): v = 'Anvecon PDF'
+        elif f == 'Title': v = d['title']
+        elif f == 'ShortTitle': v = 'Anvecon PDF'
         elif f == 'ShortDescription': v = d['short']
         elif f == 'DevStudio': v = 'Anvecon'
         elif f == 'CopyrightTrademarkInformation': v = 'Copyright © 2026 Anvecon'

@@ -6,7 +6,7 @@ Partner Center'daki sayaçlardır.
 
 ## Ürün adı
 
-Anvecon PDF
+Anvecon PDF: Tara, Düzenle, Yazdır
 
 ## Kısa açıklama (en fazla 1.000 karakter)
 
@@ -73,6 +73,13 @@ PDF'teki mevcut metni düzenleme desteklenmez.
 
 ## Bu sürümdeki yenilikler (en fazla 1.500 karakter)
 
+Sürüm 0.8.1:
+- Yazdırma: ağda bulunan ama Windows'a ekli olmayan yazıcılar yazdırma penceresinde listelenir;
+  Windows yazıcı ayarlarını açan bir düğme de vardır.
+- Ctrl kısayolları (Ctrl+P, Ctrl+S, Ctrl+F ve diğerleri) artık Rusça, Kazakça ve Ukraynaca klavye
+  düzenlerinde de çalışır.
+- Tarama hataları bir hata koduyla gösterilir; böylece sorun nedeniyle birlikte bildirilebilir.
+
 Sürüm 0.8.0:
 - Tarama artık Windows'a kurulu tarayıcılarla da kendi Windows sürücüleri (WIA) üzerinden çalışır;
   örneğin USB ile bağlı bir tarayıcıyla. Bunlar ağ tarayıcılarının (eSCL / AirScan) yanında
@@ -81,11 +88,6 @@ Sürüm 0.8.0:
   açık).
 - Pencere ekranı kaplamış olarak, belgeler de %150 yakınlaştırmayla açılır (Ctrl+0 genişliğe
   sığdırır).
-
-0.6.0'dan sonra gelen diğer yenilikler:
-- Rusça, Türkçe ve İngilizce için çevrimdışı metin tanıma (OCR): kopyalamak için sözcüğe tıklayın,
-  arayın, tümünü kopyalayın veya .txt olarak kaydedin.
-- Kimlik kartı ve pasaportların MRZ'si alanlara ayrılarak okunur; kontrol rakamları doğrulanır.
 
 ## Ürün özellikleri (en fazla 20 madde, her biri en fazla 200 karakter)
 

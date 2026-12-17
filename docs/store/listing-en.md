@@ -6,7 +6,7 @@ written; its counters are authoritative.
 
 ## Product name
 
-Anvecon PDF
+Anvecon PDF: Scan, Edit & Print
 
 ## Short description (max 1,000 characters; this one: about 210)
 
@@ -71,17 +71,19 @@ Editing the existing text of a PDF is not supported.
 
 ## What's new in this version (max 1,500 characters)
 
+Version 0.8.1:
+- Printing: printers found on the network that are not added to Windows are listed in the print
+  dialog, with a button that opens the Windows printer settings.
+- Ctrl shortcuts (Ctrl+P, Ctrl+S, Ctrl+F and others) now work with Russian, Kazakh and Ukrainian
+  keyboard layouts too.
+- Scan errors show an error code, so a problem can be reported with its cause.
+
 Version 0.8.0:
 - Scanning now also works with scanners installed in Windows through their Windows driver (WIA),
   for example a scanner connected by USB. They are listed next to the network scanners
   (eSCL / AirScan).
 - Scan to folder: the folder opens in File Explorer after saving (an option, on by default).
 - The window opens maximized, and documents open at 150 % zoom (Ctrl+0 fits the width).
-
-Also new since 0.6.0:
-- Offline text recognition (OCR) in Russian, Turkish and English: click a word to copy it,
-  search, copy all or save as .txt.
-- The MRZ of ID cards and passports is read into fields, with check digits verified.
 
 ## Product features (up to 20, max 200 characters each)
 

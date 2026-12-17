@@ -9,7 +9,7 @@ aniq qiymatni Partner Center hisoblagichlari koʻrsatadi.
 
 ## Mahsulot nomi
 
-Anvecon PDF
+Anvecon PDF: Scan, Edit & Print
 
 ## Qisqa tavsif (koʻpi bilan 1 000 belgi)
 
@@ -81,6 +81,14 @@ PDF ichidagi mavjud matnni tahrirlash qoʻllab-quvvatlanmaydi.
 
 ## Ushbu versiyadagi yangiliklar (koʻpi bilan 1 500 belgi)
 
+0.8.1 versiyasi:
+- Chop etish: tarmoqda topilgan, lekin Windows’ga qoʻshilmagan printerlar chop etish oynasida
+  koʻrsatiladi; Windows printer sozlamalarini ochadigan tugma ham bor.
+- Ctrl tugmalar birikmalari (Ctrl+P, Ctrl+S, Ctrl+F va boshqalar) endi rus, qozoq va ukrain
+  klaviatura tartiblarida ham ishlaydi.
+- Skanerlash xatolari xato kodi bilan koʻrsatiladi, shuning uchun muammo haqida uning sababi bilan
+  birga xabar berish mumkin.
+
 0.8.0 versiyasi:
 - Skanerlash endi Windows’da oʻrnatilgan skanerlar bilan ham ularning Windows drayveri (WIA) orqali
   ishlaydi, masalan, USB orqali ulangan skaner bilan. Ular roʻyxatda tarmoq skanerlari (eSCL /
@@ -89,11 +97,6 @@ PDF ichidagi mavjud matnni tahrirlash qoʻllab-quvvatlanmaydi.
   yoqilgan).
 - Oyna toʻliq kattalashtirilgan holda ochiladi, hujjatlar esa 150 % masshtabda ochiladi (Ctrl+0
   sahifa kengligiga moslaydi).
-
-0.6.0 versiyasidan keyingi boshqa yangiliklar:
-- Rus, turk va ingliz tillari uchun oflayn matnni tanish (OCR): soʻzni nusxalash uchun uni bosing,
-  qidiring, hammasini nusxalang yoki .txt sifatida saqlang.
-- ID karta va pasportning MRZ zonasi maydonlarga ajratib oʻqiladi, nazorat raqamlari tekshiriladi.
 
 ## Mahsulot imkoniyatlari (koʻpi bilan 20 band, har biri koʻpi bilan 200 belgi)
 
