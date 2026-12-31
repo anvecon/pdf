@@ -3,7 +3,7 @@
 All notable changes to Anvecon PDF. Versions follow [Semantic Versioning](https://semver.org/);
 planned work is in [ROADMAP.md](ROADMAP.md).
 
-## Unreleased
+## 0.8.2
 
 - **Opening several PDFs at once** from File Explorer opens all of them as tabs in one window.
   Before, when the app was not running yet, only one of them opened.
