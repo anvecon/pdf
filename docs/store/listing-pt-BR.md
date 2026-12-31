@@ -78,6 +78,11 @@ A edição do texto existente de um PDF não é suportada.
 
 ## Novidades desta versão (máx. 1.500 caracteres)
 
+Versão 0.8.2:
+- Ao selecionar vários PDFs no Explorador de Arquivos e abri-los juntos, todos agora abrem em abas
+  de uma única janela, mesmo que o aplicativo ainda não estivesse aberto.
+- A janela Abrir aceita vários arquivos de uma vez; cada um abre em sua própria aba.
+
 Versão 0.8.1:
 - Impressão: impressoras encontradas na rede que não foram adicionadas ao Windows aparecem na janela
   de impressão, com um botão que abre as configurações de impressora do Windows.
@@ -85,15 +90,6 @@ Versão 0.8.1:
   teclado russo, cazaque e ucraniano.
 - Erros de digitalização mostram um código de erro, para que um problema possa ser relatado com sua
   causa.
-
-Versão 0.8.0:
-- A digitalização agora também funciona com scanners instalados no Windows, pelo driver do Windows
-  do próprio scanner (WIA), por exemplo um scanner conectado por USB. Eles aparecem na lista ao lado
-  dos scanners de rede (eSCL / AirScan).
-- Digitalizar para pasta: a pasta é aberta no Explorador de Arquivos após salvar (opção ativada por
-  padrão).
-- A janela abre maximizada e os documentos abrem com zoom de 150 % (Ctrl+0 ajusta à largura da
-  página).
 
 ## Recursos do produto (até 20, máx. 200 caracteres cada)
 

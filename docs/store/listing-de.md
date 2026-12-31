@@ -81,6 +81,11 @@ Das Bearbeiten von vorhandenem Text in einem PDF wird nicht unterstützt.
 
 ## Neuerungen in dieser Version (max. 1.500 Zeichen)
 
+Version 0.8.2:
+- Mehrere im Explorer ausgewählte PDFs, die zusammen geöffnet werden, erscheinen jetzt alle als Tabs
+  in einem Fenster, auch wenn die App noch nicht lief.
+- Im Dialog „Öffnen“ lassen sich mehrere Dateien auswählen; jede wird in einem eigenen Tab geöffnet.
+
 Version 0.8.1:
 - Drucken: Im Netzwerk gefundene Drucker, die nicht zu Windows hinzugefügt sind, werden im
   Druckdialog aufgelistet, mit einer Schaltfläche, die die Windows-Druckereinstellungen öffnet.
@@ -88,15 +93,6 @@ Version 0.8.1:
   russischer, kasachischer und ukrainischer Tastaturbelegung.
 - Scanfehler werden mit einem Fehlercode angezeigt, damit ein Problem mit seiner Ursache gemeldet
   werden kann.
-
-Version 0.8.0:
-- Scannen funktioniert jetzt auch mit in Windows installierten Scannern über deren Windows-Treiber
-  (WIA), zum Beispiel mit einem per USB angeschlossenen Scanner. Sie werden neben den
-  Netzwerkscannern (eSCL / AirScan) aufgelistet.
-- In Ordner scannen: Nach dem Speichern wird der Ordner im Datei-Explorer geöffnet (Option,
-  standardmäßig aktiviert).
-- Das Fenster öffnet sich maximiert, und Dokumente werden mit 150 % Zoom geöffnet (Strg+0 passt an
-  die Seitenbreite an).
 
 ## Produktfeatures (bis zu 20, je max. 200 Zeichen)
 

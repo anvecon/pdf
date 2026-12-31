@@ -77,6 +77,11 @@ La modifica del testo esistente di un PDF non è supportata.
 
 ## Novità di questa versione (max 1.500 caratteri)
 
+Versione 0.8.2:
+- Selezionando più PDF in Esplora file e aprendoli insieme, ora si aprono tutti in schede di
+  un’unica finestra, anche se l’app non era ancora avviata.
+- La finestra Apri accetta più file alla volta; ognuno si apre nella propria scheda.
+
 Versione 0.8.1:
 - Stampa: le stampanti trovate in rete ma non aggiunte a Windows sono elencate nella finestra di
   stampa, con un pulsante che apre le impostazioni stampanti di Windows.
@@ -84,15 +89,6 @@ Versione 0.8.1:
   tastiera russo, kazako e ucraino.
 - Gli errori di scansione mostrano un codice di errore, così un problema può essere segnalato con la
   sua causa.
-
-Versione 0.8.0:
-- La scansione ora funziona anche con gli scanner installati in Windows, tramite il loro driver di
-  Windows (WIA), ad esempio uno scanner collegato via USB. Compaiono nell’elenco accanto agli
-  scanner di rete (eSCL / AirScan).
-- Scansione in una cartella: dopo il salvataggio la cartella si apre in Esplora file (opzione attiva
-  per impostazione predefinita).
-- La finestra si apre ingrandita e i documenti si aprono con zoom al 150 % (Ctrl+0 adatta alla
-  larghezza della pagina).
 
 ## Caratteristiche del prodotto (fino a 20, max 200 caratteri ciascuna)
 

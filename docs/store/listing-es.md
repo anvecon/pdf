@@ -79,6 +79,11 @@ No se admite la edición del texto existente de un PDF.
 
 ## Novedades de esta versión (máx. 1500 caracteres)
 
+Versión 0.8.2:
+- Al seleccionar varios PDF en el Explorador y abrirlos juntos, ahora se abren todos en pestañas de
+  una misma ventana, aunque la aplicación no estuviera abierta.
+- El cuadro Abrir admite varios archivos a la vez; cada uno se abre en su propia pestaña.
+
 Versión 0.8.1:
 - Impresión: las impresoras encontradas en la red que no están agregadas a Windows aparecen en el
   cuadro de impresión, con un botón que abre la configuración de impresoras de Windows.
@@ -86,15 +91,6 @@ Versión 0.8.1:
   distribuciones de teclado rusa, kazaja y ucraniana.
 - Los errores de escaneo muestran un código de error, para poder informar de un problema junto con
   su causa.
-
-Versión 0.8.0:
-- El escaneo ahora también funciona con los escáneres instalados en Windows, mediante su controlador
-  de Windows (WIA), por ejemplo un escáner conectado por USB. Aparecen en la lista junto a los
-  escáneres de red (eSCL / AirScan).
-- Escaneo a carpeta: la carpeta se abre en el Explorador de archivos después de guardar (opción
-  activada de forma predeterminada).
-- La ventana se abre maximizada y los documentos se abren con un zoom del 150 % (Ctrl+0 ajusta al
-  ancho de página).
 
 ## Características del producto (hasta 20, máx. 200 caracteres cada una)
 

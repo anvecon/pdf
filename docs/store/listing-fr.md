@@ -82,6 +82,11 @@ La modification du texte existant d’un PDF n’est pas prise en charge.
 
 ## Nouveautés de cette version (1 500 caractères max.)
 
+Version 0.8.2 :
+- Plusieurs PDF sélectionnés dans l’Explorateur et ouverts ensemble s’ouvrent désormais tous dans
+  des onglets d’une même fenêtre, même si l’application n’était pas encore lancée.
+- La boîte de dialogue Ouvrir accepte plusieurs fichiers ; chacun s’ouvre dans son propre onglet.
+
 Version 0.8.1 :
 - Impression : les imprimantes trouvées sur le réseau mais non ajoutées à Windows sont listées dans
   la boîte de dialogue d’impression, avec un bouton qui ouvre les paramètres d’imprimante de
@@ -89,15 +94,6 @@ Version 0.8.1 :
 - Les raccourcis Ctrl (Ctrl+P, Ctrl+S, Ctrl+F et autres) fonctionnent désormais aussi avec les
   dispositions de clavier russe, kazakhe et ukrainienne.
 - Les erreurs de numérisation affichent un code d’erreur, pour signaler un problème avec sa cause.
-
-Version 0.8.0 :
-- La numérisation fonctionne désormais aussi avec les scanners installés dans Windows, via leur
-  pilote Windows (WIA), par exemple un scanner connecté en USB. Ils sont listés à côté des scanners
-  réseau (eSCL / AirScan).
-- Numérisation vers un dossier : le dossier s’ouvre dans l’Explorateur de fichiers après
-  l’enregistrement (option activée par défaut).
-- La fenêtre s’ouvre agrandie et les documents s’ouvrent avec un zoom de 150 % (Ctrl+0 ajuste à la
-  largeur).
 
 ## Fonctionnalités du produit (20 max., 200 caractères max. chacune)
 

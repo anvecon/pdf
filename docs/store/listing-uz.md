@@ -81,6 +81,11 @@ PDF ichidagi mavjud matnni tahrirlash qoʻllab-quvvatlanmaydi.
 
 ## Ushbu versiyadagi yangiliklar (koʻpi bilan 1 500 belgi)
 
+0.8.2 versiyasi:
+- Windows Provodnikida bir nechta PDF tanlab, birga ochilganda, ilova hali ishga tushmagan boʻlsa
+  ham, hammasi bitta oynada alohida varaqlarda ochiladi.
+- Ochish oynasida bir vaqtda bir nechta fayl tanlash mumkin; har biri oʻz varagʻida ochiladi.
+
 0.8.1 versiyasi:
 - Chop etish: tarmoqda topilgan, lekin Windows’ga qoʻshilmagan printerlar chop etish oynasida
   koʻrsatiladi; Windows printer sozlamalarini ochadigan tugma ham bor.
@@ -88,15 +93,6 @@ PDF ichidagi mavjud matnni tahrirlash qoʻllab-quvvatlanmaydi.
   klaviatura tartiblarida ham ishlaydi.
 - Skanerlash xatolari xato kodi bilan koʻrsatiladi, shuning uchun muammo haqida uning sababi bilan
   birga xabar berish mumkin.
-
-0.8.0 versiyasi:
-- Skanerlash endi Windows’da oʻrnatilgan skanerlar bilan ham ularning Windows drayveri (WIA) orqali
-  ishlaydi, masalan, USB orqali ulangan skaner bilan. Ular roʻyxatda tarmoq skanerlari (eSCL /
-  AirScan) yonida koʻrsatiladi.
-- Jildga skanerlash: saqlangandan keyin jild Windows Provodnikida ochiladi (parametr, sukut boʻyicha
-  yoqilgan).
-- Oyna toʻliq kattalashtirilgan holda ochiladi, hujjatlar esa 150 % masshtabda ochiladi (Ctrl+0
-  sahifa kengligiga moslaydi).
 
 ## Mahsulot imkoniyatlari (koʻpi bilan 20 band, har biri koʻpi bilan 200 belgi)
 

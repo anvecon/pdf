@@ -78,19 +78,17 @@ PDF-dəki mövcud mətnin redaktəsi dəstəklənmir.
 
 ## Bu versiyada yeniliklər (ən çox 1 500 simvol)
 
+Versiya 0.8.2:
+- Fayl Bələdçisində bir neçə PDF seçib birlikdə açdıqda, tətbiq bağlı olsa belə, hamısı bir
+  pəncərədə tablarda açılır.
+- Açma pəncərəsində eyni anda bir neçə fayl seçmək olar; hər biri öz tabında açılır.
+
 Versiya 0.8.1:
 - Çap: şəbəkədə tapılan, lakin Windows-a əlavə edilməmiş printerlər çap pəncərəsində göstərilir;
   Windows printer parametrlərini açan düymə də var.
 - Ctrl qısayolları (Ctrl+P, Ctrl+S, Ctrl+F və digərləri) indi rus, qazax və ukrayna klaviatura
   düzümlərində də işləyir.
 - Skan xətaları xəta kodu ilə göstərilir, beləliklə problem səbəbi ilə birlikdə bildirilə bilər.
-
-Versiya 0.8.0:
-- Skan indi Windows-da quraşdırılmış skanerlərlə də onların Windows drayveri (WIA) vasitəsilə
-  işləyir, məsələn, USB ilə qoşulmuş skanerlə. Onlar siyahıda şəbəkə skanerlərinin (eSCL / AirScan)
-  yanında göstərilir.
-- Qovluğa skan: saxladıqdan sonra qovluq Fayl Bələdçisində açılır (seçim, ilkin olaraq aktivdir).
-- Pəncərə tam böyüdülmüş açılır, sənədlər isə 150 % miqyasda açılır (Ctrl+0 səhifə eninə sığdırır).
 
 ## Məhsulun xüsusiyyətləri (ən çox 20 bənd, hər biri ən çox 200 simvol)
 
