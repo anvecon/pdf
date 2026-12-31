@@ -53,6 +53,11 @@ export interface AnveconApi extends PrintApi, ScanApi, EditApi, UpdateApi, OcrAp
    * folder, else in the folder of `docPath` (the open document), else in Documents.
    */
   openFileDialog(title: string, docPath?: string | null): Promise<OpenedFile | null>
+  /**
+   * Same dialog for opening documents, with multiple selection; each chosen file then arrives
+   * through {@link onOpenFile}.
+   */
+  openDocumentsDialog(title: string, docPath?: string | null): Promise<void>
   /** Reads a PDF file from disk (e.g. pages to insert); does not count as opening a document. */
   readFile(path: string): Promise<Uint8Array>
   /**
@@ -67,11 +72,11 @@ export interface AnveconApi extends PrintApi, ScanApi, EditApi, UpdateApi, OcrAp
    * `defaultName` in the last used folder, else in the folder of `docPath`, else in Documents.
    */
   saveAsDialog(defaultName: string, bytes: Uint8Array, title: string, docPath?: string | null): Promise<SaveResult>
-  /** Returns the file the app was launched with (argv), once; null if none. */
-  getInitialFile(): Promise<OpenedFile | null>
+  /** Tells main that {@link onOpenFile} is subscribed; files that arrived earlier are delivered now. */
+  readyForFiles(): void
   /**
-   * Fires when a file is opened from outside while the app runs
-   * (second instance / Windows "Open with"). `onError` fires when such a
+   * Fires for every document to open: launch arguments, second instances
+   * (Windows "Open with") and {@link openDocumentsDialog}. `onError` fires when such a
    * file cannot be read. Returns an unsubscribe function.
    */
   onOpenFile(callback: (file: OpenedFile) => void, onError?: (error: OpenFileError) => void): () => void
@@ -117,11 +122,12 @@ export interface AnveconApi extends PrintApi, ScanApi, EditApi, UpdateApi, OcrAp
 
 export const IPC = {
   openFileDialog: 'dialog:open',
+  openDocumentsDialog: 'dialog:open-documents',
   readFile: 'file:read',
   openPath: 'file:open-path',
   saveFile: 'file:save',
   saveAsDialog: 'dialog:save-as',
-  getInitialFile: 'app:initial-file',
+  readyForFiles: 'app:ready-for-files',
   openFile: 'app:open-file',
   openFileError: 'app:open-file-error',
   getSystemLocales: 'app:system-locales',

@@ -1,9 +1,10 @@
 import { app, BrowserWindow, dialog, ipcMain, Menu, shell } from 'electron'
 import { readFile, stat, writeFile, rename } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
-import { basename, extname, isAbsolute, join, resolve } from 'node:path'
+import { basename, isAbsolute, join, resolve } from 'node:path'
 import { IPC, type OpenedFile, type OpenFileError, type SaveResult } from '../shared/api'
 import { loadSettings, updateSettings } from './settings'
+import { isPdfPath, OpenQueue, pdfsFromArgv } from './openQueue'
 import { openDialogStart, rememberFileFolder, saveDialogStart } from './dialogStart'
 import { sanitizeRendererSettings } from '../shared/settings'
 import { registerPrintIpc } from './print'
@@ -41,8 +42,8 @@ const isStorePackage = process.windowsStore === true
 /** Test copy (flag, env, renamed app or own user data dir): the window title starts with "[TEST] ". */
 const testInstance = isTestInstance({ argv: process.argv, env: process.env, appName: app.getName() })
 let mainWindow: BrowserWindow | null = null
-/** File requested before the renderer asked for it (argv on first launch). */
-let pendingFile: string | null = null
+/** Files to open as tabs (argv, second instances, Open dialog); held until the renderer listens. */
+const openQueue = new OpenQueue(sendOpenFile)
 /** Whether the renderer reports unsaved changes in any tab; closing then asks the renderer first. */
 let documentDirty = false
 /** Paths main itself read as a document or wrote (keys: see docKey); "Show in folder" accepts only these. */
@@ -59,22 +60,6 @@ function docKey(path: string): string {
 let closeConfirmed = false
 
 const MAX_FILE_BYTES = 1024 * 1024 * 1024 // 1 GiB safety limit
-
-function isPdfPath(p: string): boolean {
-  return extname(p).toLowerCase() === '.pdf'
-}
-
-/** Picks the first existing .pdf path from a command line. */
-function pdfFromArgv(argv: string[]): string | null {
-  // Skip the executable (and the app path in dev: `electron .`)
-  for (const arg of argv.slice(1)) {
-    if (!arg || arg.startsWith('-')) continue
-    if (!isPdfPath(arg)) continue
-    const full = resolve(arg)
-    if (existsSync(full)) return full
-  }
-  return null
-}
 
 async function readPdf(path: string): Promise<Uint8Array> {
   if (typeof path !== 'string' || !isPdfPath(path)) {
@@ -129,17 +114,14 @@ async function writePdf(path: string, bytes: Uint8Array): Promise<SaveResult> {
   }
 }
 
-function sendOpenFile(path: string): void {
-  if (!mainWindow) {
-    pendingFile = path
-    return
+async function sendOpenFile(path: string): Promise<void> {
+  try {
+    const file = await openDocumentFile(path)
+    mainWindow?.webContents.send(IPC.openFile, file)
+  } catch (err) {
+    const info: OpenFileError = { name: basename(path), error: err instanceof Error ? err.message : String(err) }
+    mainWindow?.webContents.send(IPC.openFileError, info)
   }
-  openDocumentFile(path)
-    .then((file) => mainWindow?.webContents.send(IPC.openFile, file))
-    .catch((err) => {
-      const info: OpenFileError = { name: basename(path), error: err instanceof Error ? err.message : String(err) }
-      mainWindow?.webContents.send(IPC.openFileError, info)
-    })
 }
 
 function focusWindow(): void {
@@ -184,6 +166,7 @@ function createWindow(): void {
   }
   mainWindow.on('closed', () => {
     mainWindow = null
+    openQueue.setReady(false)
   })
 
   const wc = mainWindow.webContents
@@ -202,6 +185,10 @@ function createWindow(): void {
   wc.on('did-start-loading', forgetDirty)
   wc.on('render-process-gone', forgetDirty)
   mainWindow.on('unresponsive', forgetDirty)
+  // A new or crashed page does not listen (yet): hold files until it reports IPC.readyForFiles.
+  const holdFiles = (): void => openQueue.setReady(false)
+  wc.on('did-navigate', holdFiles)
+  wc.on('render-process-gone', holdFiles)
 
   // Never navigate away from the app (e.g. a PDF dropped outside the drop zone).
   wc.on('will-navigate', (event, url) => {
@@ -245,6 +232,17 @@ function registerIpc(): void {
     return openDocumentFile(result.filePaths[0])
   })
 
+  // Documents to open as tabs: several can be selected; each arrives through IPC.openFile.
+  ipcMain.handle(IPC.openDocumentsDialog, async (_e, title: unknown, docPath: unknown): Promise<void> => {
+    const result = await dialog.showOpenDialog(mainWindow!, {
+      title: typeof title === 'string' ? title : undefined,
+      defaultPath: await openDialogStart(docPath),
+      properties: ['openFile', 'multiSelections'],
+      filters: [{ name: 'PDF', extensions: ['pdf'] }]
+    })
+    if (!result.canceled) openQueue.add(result.filePaths)
+  })
+
   ipcMain.handle(IPC.readFile, (_e, path: string) => readPdf(path))
   ipcMain.handle(IPC.openPath, (_e, path: unknown) => {
     if (typeof path !== 'string' || !isAbsolute(path)) throw new Error('ERR_NOT_FILE')
@@ -274,12 +272,8 @@ function registerIpc(): void {
     }
   )
 
-  ipcMain.handle(IPC.getInitialFile, async (): Promise<OpenedFile | null> => {
-    const path = pendingFile
-    pendingFile = null
-    if (!path) return null
-    // Errors propagate to the renderer, which shows them in the UI language.
-    return openDocumentFile(path)
+  ipcMain.on(IPC.readyForFiles, (event) => {
+    if (event.sender === mainWindow?.webContents) openQueue.setReady(true)
   })
 
   ipcMain.handle(IPC.getSystemLocales, (): string[] => {
@@ -342,12 +336,11 @@ function registerIpc(): void {
 if (!app.requestSingleInstanceLock()) {
   app.quit()
 } else {
-  pendingFile = pdfFromArgv(process.argv)
+  openQueue.add(pdfsFromArgv(process.argv, process.cwd(), existsSync))
 
-  app.on('second-instance', (_event, argv) => {
-    const file = pdfFromArgv(argv)
+  app.on('second-instance', (_event, argv, workingDirectory) => {
     focusWindow()
-    if (file) sendOpenFile(file)
+    openQueue.add(pdfsFromArgv(argv, workingDirectory, existsSync))
   })
 
   app.whenReady().then(() => {

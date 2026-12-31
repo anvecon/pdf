@@ -367,8 +367,8 @@ export default function App() {
 
   const openFile = useCallback(async () => {
     try {
-      const file = await window.api.openFileDialog(t('openDialogTitle'), documentStore.getState().path)
-      if (file) documentStore.open(file.bytes, file.path)
+      // The chosen files arrive through onOpenFile, each in its own tab.
+      await window.api.openDocumentsDialog(t('openDialogTitle'), documentStore.getState().path)
     } catch (err) {
       showToast('error', t('errorDetail', { message: t('errorOpen'), detail: errorText(t, err) }))
     }
@@ -396,31 +396,20 @@ export default function App() {
     []
   )
 
-  // Files from argv (first launch) and from later "Open with" / second instance.
+  // Files from argv (first launch), from later "Open with" / second instance and from the Open dialog.
   useEffect(() => {
-    let disposed = false
     // Read t() at event time so messages use the language active then.
     const openError = (detail: string, name?: string): void => {
       const tNow = getI18n().t
       const message = name ? tNow('errorOpenNamed', { name }) : tNow('errorOpen')
       showToast('error', tNow('errorDetail', { message, detail: errorText(tNow, detail) }))
     }
-    window.api
-      .getInitialFile()
-      .then((file) => {
-        if (file && !disposed) documentStore.open(file.bytes, file.path)
-      })
-      .catch((err) => {
-        if (!disposed) openError(err instanceof Error ? err.message : String(err))
-      })
     const off = window.api.onOpenFile(
       (file) => openDocument(file.bytes, file.path),
       (failure) => openError(failure.error, failure.name)
     )
-    return () => {
-      disposed = true
-      off()
-    }
+    window.api.readyForFiles()
+    return off
   }, [openDocument, showToast])
 
   // ---- Drag & drop -------------------------------------------------------------

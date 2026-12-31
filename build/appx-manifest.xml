@@ -45,7 +45,7 @@
       </uap:VisualElements>
       <Extensions>
         <!-- The file path arrives on the command line, like an "Open with" launch of the NSIS
-             build; src/main/index.ts (pdfFromArgv, second-instance) handles both. -->
+             build; src/main/index.ts (pdfsFromArgv, second-instance) handles both. -->
         <uap:Extension Category="windows.fileTypeAssociation">
           <uap:FileTypeAssociation Name="pdf">
             <uap:DisplayName>PDF Document</uap:DisplayName>
